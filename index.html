@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23294740%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214%22%20fill%3D%22%23ffcb52%22%20fill-opacity%3D%22.28%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210.5%22%20fill%3D%22%23f5edd9%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%228.2%22%20fill%3D%22%23d8493f%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225.3%22%20fill%3D%22%23f5edd9%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.9%22%20fill%3D%22%23ffcb52%22%2F%3E%3C%2Fsvg%3E"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><meta name="claude:viewport-fit-sides" content="cover">
 <title>Saltgate Harbor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style>
@@ -225,6 +225,7 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
 #hsHead{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)} #hsHead img{width:36px;height:36px;flex:none} #hsHead b{display:block;font-size:16px;color:var(--ink)}
 .hcard{min-height:64px;border-radius:8px;background:var(--panel-2);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 10px;text-align:left}
 .hcard b{font-size:16px;color:var(--ink)} .hcard span{font-size:14px;line-height:1.25;color:var(--good)} .hcard.ab{box-shadow:inset 0 0 0 2px #b9a3ff} .hcard:active{transform:translateY(1px)}
+.hcard .nw{white-space:nowrap;font-style:normal}      /* (B) a figure's "a > b" stays on one line */
 #hsLater{background:var(--panel)}
 #heroLede{max-width:none;font-size:15px} #heroLede b{color:var(--ink)}
 #heroList{display:flex;flex-direction:column;gap:6px}
@@ -282,6 +283,7 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
 .drow b{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow .dv{align-items:flex-end;text-align:right} .drow .dv b{font-variant-numeric:tabular-nums}
+.drow .dv em br{display:none} .drow .dv.brk em br{display:inline}
 .drow .dbar{position:absolute;left:54px;right:9px;bottom:5px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .drow .dbar i{display:block;height:100%;background:var(--coral)}
 .drow.hero{box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -329,6 +331,9 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
 #app.k2on #hud .stat.gold{box-shadow:inset 0 0 0 1.5px var(--gold)}
 #giftSheet{position:absolute;z-index:4;left:50%;transform:translateX(-50%);width:329px;display:flex;flex-direction:column;gap:6px;padding:8px;background:rgba(13,29,39,.96);border:1px solid var(--line);border-radius:10px}
 #giftSheet[hidden]{display:none}
+#ktGone b{color:var(--gold)}
+#r2Gone b{color:var(--gold)}
+#toast.r2up{z-index:5}      /* merge r2 (toastPut): no free band of the board left beside an open sheet: drawn over it, still under the full screens */
 #giftSheet .gt{margin:0;font-weight:700;font-size:15px;color:var(--gold)}
 #giftSheet .grow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 #giftSheet .grow .ach{color:var(--gold);font-variant-numeric:tabular-nums;font-size:16px}
@@ -389,6 +394,68 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
 /* the hero's panel on a wide screen (P): two by two in the 150 px row, as a tower's panel of four buttons */
 @media (min-width:900px) and (min-height:560px){
   #heroPanel{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* SV: the line on the title screen (under the difficulty note) and on the pause sheet while progress cannot be saved */
+.saveNote{margin:0;font-size:14px;line-height:1.3;color:var(--gold)}
+#saveNote{margin-top:-4px}
+/* taps that land on something the player did not mean (G1): Restart this shore armed for its second tap; a hero's ability
+   tapped with nothing in reach shakes (a flash with reduced motion) */
+#bRestart.armed{background:#5a1f2b;box-shadow:inset 0 0 0 2px var(--life);color:#fff}
+#hAbil.no{animation:g1no .45s ease-out}
+@keyframes g1no{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){ #hAbil.no{animation:g1flash .45s ease-out} }
+@keyframes g1flash{from{box-shadow:inset 0 0 0 3px var(--life)}}
+/* small and turned phones (L). Under 360 px wide the dock row has six cells (five towers and All: rowCap), and under 368 px
+   (seven 44 px cells need 368) the All list has six columns, so every tower button is 44 px wide or more; the aim and gift
+   sheets are never narrower than five 44 px chips (sheetW). The Play together button stands beside the title's second
+   line, where 'Harbor' (set at 42 px there) leaves it room, and no longer covers the end of 'Saltgate'. On every screen
+   'Harbor' has a line of its own. */
+@media (max-width:359px){
+  #shop{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #ovMenu h1{font-size:42px} #bTogether{top:36px}
+}
+@media (max-width:367px){
+  #shop.all{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  #shop.all .shop{height:48px} #shop.all .shop img{width:22px;height:22px} #shop.all .shop .nm,#shop.all .shop .ct{line-height:1.1} #shop.all .rh{padding:2px 2px 0}      /* six to a line takes a line more: the list still fits the screen */
+}
+#aimSheet.side,#giftSheet.side{position:fixed;transform:none}      /* sheetPut: over the dock column of a turned phone whose board column is too narrow */
+#aimNote.fw{height:auto} #aimNote i.fw{white-space:normal;text-overflow:clip}      /* noteFit: a line too long even at 11 px takes two */
+#shop .shop .nm.nt{letter-spacing:-.03em} #shop .shop .nm.nt2{letter-spacing:-.07em}      /* nameFit: a name wider than its cell in a wider font */
+#ovMenu h1 span{display:block}      /* 'Harbor' always on the second line, whatever the font and the width: where the name fitted on one line (480 px wide and more, a desktop; 390 px with the fallback font) the button covered 'Harbor' */
+/* tips are never cut off (L): tipFit() measures the tip whenever it changes and takes the first of these looks that shows
+   all of it: as written; the two lines of a selected tower allowed to wrap; 13 px on 16 px lines; 12 px on 17 px lines
+   (two lines fill the 36 px tip); 12 px on 12 px lines (three lines fill it); 11 px. Where the board leaves empty room
+   above the dock (a tall phone) the tip grows up into it (.up) and the board never moves. On a wide screen three lines
+   of 15 px fill its 54 px tip exactly. */
+#tip.tw .two i{white-space:normal;text-overflow:clip;overflow:visible}
+#tip.t13,#tip.t13 .two i{font-size:13px;line-height:16px}
+#tip.t12,#tip.t12 .two i{font-size:12px;line-height:17px}
+#tip.tc,#tip.tc .two i{font-size:12px;line-height:12px}
+#tip.tc{overflow:visible}      /* on 12 px lines a g or a y of the last line reaches a pixel past the 36 px: it may */
+#tip.t11,#tip.t11 .two i,#tip.t11 .two .f12{font-size:11px}
+#tip.up{align-items:flex-end;overflow:visible;position:relative;z-index:1}
+#aimNote i.f12{font-size:12px} #aimNote i.f11{font-size:11px}
+@media (min-width:900px) and (min-height:560px){
+  #tip{line-height:18px}
+}
+/* a phone turned on its side (L): the board on the left, the top bar and the dock in a column on its right, the dock at
+   the bottom where the thumb is; nothing lies below the screen and nothing scrolls. A wide desktop window that is 560 px
+   tall or more keeps the wide layout above; one shorter than that gets this one, which suits it too. */
+@media (max-height:559px) and (min-aspect-ratio:4/3) and (min-width:560px){
+  #app{min-height:0;max-width:1020px;display:grid;grid-template-columns:minmax(198px,1fr) minmax(326px,340px);grid-template-rows:auto 1fr;grid-template-areas:"stage hud" "stage dock";column-gap:12px;row-gap:6px}
+  #hud{grid-area:hud} #stage{grid-area:stage} #dock{grid-area:dock;align-self:end}
+  /* the All list: one line per role, its name at the left in 84 px (TRANSPORT in a wider font too: the web font may not
+     load) (so six lines fit the short screen with no scrolling), wider
+     than the dock and reaching over the board; All towers and Close at the bottom right, where the shortest lines end.
+     On a screen too short for its six lines below the top bar (568 x 320, a phone that keeps its browser bars) it reaches
+     up over the top bar too, and under 312 px its cells are 44 px tall, so it still needs no scrolling down to 300 px */
+  #shop.all{left:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 16px);grid-template-columns:84px repeat(7,minmax(0,1fr));gap:2px;padding:4px}
+  #shop.all .rh{grid-column:1;align-self:center;padding:0 2px 0 4px;line-height:1.15}
+  #shop.all .shop{height:46px} #shop.all .shop img{width:20px;height:20px} #shop.all .shop .nm,#shop.all .shop .ct{line-height:1.1}
+  #shop.all .sht{left:auto;right:76px}
+}
+@media (max-height:311px) and (min-aspect-ratio:4/3) and (min-width:560px){
+  #shop.all .shop{height:44px}
 }
 </style>
 
@@ -656,9 +723,10 @@ TOWERS.roost = {name:'Cormorant Roost', short:'Roost', cost:140, color:'#8fa0b5'
 //     batch as it leaves; spillDaze: their daze; surge: the hit of the opening water; scour: damage a second in the lock.
 //   again: seconds before any transport tower may take that creature again. take: the most of the ground it made since
 //     the last take (any pump's or transport's: e.shoveD) that one take may cost it, so nothing is carried back for ever.
-//   tally(t): what the tower has done, for the panel: {label, value}.
+//   tally(t): what the tower has done, for the panel: {label, value}. The label ends with its damage, as the pump's does
+//     (dmgTail, merge wave 5): the crane's thump, a Keelhaul ferry's toll, a Scour or Overfall lock (lane N).
 TOWERS.ferry = {name:'Ferry Landing', short:'Ferry', cost:110, color:'#d9a066', role:'transport', noAir:true, area:true, desc:'Its ferry carries up to three ground creatures back along the channel. Bosses stay.',
-  tally:t => ({label:'Carried', value:(t.moved || 0) + ' creature' + (t.moved === 1 ? '' : 's')}),
+  tally:t => ({label:'Carried' + dmgTail(t), value:(t.moved || 0) + ' creature' + (t.moved === 1 ? '' : 's')}),
   lv:[{range:1.5,rate:.17,load:3,carry:2.6,ride:.7,daze:.6,again:4,take:.75},{range:1.6,rate:.185,load:3,carry:2.9,ride:.7,daze:.6,again:4,take:.75,cost:90},{range:1.7,rate:.2,load:3,carry:3.2,ride:.7,daze:.6,again:4,take:.75,cost:140}],
   caps:[{key:'sidewheel',name:'Sidewheel',desc:'a paddle steamer: it sails far more often',cost:340,set:{paddle:1},add:{rate:.09}},
         {key:'wetland',name:'Wet Landing',desc:'passengers land in the water, slowed 50% for 3 s',cost:340,set:{wet:.5,wetT:3}}],
@@ -666,7 +734,7 @@ TOWERS.ferry = {name:'Ferry Landing', short:'Ferry', cost:110, color:'#d9a066', 
          {name:'Keelhaul',desc:'passengers take 30 and land dazed for 1.2 s',cost:220,mod:{toll:30,daze:1.2}},
          {name:'Long Haul',desc:'carries them half as far again, from further off',cost:220,mod:{carry:4.8,range:2}}]};
 TOWERS.crane = {name:'Harbor Crane', short:'Crane', cost:140, color:'#e0c050', role:'transport', area:true, desc:'Lifts the biggest creature in reach, flyers too, and drops it far back. Long reload.',
-  tally:t => ({label:'Lifted', value:(t.moved || 0) + ' creature' + (t.moved === 1 ? '' : 's')}),
+  tally:t => ({label:'Lifted' + dmgTail(t), value:(t.moved || 0) + ' creature' + (t.moved === 1 ? '' : 's')}),
   lv:[{range:3,rate:.08,lifts:1,lift:4.5,bossLift:.25,swing:.9,thump:30,thumpR:.8,again:4,take:.75},{range:3.2,rate:.09,lifts:1,lift:5,bossLift:.25,swing:.9,thump:50,thumpR:.8,again:4,take:.75,cost:110},{range:3.4,rate:.1,lifts:1,lift:5.5,bossLift:.25,swing:.9,thump:80,thumpR:.8,again:4,take:.75,cost:170}],
   caps:[{key:'hardland',name:'Hard Landing',desc:'what it drops is dazed for 1.5 s',cost:360,set:{dropDaze:1.5}},
         {key:'cargonet',name:'Cargo Net',desc:'up to two creatures beside the big one go up too',cost:360,set:{grab:2,grabR:.9}}],
@@ -674,7 +742,7 @@ TOWERS.crane = {name:'Harbor Crane', short:'Crane', cost:140, color:'#e0c050', r
          {name:'Pile Driver',desc:'the drop lands two and a half times as hard, and wider',cost:240,mod:{thump:200,thumpR:1.2}},
          {name:'Gantry',desc:'reaches further and drops them a tile further back',cost:240,mod:{range:4.6,lift:6.5}}]};
 TOWERS.lock = {name:'Lock Gate', short:'Lock', cost:80, color:'#6fa8c0', role:'transport', onPath:true, bare:true, gate:true, desc:'Laid on the channel: shuts on ground foes, then lets the batch through together. Two a shore.',
-  tally:t => ({label:'Locked', value:(t.moved || 0) + ' creature' + (t.moved === 1 ? '' : 's')}),
+  tally:t => ({label:'Locked' + dmgTail(t), value:(t.moved || 0) + ' creature' + (t.moved === 1 ? '' : 's')}),
   lv:[{range:0,batch:4,hold:3,open:.8,stop:.45,again:3},{range:0,batch:5,hold:3.5,open:.8,stop:.45,again:3,cost:70},{range:0,batch:5,hold:4.5,open:.8,stop:.45,again:3,cost:110}],
   caps:[{key:'weir',name:'Tumble Weir',desc:'the batch tumbles out dazed for 1 s',cost:320,set:{spillDaze:1}},
         {key:'overfall',name:'Overfall',desc:'the opening water hits the batch for 60',cost:320,set:{surge:60}}],
@@ -906,26 +974,185 @@ const store = { data:null, ok:true, dirty:false, mem:false, at:-1e9,
     for (const r of SETS) if (r.vals.indexOf(d[r.key]) < 0) d[r.key] = r.def;
     if (!own(o, 'v')) migrate(d);
     d.v = 2; return d; },
-  // load(): parse, reject anything that is not a plain object, adopt. Storage that throws leaves the defaults and ok false.
+  // SV: raw is the exact string this tab last read from or wrote to SAVEKEY (undefined while unknown), bs the string of
+  // the save its data was built on (the base of a merge: raw, or the previous good copy after a bad read), prev what this
+  // tab last copied to PREVKEY, held true while the last read of SAVEKEY failed (nothing is written over it then).
+  // wid is the id of this tab's last write (its last entry of lineage), back the saves this tab's unconfirmed writes were
+  // built on, newest first ({s, id}; emptied once a save read from another tab is merged in), redo the ids of this tab's
+  // writes that were written over and are applied again in its data (added to the lineage of its next write), news true
+  // when a merge took something in that the screen has not shown yet (frame() shows it).
+  raw:undefined, bs:null, prev:null, held:false, wid:null, back:[], redo:[], news:false,
+  // load(): read the save (a second time if the first read fails). A good read is adopted and copied to PREVKEY, the
+  // previous good copy; when even that copy cannot be written, ok is false (storage blocked or full). A read that throws,
+  // or a string that is not a save (garbage, half written), is never written over: the game plays on from the previous
+  // good copy (or the defaults) and every write is held back until a good read (save(), sync()). An empty SAVEKEY is
+  // nothing stored: the previous good copy if there is one, and writes go ahead.
   load(){
-    let s = null, o = null;
-    try{ s = localStorage.getItem(SAVEKEY); }catch(e){ this.ok = false; }
-    if (s) try{ o = JSON.parse(s); }catch(e){ o = null; }
-    this.data = this.adopt(o); this.dirty = false; return this.data; },
-  // save() writes at once and sets ok: purchases, settings, an earned deed, a first discovery.
+    let r = saveRead(SAVEKEY); if (r.bad) r = saveRead(SAVEKEY);
+    if (r.bad || r.s == null){ const p = saveRead(PREVKEY), o = p.bad ? null : p.o;
+      this.held = !!r.bad; this.ok = !r.bad; this.raw = r.bad ? undefined : null; this.bs = r.bad && o ? p.s : null;
+      this.data = this.adopt(o); }
+    else { this.held = false; this.raw = this.bs = r.s; this.data = this.adopt(r.o);
+      this.ok = saveWrite(PREVKEY, r.s); if (this.ok) this.prev = r.s; }
+    this.dirty = false; return this.data; },
+  // save() writes at once and sets ok: purchases, settings, an earned deed, a first discovery. SV: read-modify-write. What
+  // is stored is read first; when another tab (or a page of an older build) wrote since this tab last read, its changes
+  // and this tab's are merged (mergeIn) before the write. What is stored and cannot be read is never written over. Each
+  // write adds its id to the save's lineage, so a tab whose write was written over can tell (mergeIn).
   save(){
     this.dirty = false; this.at = performance.now(); if (this.mem) return true;
     pruneCharts();
-    try{ localStorage.setItem(SAVEKEY, JSON.stringify(this.data)); this.ok = true; }catch(e){ this.ok = false; }
+    const r = saveRead(SAVEKEY);
+    if (r.bad){ this.held = true; this.ok = false; this.dirty = true; return false; }      // held: tried again at the next beat or flush
+    this.held = false;
+    if (r.s !== this.raw) this.mergeIn(r);      // mergeIn moves the base to r.s: a retry after a failed write merges nothing again
+    const d = this.data, was = d.lineage, id = saveId();
+    d.lineage = (Array.isArray(was) ? was : []).concat(this.redo, [id]).slice(-SAVELINE);
+    const s = JSON.stringify(d);
+    if (r.s != null && r.s !== this.prev && saveWrite(PREVKEY, r.s)) this.prev = r.s;     // the previous good copy: what was stored before this write
+    this.ok = saveWrite(SAVEKEY, s);
+    if (this.ok){ this.back = [{s:r.s, id:saveTip(r.o)}].concat(this.back).filter(e => e.id).slice(0, 4); this.raw = this.bs = s; this.wid = id; this.redo = []; }
+    else { d.lineage = was; this.dirty = true; }
     return this.ok; },
+  // sync(): take in what another tab wrote (the 'storage' event, a purchase, the page shown again, a held store's beat),
+  // keeping this tab's changes not yet written. Writes nothing, unless this tab's own last write was written over: then
+  // it is written again at once, on top. True when something new was taken in.
+  sync(){
+    if (this.mem) return false;
+    const r = saveRead(SAVEKEY); if (r.bad) return false;
+    if (this.held){ this.held = false; this.ok = r.s == null || r.s === this.prev || saveWrite(PREVKEY, r.s); if (this.ok && r.s != null) this.prev = r.s; }      // a good read again: as at load()
+    if (r.s === this.raw) return false;
+    if (this.mergeIn(r).length) this.save();
+    return true; },
+  // mergeIn(r): the stored save r (as read) and this tab's changes since its base, merged into this.data in place, field by
+  // field (SAVEMERGE); the base becomes r. A field only one side changed takes that side's value; this tab's own objects
+  // are kept where nobody else changed them, so a reference held across a save stays good. The base is bs, unless this
+  // tab's last write is missing from r's lineage while the save that write was built on is in it: another tab read the
+  // save before this tab's write landed and wrote over it. Then the base is that older save, so this tab's written changes
+  // are applied again on top of r. Returns the ids of this tab's writes applied again ([] for an ordinary merge).
+  mergeIn(r){
+    const line = r.o && Array.isArray(r.o.lineage) ? r.o.lineage : [], has = id => id != null && line.indexOf(id) >= 0;
+    let bs = this.bs, lost = [];
+    if (this.back.length && !has(this.wid)){ const j = this.back.findIndex(e => has(e.id));
+      if (j >= 0){ bs = this.back[j].s; lost = [this.wid].concat(this.back.slice(0, j).map(e => e.id)); this.redo = this.redo.concat(lost); } }
+    const b = this.adopt(bs == null ? null : JSON.parse(bs)), m = this.adopt(JSON.parse(JSON.stringify(this.data))), t = this.adopt(r.o);
+    savePut(this.data, saveMerge(b, m, t, this.data));
+    this.raw = this.bs = r.s; this.back = []; this.news = true;
+    return lost; },
   // touch() only marks the store dirty (counters, records); flush() writes a dirty store once. The flush points are the
   // end of waveCleared() and endGame(), the page-hide handler, and beat(), which frame() calls: between the other
-  // points a dirty store is written at most once every 4 s of real time, never once a kill.
+  // points a dirty store is written at most once every 4 s of real time, never once a kill. SV: a held store with nothing
+  // to write reads again on the same beat, so a save that can be read once more is shown without waiting for a change.
   touch(){ this.dirty = true; },
   flush(){ if (this.dirty) this.save(); },
-  beat(now){ if (this.dirty && now - this.at >= 4000) this.save(); },
+  beat(now){ if ((this.dirty || this.held) && now - this.at >= 4000){ if (this.dirty) this.save(); else { this.at = now; this.sync(); } } },
 };
 store.data = FRESH();
+
+/* SV: progress is never lost: two tabs, a failed read, storage that cannot be written */
+// PREVKEY holds the previous good save: written only from a string just read from SAVEKEY that parsed as a save.
+const PREVKEY = SAVEKEY + '.prev';
+// saveRead(k): {s, o} for a good read (s null and o null when nothing is stored), {bad:true} when the read threw or what
+// came back is not a plain object (garbage, a half-written save). saveWrite(k, s): true when the write took.
+function saveRead(k){
+  let s; try{ s = localStorage.getItem(k); }catch(e){ return {bad:true}; }
+  if (s == null || s === '') return {s:null, o:null};
+  let o; try{ o = JSON.parse(s); }catch(e){ o = undefined; }
+  return isObj(o) ? {s, o} : {s, bad:true};
+}
+function saveWrite(k, s){ try{ localStorage.setItem(k, s); return true; }catch(e){ return false; } }
+// The lineage: the ids of the last SAVELINE writes a save holds, oldest first, its own last. An id is this tab's own
+// (random, from crypto, never from Math.random, which seeded runs replay) and its count of writes. saveTip(o): the id of
+// the write that made the parsed save o (null for a save of an older build, which has no lineage).
+const SAVELINE = 16;
+SCHEMA.push({key:'lineage', def:() => [], clean:v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length <= 24).slice(-SAVELINE) : []});
+let saveTab = '', saveCount = 0;
+function saveId(){
+  if (!saveTab){ try{ const a = new Uint32Array(2); crypto.getRandomValues(a); saveTab = a[0].toString(36) + a[1].toString(36).slice(0, 3); }catch(e){ saveTab = Date.now().toString(36) + Math.floor(performance.now() * 1000 % 46656).toString(36); } }
+  return saveTab + '.' + (++saveCount).toString(36);
+}
+const saveTip = o => { const l = isObj(o) && Array.isArray(o.lineage) ? o.lineage : null; return l && l.length && typeof l[l.length - 1] === 'string' ? l[l.length - 1] : null; };
+// saveSame(a, b): the same stored value (a missing key and an undefined one are the same).
+function saveSame(a, b){
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
+  return ka.length === kb.length && ka.every(k => saveSame(a[k], b[k]));
+}
+// The merge, field by field, of b (the save this tab's data was built on), m (this tab's save now) and t (what is stored
+// now), all three adopted. Where t still equals b nobody else changed the field: this tab's value d[k], as it is. Where
+// only t changed it: t's. Where both changed it: the field's row of SAVEMERGE (none: this tab's change wins), then the
+// field's SCHEMA clean. The rows, so that two tabs' gains add up and a spend in one is seen by the other:
+//   pearls, pearlsAll, hauls, and per key rx, mastery, hero XP: both tabs' changes added (t + m - b; a spend is a
+//     negative change, so pearls spent on Harbor Works stay spent); never below 0, and the clean caps them
+//   best (per shore): the larger · won, mw (per key), haulTold, heroAsked: set if either set it · stars: either's bits ·
+//     tideOpen: the larger
+//   works, doctrine (per key): this tab's (the latest choice)
+//   pearls and works together, when both tabs changed the works: one purse. What a tab bought was paid from the balance
+//     it saw, which may be older than what is stored (a tab that had not heard the other's write, or a save that could
+//     not be read). So the purse's worth (pearls plus the price of every tier owned) is merged as a gain, t + m - b, and
+//     the balance is that worth less the price of the merged works: nothing is paid twice and a refund gives back only
+//     tiers that were owned. Merged works that the worth cannot pay for fall back to t's (what is stored)
+//   heroes (per hero): XP added as above; picks: the other tab's new picks, then this tab's new picks while each is one of
+//     the two features offered at its place and the hero's level has room for it (a level's pick is taken once; any
+//     other waits to be picked again); another field of the record: this tab's change
+//   k2paid: the higher wave for the same game, else this tab's · lineage: t's (save() adds the write's id)
+//   hero, seed, diff, settings and any other key: this tab's
+const mergeAdd = (b, m, t) => Math.max(0, (+t || 0) + (+m || 0) - (+b || 0));
+const mergeMax = (b, m, t) => Math.max(+m || 0, +t || 0);
+const mergeAny = (b, m, t) => m || t ? 1 : 0;
+const mergeMine = (b, m, t) => m;
+const mergeMap = each => (b, m, t) => {
+  b = isObj(b) ? b : {}; m = isObj(m) ? m : {}; t = isObj(t) ? t : {}; const o = {};
+  for (const k of new Set(Object.keys(m).concat(Object.keys(t)))){ if (k === '__proto__') continue;
+    const v = saveSame(t[k], b[k]) ? m[k] : saveSame(m[k], b[k]) ? t[k] : each(b[k], m[k], t[k], k); if (v !== undefined) o[k] = v; }
+  return o; };
+function mergeHero(b, m, t, k){
+  if (!isObj(m) || !isObj(t)) return m === undefined ? t : m;
+  if (!isObj(b)) b = {xp:0, picks:[]};
+  const o = mergeMap(mergeMine)(b, m, t), list = v => Array.isArray(v) ? v : [], grows = (a, p) => p.length <= a.length && p.every((x, i) => a[i] === x);
+  const bp = list(b.picks), mp = list(m.picks), tp = list(t.picks);
+  o.xp = mergeAdd(b.xp, m.xp, t.xp);
+  if (saveSame(tp, bp)) o.picks = mp;
+  else if (saveSame(mp, bp)) o.picks = tp;
+  else if (grows(mp, bp) && grows(tp, bp)){ const p = tp.slice();
+    for (const id of mp.slice(bp.length)){ if (p.length >= lvOf(o.xp) - 1 || !heroOffers(k, p).some(f => f.id === id)) break; p.push(id); }
+    o.picks = p; }
+  else o.picks = mp;
+  return o;
+}
+// worksPrice(w): the pearls the tiers of the works map w cost, what a refund of them gives back.
+function worksPrice(w){ let s = 0; if (isObj(w)) for (const x of WORKS){ const n = Math.min(PEARL.cost.length, w[x.id] | 0); for (let i = 0; i < n; i++) s += PEARL.cost[i]; } return s; }
+const SAVEMERGE = {
+  pearls:mergeAdd, pearlsAll:mergeAdd, hauls:mergeAdd, rx:mergeMap(mergeAdd), mastery:mergeMap(mergeAdd),
+  best:mergeMap(mergeMax), won:mergeMap(mergeAny), mw:mergeMap(mergeAny), haulTold:mergeAny, heroAsked:mergeAny,
+  stars:mergeMap((b, m, t) => (m | 0) | (t | 0)), tideOpen:mergeMax,
+  works:mergeMap(mergeMine), doctrine:mergeMap(mergeMine), heroes:mergeMap(mergeHero),
+  k2paid:(b, m, t) => isObj(m) && isObj(t) && m.g === t.g ? {g:m.g, w:Math.max(m.w, t.w)} : m,
+  lineage:(b, m, t) => t,
+};
+const saveClean = (k, v) => { const row = SCHEMA.find(r => r.key === k); if (!row) return v; const c = row.clean(v); return c === undefined ? row.def() : c; };
+function saveMerge(b, m, t, d){
+  const out = {};
+  for (const k of new Set(Object.keys(d).concat(Object.keys(t)))){ if (k === '__proto__') continue;
+    let v;
+    if (saveSame(t[k], b[k])) v = d[k];
+    else if (saveSame(m[k], b[k])) v = t[k];
+    else v = saveClean(k, (SAVEMERGE[k] || mergeMine)(b[k], m[k], t[k]));
+    if (v !== undefined) out[k] = v;
+  }
+  if (!saveSame(t.works, b.works) && !saveSame(m.works, b.works)){      // the purse (see above): both tabs changed the works
+    const worth = o => (+o.pearls || 0) + worksPrice(o.works), all = worth(t) + worth(m) - worth(b);
+    let w = out.works; if (all - worksPrice(w) < 0) w = t.works;
+    out.works = saveClean('works', w); out.pearls = saveClean('pearls', Math.max(0, all - worksPrice(out.works)));
+  }
+  return out;
+}
+// savePut(d, o): d becomes o in place: objects that are objects on both sides are updated, not replaced.
+function savePut(d, o){
+  for (const k of Object.keys(d)) if (!own(o, k)) delete d[k];
+  for (const k of Object.keys(o)){ const a = d[k], v = o[k]; if (a === v) continue; if (isObj(a) && isObj(v)) savePut(a, v); else d[k] = v; }
+}
 
 /* ------------------------------------------------------------------ sound */
 const GAP = {harpoon:70, coil:90, brine:160, mortar:90, boom:80, kill:55, leak:200, click:30, tick:120};
@@ -1695,7 +1922,7 @@ Object.assign(HOOK, {refitPrice:() => null, refitCost:() => null, buyRefit:() =>
 // A specialty may carry key: SPECDRAW[key] draws its mark on the tower. The creature fields tether, tx, ty, bare, plate,
 // horned, bleed, bleedT and bleedBy exist only once something has set them: read them with > 0.
 TOWERS.harpoon.specs.push({key:'tether', name:'Tether', desc:'its bolt stays in: the catch is slowed, then hit harder', cost:170, mod:{tether:2, tslow:.35, tug:1, dmg:32}});
-TOWERS.mortar.specs.push({key:'grape', name:'Grapeshot', desc:'a second gun sprays small shot at anything close, flyers too', cost:220, mod:{grape:1.8, shot:5, grapePct:.2, grapeRate:1}});
+TOWERS.mortar.specs.push({key:'grape', name:'Grapeshot', desc:'a second gun sprays shot at anything close, flyers too', cost:220, mod:{grape:1.8, shot:5, grapePct:.2, grapeRate:1}});
 TOWERS.brine.specs.push({key:'boil', name:'Boiler', desc:'sprays boiling brine: real damage that ignores armor', cost:180, mod:{dmg:16, boil:1}});
 TOWERS.coil.specs.push({key:'lode', name:'Lodestone', desc:'goes for armored foes first and pulls their plates loose', cost:260, mod:{lode:.7, lodeT:4, dmg:58}});
 TOWERS.lamp.specs.push({key:'sky', name:'Far Light', desc:'a far longer beam that turns to flyers first', cost:280, mod:{range:5, sky:1}});
@@ -2861,7 +3088,8 @@ function taxOf(e){
 }
 term('bounty', e => 1 + taxOf(e).s);
 // Barter Hall: every purchase but a market's costs the largest barter less while one stands (price() is every check).
-term('price', k => { if (k === 'market' || !G.towers) return 1; let b = 0; for (const t of G.towers) if (t.S && t.S.barter > b) b = t.S.barter; return 1 - b; });
+let barterCounts = t => true;                                         // KT: may this Barter Hall lower the price asked? Alone always; together its owner's purchases only (set in KT's section)
+term('price', k => { if (k === 'market' || !G.towers) return 1; let b = 0; for (const t of G.towers) if (t.S && t.S.barter > b && barterCounts(t)) b = t.S.barter; return 1 - b; });
 on('kill', e => {
   const w = taxOf(e), ht = w.t, hs = w.s;
   if (ht){ const base = e.T.gold * prod('bounty', e), g = Math.round(base) - Math.round(base / (1 + hs));      // the tax's part of what killGold paid
@@ -3599,6 +3827,13 @@ const shopBtns = {};
 for (const k of TKEYS){ const T = TOWERS[k], b = document.createElement('button'); b.className = 'shop'; b.setAttribute('aria-label', T.name + ', ' + T.cost + ' gold');
   b.innerHTML = '<img src="' + ICON.t[k] + '" alt=""><span class="nm">' + T.short + '</span><span class="ct">' + T.cost + '</span>';
   b.addEventListener('click', () => pickShop(k)); el.shop.appendChild(b); shopBtns[k] = b; }
+// shopCost(k, c): a shop button shows c, the price a tower costs now (price(): a Barter Hall standing takes its share off),
+// in its figure and its aria-label; ui() calls it every frame and it writes only what changed. A button that K2's list
+// marks as not layable on this player's half ('kmno') keeps the label that says so. (lane N)
+function shopCost(k, c){
+  const b = shopBtns[k], ct = b._ct || (b._ct = b.querySelector('.ct')); if (ct) setT(ct, c);
+  if (b.classList.contains('kmno')) return; const al = TOWERS[k].name + ', ' + c + ' gold'; if (b.getAttribute('aria-label') !== al) b.setAttribute('aria-label', al);
+}
 // The shop of every tower (D, wave 5). One button per tower of TOWERS, in table order, as in T1. The dock row shows the
 // towers used last (rowKeys: six on a phone, eleven on a wide screen, or every tower when they all fit) and #bFlip,
 // 'All', which opens the list: the same buttons laid out over the board, grouped by role (ROLES), so any tower is at
@@ -3615,9 +3850,10 @@ for (const k of TKEYS) if (RLIST.indexOf(roleOf(k)) < 0) RLIST.push(roleOf(k)); 
 const PAGE = 6, HOTKEYS = '1234567890-=', HOTCODE = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'];
 const keyName = i => i < 12 ? HOTKEYS[i] : i < 24 ? '⇧' + HOTKEYS[i - 12] : '';
 const WIDE = window.matchMedia ? matchMedia('(min-width:900px) and (min-height:560px)') : {matches:false};
+const NARROW = window.matchMedia ? matchMedia('(max-width:359px)') : {matches:false};      // L: under 360 px the row keeps six cells, each 44 px wide or more (CSS "small and turned phones (L)")
 const flipBtn = document.createElement('button'), shopHead = document.createElement('span'), roleHeads = {}, useAt = {}, rowKeys = TKEYS.slice(0, 11);
 let shopOpen = false, shopPage = 0, useClock = 0;
-const rowCap = () => WIDE.matches ? 12 : PAGE + 1;                                   // cells in the dock row
+const rowCap = () => WIDE.matches ? 12 : NARROW.matches ? PAGE : PAGE + 1;            // cells in the dock row
 const rowAll = () => TKEYS.length <= rowCap();                                       // every tower fits: no 'All' button
 const rowN = () => rowAll() ? TKEYS.length : rowCap() - 1;
 const shopPages = () => rowAll() ? 1 : 2;
@@ -3745,7 +3981,7 @@ function ui(){
   setT(el.hWave, G.endless || G.wave > lastWave() ? G.wave : G.wave + '/' + lastWave()); goldUi();      // P: the gold after the wave, whose width it fits beside
   el.sLives.classList.toggle('low', G.mode === 'play' && dim());
   setT(el.bSpeed, G.speed + '×'); el.bPause.classList.toggle('on', G.paused);
-  for (const k of TKEYS){ shopBtns[k].classList.toggle('poor', G.gold < price(k, TOWERS[k].cost)); shopBtns[k].classList.toggle('on', G.placing === k); mastBadge(shopBtns[k], k); }
+  for (const k of TKEYS){ const c = price(k, TOWERS[k].cost); shopBtns[k].classList.toggle('poor', G.gold < c); shopBtns[k].classList.toggle('on', G.placing === k); mastBadge(shopBtns[k], k); shopCost(k, c); }      // shopCost: the price paid now (lane N)
 
   const more = G.endless || G.wave < lastWave(); let label, dis = false, rush = false;
   if (!G.waveActive){ label = G.wave === 0 ? 'Start' : G.autoT > 0 ? 'Wave ' + (G.wave + 1) + ' in ' + Math.ceil(G.autoT) : 'Wave ' + (G.wave + 1); dis = !more; }
@@ -3809,8 +4045,8 @@ function specTip(t, T){
   if (stageOf(t) !== 'spec') return null;
   const sp = T.specs, i = preOf(t);
   if (i == null || !sp[i]) return sp.length > 2 ? '<span><b>' + sp.length + ' specialties.</b> Tap one to see what it does, tap it again to buy.</span>'
-    : '<span><b>' + sp[0].name + ':</b> ' + sp[0].desc + '. <b>' + sp[1].name + ':</b> ' + sp[1].desc + '.</span>';
-  return preTip(t, sp[i], upCost(t, i), G.pre && G.pre.S || specPreview(t, i));      // lane R: what it changes, before > after, then what it adds
+    : '<span><b>' + sp[0].name + ':</b> ' + optDesc(t, sp[0], DESCHIT[t.k] && specPreview(t, 0)) + '. <b>' + sp[1].name + ':</b> ' + optDesc(t, sp[1], DESCHIT[t.k] && specPreview(t, 1)) + '.</span>';      // lane N: a hit in the words as it would land
+  return preTip(t, sp[i], upCost(t, i), preLive(t) || specPreview(t, i));      // lane R: what it changes, before > after, then what it adds; lane N: worked out at every frame
 }
 el.pUpC.addEventListener('click', () => panelTap(2));
 // a pellet of grapeshot in flight (the effect kind grapeshot() queues; FXDRAW is defined after the rules)
@@ -3878,8 +4114,8 @@ function tipTwo(a, b){
 function capTip(t){
   if (stageOf(t) !== 'cap') return null;
   const c = capsOf(t.k), i = preOf(t);
-  if (i == null) return '<span><b>' + c[0].name + ':</b> ' + c[0].desc + '. <b>' + c[1].name + ':</b> ' + c[1].desc + '.</span>';
-  return preTip(t, c[i], capCost(t, i), G.pre && G.pre.S || capPreview(t, i));      // lane R
+  if (i == null) return '<span><b>' + c[0].name + ':</b> ' + optDesc(t, c[0], DESCHIT[t.k] && capPreview(t, 0)) + '. <b>' + c[1].name + ':</b> ' + optDesc(t, c[1], DESCHIT[t.k] && capPreview(t, 1)) + '.</span>';      // lane N: a hit in the words as it would land
+  return preTip(t, c[i], capCost(t, i), preLive(t) || capPreview(t, i));      // lane R; lane N: worked out at every frame
 }
 // tierHint(): the idle line when gold covers a Masterwork somewhere on the board.
 function tierHint(){
@@ -3902,8 +4138,8 @@ function drawTiers(c){
 // drawPreRing(): the reach a previewed Masterwork would give, as a second, gold ring (only when it changes the reach).
 function drawPreRing(c){
   if (G.pre && G.sel !== G.pre.t) G.pre = null;      // the preview ends with the selection: coming back to the tower starts afresh
-  const t = G.sel; if (!t || preOf(t) == null || !G.pre.S || Math.abs(G.pre.S.range - t.S.range) < .005) return;
-  c.strokeStyle = 'rgba(255,203,82,.9)'; c.lineWidth = .04; c.setLineDash([.14, .1]); CS(c, t.x, t.y, G.pre.S.range); c.setLineDash([]);
+  const t = G.sel, P = t && preOf(t) != null ? preLive(t) : null; if (!P || Math.abs(P.range - t.S.range) < .005) return;      // lane N: the reach of the preview as it is now
+  c.strokeStyle = 'rgba(255,203,82,.9)'; c.lineWidth = .04; c.setLineDash([.14, .1]); CS(c, t.x, t.y, P.range); c.setLineDash([]);
 }
 // drawSights(): a coral sight above the health bar of every creature a Rangefinder has marked.
 function drawSights(c){
@@ -3947,7 +4183,10 @@ const FIG = [['dmg', 'dmg'], ['rate', 'rate'], ['range', 'reach'], ['splash', 'b
   // the seven towers of wave 5 (merge, wave 5b): what their levels and choices raise, so their tips compare it too
   ['pay', 'pay'], ['tax', 'tax', 'p'], ['bossX', 'bosses', 'x'], ['lift', 'lift'], ['carry', 'carry'], ['load', 'load'], ['lifts', 'lifts'],
   ['thump', 'thump'], ['batch', 'batch'], ['salvo', 'guns'], ['bossPct', 'bosses', '%']];
-const figV = (S, k) => k === 'dmg' ? S.dmg * (S.dmgMul || 1) : k === 'rate' ? S.rate * (S.rateMul || 1) : S[k];
+const figV = (S, k) => k === 'dmg' || FIGMUL[k] ? S[k] * (S.dmgMul || 1) : k === 'rate' ? S.rate * (S.rateMul || 1) : S[k];
+// FIGMUL: the other figures a hit carries the damage multiplier on (a mast's Drums, a Gun Layer, Marrow's aura): the
+// crane's drop is S.thump x dmgMul, a burn ticks S.burn x dmgMul, as the tower's first line prints them (lane N)
+const FIGMUL = {thump:1, burn:1};
 const figN = v => Math.abs(v) >= 100 ? String(Math.round(v)) : Math.abs(v) >= 10 ? String(Math.round(v * 10) / 10) : num2(v);      // three figures at most
 const figF = (v, how) => how === '%' ? Math.round(v * 100) + '%' : how === 'p' ? figN(v) + '%' : how === 's' ? figN(v) + 's' : how === 'x' ? 'x' + figN(v) : figN(v);      // 'p': a stat already in points (a customs tax of 40 is 40%)
 // figPairs(B, A, sep): 'dmg 26 > 150' for each FIG figure that both stat sets have and that differs (as printed).
@@ -3983,8 +4222,8 @@ function fitTwo(cands){
 }
 // nextLine(t): the level line, fitted: 'Lv 2 for 80: dmg 22 > 34 · reach 3 > 3.3'.
 function nextLine(t){
-  const A = levelPreview(t), head = '<b>Lv ' + (t.lv + 2) + ' for ' + upCost(t) + ':</b> ';
-  const long = head + (figPairs(t.S, A, ' > ').join(' · ') || 'a stronger ' + TOWERS[t.k].short), short = head + (figPairs(t.S, A, '>').join(', ') || 'a stronger ' + TOWERS[t.k].short);
+  const A = levelPreview(t), B = nowStats(t), head = '<b>Lv ' + (t.lv + 2) + ' for ' + upCost(t) + ':</b> ';      // lane N: both sides worked out now
+  const long = head + (figPairs(B, A, ' > ').join(' · ') || 'a stronger ' + TOWERS[t.k].short), short = head + (figPairs(B, A, '>').join(', ') || 'a stronger ' + TOWERS[t.k].short);
   const s1 = fitSize(long), s2 = fitSize(short), use = s1 >= s2 ? [long, s1] : [short, s2];
   return sized(use[0], use[1] || 11);
 }
@@ -3992,7 +4231,7 @@ function nextLine(t){
 // tip gives both lines to it: the tower's name, the level and its price, then the figures, split where both lines fit.
 function levelFlow(t, T){
   if (stageOf(t) !== 'level' || !(el.tip.clientWidth > 0)) return null;
-  const A = levelPreview(t), ps = figPairs(t.S, A, '>'), cost = upCost(t);
+  const A = levelPreview(t), ps = figPairs(nowStats(t), A, '>'), cost = upCost(t);      // lane N: both sides worked out now
   if (ps.length < 2 || fitSize('<b>Lv ' + (t.lv + 2) + ' for ' + cost + ':</b> ' + ps.join(', '))) return null;
   const head = '<b>' + towerName(t, T) + ' > Lv ' + (t.lv + 2) + '</b> <span class="g">' + cost + '</span> · ', c = [];
   for (let j = ps.length - 1; j >= 1; j--) c.push([head + ps.slice(0, j).join(', '), ps.slice(j).join(', ')]);      // the fullest first line first
@@ -4003,7 +4242,7 @@ function levelFlow(t, T){
 function preTip(t, opt, cost, S){
   const short = cost - Math.floor(G.gold), head = '<b>' + opt.name + '</b> <span class="g">' + cost + '</span>',
     act = short > 0 ? '<span class="bad">Need ' + short + ' more gold.</span>' : '<b>' + (G.pre && G.pre.mouse ? 'Click' : 'Tap again') + ' to buy.</b>',
-    pl = figPairs(t.S, S, ' > '), ps = figPairs(t.S, S, '>'), d = opt.desc + '. ' + act;
+    B = nowStats(t), pl = figPairs(B, S, ' > '), ps = figPairs(B, S, '>'), d = optDesc(t, opt, S) + '. ' + act;      // lane N: both sides worked out now, the hit in its words too
   return fitTwo([[[head].concat(pl).join(' · '), d], [[head].concat(ps.length ? [ps.join(', ')] : []).join(' · '), d]]);
 }
 // finishedLabel(t): the wide slot of a finished tower's panel (stage 'done'): {l, v}, its small label and its figure.
@@ -4011,6 +4250,27 @@ function preTip(t, opt, cost, S){
 // so the slot, the readout beside Start and the Damage board never disagree. (merge, wave 5b)
 function finishedLabel(t){ return dmgSlot(t); }
 Object.assign(HOOK, {FIG, figPairs, levelPreview, nextLine, levelFlow, preTip, finishedLabel, fitSize, tipW});
+// Lane N: a preview is worked out at every frame, never kept from the first tap. The first tap used to keep its stats
+// (G.pre.S) while the tower's boosts went on changing (a hero's aura, All Hands, a Signal Mast, a Watchtower), so the
+// tip showed changes the purchase does not make, even a rate going down. Both sides of before > after are now worked
+// out the same way at the same moment: nowStats(t) is the tower as it is (its level, specialty and Masterwork where it
+// stands, with the boosts that reach it now: t.S as refreshTowers() would make it), and the preview is the same with
+// the purchase; the second tap buys exactly that (upgradeTower() and buyNext() end with refreshTowers()). preLive(t) is
+// the previewed option's stats now (null when nothing is previewed) and keeps G.pre.S up to date for the hook.
+function nowStats(t){ const g = Object.assign({}, t, {ghost:true, of:t}), S = calcStats(g); mastBoost(g, S); for (const m of lateMods()) m.after(g, S); return S; }
+function preLive(t){ const i = preOf(t); if (i == null) return null; const S = preStats(t, i); if (S) G.pre.S = S; return S; }
+// optDesc(t, opt, S): the words of option opt of tower t, with S the stats it would give now. Where the words name the
+// hit its stat gives (DESCHIT: a Keelhaul ferry's toll, a Scour lock's scour a second, an Overfall lock's surge) the rules
+// land that hit times the tower's damage multiplier (a mast's Drums, a Gun Layer, Marrow's aura), so the words give it as
+// it would land, rounded as the tower's first line prints it ('passengers take 50' in every boost at once). Help, with
+// no tower, keeps the plain words. A Customs House's toll is gold owed, not a hit: the table is per tower.
+const DESCHIT = {ferry:['toll'], lock:['scour', 'surge']};
+function optDesc(t, opt, S){
+  const own = Object.assign({}, opt.mod, opt.set), k = (DESCHIT[t.k] || []).find(x => typeof own[x] === 'number');
+  if (!k || !S || typeof S[k] !== 'number') return opt.desc;
+  return opt.desc.replace(new RegExp('\\b' + String(own[k]).replace('.', '\\.') + '\\b'), String(Math.round(S[k] * (S.dmgMul || 1))));
+}
+Object.assign(HOOK, {nowStats, preLive, FIGMUL, optDesc, DESCHIT});
 
 /* ------------------------------------------------------------------ Chain Boom, Tide Pump, Cormorant Roost: panel, tip, help (T2) */
 // TTIP[key](t, S): the figures in a selected tower's tip, for a tower that 'damage and rate' does not describe.
@@ -4045,13 +4305,15 @@ el.pMode.addEventListener('click', () => { const t = G.sel; if (t && raiseCost(t
 Object.assign(HOOK, {TTIP, PSLOT, panelSlot, layTip, drawMarks, drawLay, chanAng});
 
 /* ------------------------------------------------------------------ transport towers: panel, tip, help (X) */
-// The tip leads with what the tower has done (its tally), so a narrow screen drops the figures after it first. The first
-// panel button shows the state: the ferry at its landing or away, the crane's hook, the gate shut, filling or open.
+// The tip leads with what the tower has done (its tally, then the damage it has dealt: lane N), so a narrow screen drops
+// the figures after it first. The first panel button shows the state: the ferry at its landing or away, the crane's
+// hook, the gate shut, filling or open.
 const xEvery = (S) => (1 / (S.rate * S.rateMul)).toFixed(1) + 's';
+const xDealt = t => t.dealt >= 1 ? ' · ' + fmt(t.dealt) + ' dealt' : '';
 Object.assign(TTIP, {
-  ferry(t, S){ return (t.moved || 0) + ' carried · takes ' + S.load + ', ' + num2(S.carry) + ' back' + (S.toll ? ' · ' + Math.round(S.toll * S.dmgMul) + ' dmg' : '') + ' · every ' + xEvery(S); },
-  crane(t, S){ return (t.moved || 0) + ' lifted · ' + (S.lifts > 1 ? S.lifts + ' at once, ' : '') + num2(S.lift) + ' back · thump ' + Math.round(S.thump * S.dmgMul) + ' · every ' + xEvery(S); },
-  lock(t, S){ return (t.moved || 0) + ' locked · holds ' + S.batch + ' for ' + num2(S.hold) + 's' + (S.scour ? ' · ' + Math.round(S.scour * S.dmgMul) + '/s' : '') + (t.dealt >= 1 ? ' · ' + fmt(t.dealt) + ' dealt' : ''); },
+  ferry(t, S){ return (t.moved || 0) + ' carried' + xDealt(t) + ' · takes ' + S.load + ', ' + num2(S.carry) + ' back' + (S.toll ? ' · ' + Math.round(S.toll * S.dmgMul) + ' dmg' : '') + ' · every ' + xEvery(S); },
+  crane(t, S){ return (t.moved || 0) + ' lifted' + xDealt(t) + ' · ' + (S.lifts > 1 ? S.lifts + ' at once, ' : '') + num2(S.lift) + ' back · thump ' + Math.round(S.thump * S.dmgMul) + ' · every ' + xEvery(S); },
+  lock(t, S){ return (t.moved || 0) + ' locked' + xDealt(t) + ' · holds ' + S.batch + ' for ' + num2(S.hold) + 's' + (S.scour ? ' · ' + Math.round(S.scour * S.dmgMul) + '/s' : '') + (S.surge ? ' · surge ' + Math.round(S.surge * S.dmgMul) : ''); },
 });
 Object.assign(GAINS, {load:'aboard', carry:'tiles back', lift:'tiles back', thump:'thump', batch:'in the lock', hold:'s held'});
 Object.assign(PSLOT, {
@@ -4101,7 +4363,7 @@ function aimUi(t){
   for (const b of huntChips){ const q = +b.dataset.q, ok = huntOk(t, q); b.disabled = !ok; b.classList.toggle('on', (t.q || 0) === q); setT(b.lastElementChild, ok ? HUNTS[q].name : 'Can’t hit'); }
   setT(aimAll, 'Same for every ' + TOWERS[t.k].short);
   const w = aimWords(t); setH(aimNote[0], w[0]); setH(aimNote[1], w[1]);
-  const wide = Math.min(420, cv.offsetWidth - 4) + 'px'; if (aimSheet._w !== wide){ aimSheet._w = wide; aimSheet.style.width = wide; }
+  const wide = Math.min(420, sheetW()) + 'px'; if (aimSheet._w !== wide){ aimSheet._w = wide; aimSheet.style.width = wide; }
   const top = cv.offsetTop + (t.r <= 5 ? cv.offsetHeight - aimSheet.offsetHeight - 2 : 2) + 'px';      // never over the tower: low for rows 0 to 5, high for 6 to 11
   if (aimSheet._top !== top){ aimSheet._top = top; aimSheet.style.top = top; }
 }
@@ -4224,7 +4486,7 @@ el.bMenu.addEventListener('click', openPause);
 $('#bResume').addEventListener('click', () => { $('#ovPause').hidden = true; G.paused = wasPaused; });
 $('#bAuto').addEventListener('click', () => { Opt.next('auto'); pauseLabels(); });
 $('#bSound').addEventListener('click', () => { Opt.next('mute'); pauseLabels(); if (!Opt.get('mute')){ Sfx.init(); Sfx.play('click'); } });
-$('#bRestart').addEventListener('click', () => newGame(G.mapIdx, G.diffKey, G.opts));
+$('#bRestart').addEventListener('click', () => { if (restartArm()) newGame(G.mapIdx, G.diffKey, G.opts); });      // the first tap arms it, the second restarts (G1)
 $('#bQuit').addEventListener('click', showMenu);
 
 (function buildHelp(){
@@ -4260,9 +4522,9 @@ window.addEventListener('keydown', ev => {
   else if (k === ' '){ ev.preventDefault(); G.paused = !G.paused; }
   else if (k === 'f') G.speed = G.speed % 3 + 1;
   else if (k === 'n') startWave();
-  else if (k === 'u' && G.sel) panelTap(0);
-  else if (k === 'i' && G.sel) panelTap(1);
-  else if (k === 'o' && G.sel) panelTap(2);
+  else if (k === 'u' && G.sel) panelKey(0, ev.repeat);   // the panel's guards, as for a tap (G1)
+  else if (k === 'i' && G.sel) panelKey(1, ev.repeat);
+  else if (k === 'o' && G.sel) panelKey(2, ev.repeat);
   else if (k === 'x' && G.sel) sell(G.sel);
   else if (k === 't' && G.sel) stepAim(G.sel);
   else if (k === 'y' && G.sel) stepHunt(G.sel);
@@ -4350,7 +4612,7 @@ Object.assign(MASTERY, {
 Object.assign(PERKWORD, {carry:['carry distance'], load:['passenger'], lift:['lift distance'], thump:['thump damage'], batch:['creature in the lock']});
 function perkText(p){
   if (p.text) return p.text;
-  const w = PERKWORD[p.stat] || [p.stat];
+  const w = p.word || PERKWORD[p.stat] || [p.stat];      // p.word: a perk whose stat key another tower uses with other words (lane N)
   return '+' + (p.pct ? Math.round(p.pct * 100) + '% ' : w[1] ? Math.round(p.add * w[1]) + '% ' : p.add + ' ') + w[0];
 }
 
@@ -4373,6 +4635,7 @@ const worksCanBuy = () => { const p = store.data.pearls || 0; return WORKS.some(
 function worksSnap(o){ const m = {}; if (o.ch) return m; for (const w of WORKS){ const t = workTier(w.id); if (t) m[w.id] = t; } return m; }
 // buyWork(id): one tier, in order, paid in pearls and saved at once. The run in play keeps its snapshot.
 function buyWork(id){
+  store.sync();                                       // SV: priced on the balance as stored now (another tab may have spent or earned)
   const d = store.data, c = WORKBY[id] ? workCost(id) : null;
   if (c == null || (d.pearls || 0) < c) return false;
   if (!isObj(d.works)) d.works = {};
@@ -4382,6 +4645,7 @@ function buyWork(id){
 }
 // refundWorks(): every pearl spent comes back and every tier returns to zero. Free, as often as the player likes.
 function refundWorks(){
+  store.sync();                                       // SV: the tiers as stored now
   const d = store.data, back = worksSpent(); if (!back) return 0;
   for (const w of WORKS) delete d.works[w.id];
   d.pearls = (d.pearls || 0) + back; store.save();
@@ -4637,51 +4901,63 @@ Object.assign(MASTERY, {
   battery:[{stat:'dmg', pct:.03}, {stat:'splash', add:.05}, {stat:'dmg', pct:.03}, {stat:'splash', add:.05}, {stat:'dmg', pct:.06, name:'Heavy Powder'}],
 });
 Object.assign(PERKWORD, {pay:['gold a wave'], tax:['tax'], lift:['tiles of reach lent']});
+// lane N: the Harbor Crane's lift (how far it drops a creature back) and the Watchtower's (the reach it lends) share the
+// key 'lift'; the line above gave both the Watchtower's words, so the crane's perks read 'tiles of reach lent'. The key
+// keeps the crane's words and each Watchtower perk carries its own (perkText reads p.word first).
+PERKWORD.lift = ['lift distance'];
+for (const p of MASTERY.watch) if (p.stat === 'lift') p.word = ['tiles of reach lent'];
 /* ------------------------------------------------------------------ heroes (H): four who walk the board, level to 50 and pick 1 of 2 at each level */
 // The player picks one hero of four (store.data.hero; '' on a new save, so a new save plays as it always did). The hero
 // comes along on every run, appears at the beacon, walks to the fight by itself (or where the player sends it), strikes
 // whatever is in its reach and has one ability with a cooldown, cast from its panel (key H). It is never hit, never
 // blocks building and is not a tower. XP comes from every kill on the board: a kill counts its share of its wave's whole
-// health (waveHp) x HXP.base, x2 for the hero's own kills and x1.5 for a boss, so a cleared wave is about half a level at
+// health (waveHp) x HXP.base, x2 for the hero's own kills and x1.5 for a boss, so a cleared wave is half a level (HB: 50 of
+// 100, a level about every two waves, as the owner asked; it was 40, a level every 2.5) or more with its own kills and bosses, at
 // any wave and any level; a level is HXP.lv XP and the top is 50. Each level-up offers two features from the hero's own
 // pool and the player picks one (never in the middle of a fight: a gold badge waits on the hero until it is tapped, and
 // the choice opens by itself between waves). XP and picks are kept per hero in the store (SCHEMA rows below).
-const HXP = {lv:100, top:50, base:40, own:2, boss:1.5, cap:1};
+const HXP = {lv:100, top:50, base:50, own:2, boss:1.5, cap:1};
 // HEROES[k]: name, job, color, desc (the job in a line), ground (hits only creatures on the ground), aim ('first' or
 // 'strong'), salt (seeds the offers), base (the stats S at level 1), abil (its ability: ranks[stat][rank 0..5], raised
 // at levels 10, 20, 30, 40, 50) and pool (the features a level-up offers: {id, name, stat, pct | add, max}; no max means
 // it can be taken again and again, and every hero has two of those, so there are always two offers to make).
+// (HB) With a level every two waves (HXP.base 50) a level-25 hero ends a Rough run at level 40-42 (it was 37-38), so the 4th
+// rank of each ability (level 40) came into its last waves: those ranks are now a step, not a leap (rank 5 stays the level-50
+// leap), with Tolly's base blow and Sweep, Wren's Steady Aim and Big Game, Fenna's Frost Bolt and Still Water's ranks 2-4
+// trimmed (plan/log/HB.md has every number, old > new, and the bot tables). After HB's review (a hero now strikes at its full
+// rate whatever the frame rate, and level 25 is checked on fifty seeds, HB-balance): Tolly's Giant Killer, Wren's Deadeye
+// ranks 3-4, Marrow's reach and All Hands ranks 2-4, Fenna's Still Water radius ranks 2-4.
 const HEROES = {
   tolly:{name:'Tolly', job:'Stevedore', color:'#e0864a', ground:true, aim:'first', salt:11,
     desc:'Wades into the channel and fights ground creatures hand to hand.',
-    base:{dmg:1.2, rate:1.2, reach:.85, walk:1.5, cleave:0, armorX:0, bossX:0},
-    abil:{name:'Haymaker', what:'strikes every ground creature around him and stuns it', ranks:{mul:[4, 5, 6, 7, 8, 10], r:[1, 1.1, 1.2, 1.3, 1.4, 1.5], stun:[.8, .9, 1, 1.1, 1.2, 1.4], cd:[18, 17, 16, 15, 14, 13]}},
+    base:{dmg:.76, rate:1, reach:.85, walk:1.5, cleave:.3, armorX:0, bossX:0},
+    abil:{name:'Haymaker', what:'strikes every ground creature around him and stuns it', ranks:{mul:[4, 5, 5, 5, 5.25, 12], r:[1, 1.1, 1.2, 1.2, 1.3, 1.7], stun:[.8, .9, 1, 1, 1.1, 1.6], cd:[18, 17, 16, 15, 14, 13]}},
     pool:[{id:'fist', name:'Heavier Fists', stat:'dmg', pct:.05}, {id:'jab', name:'Quick Jabs', stat:'rate', pct:.05},
-      {id:'sweep', name:'Sweep', stat:'cleave', add:.25, max:3}, {id:'arms', name:'Long Arms', stat:'reach', add:.1, max:3},
-      {id:'iron', name:'Knuckle Iron', stat:'armorX', add:.25, max:2}, {id:'giant', name:'Giant Killer', stat:'bossX', add:.2, max:3},
+      {id:'sweep', name:'Sweep', stat:'cleave', add:.08, max:3}, {id:'arms', name:'Long Arms', stat:'reach', add:.1, max:3},
+      {id:'iron', name:'Knuckle Iron', stat:'armorX', add:.15, max:2}, {id:'giant', name:'Giant Killer', stat:'bossX', add:.04, max:3},
       {id:'stride', name:'Long Stride', stat:'walk', pct:.1, max:4}]},
   wren:{name:'Wren', job:'Harbor Watch', color:'#3fa3a0', ground:false, aim:'strong', salt:23,
     desc:'A crack shot from far off. Best against flyers and bosses.',
-    base:{dmg:1.3, rate:.8, reach:3.2, walk:1.4, airX:.6, bossX:.4, pierce:0},
-    abil:{name:'Deadeye', what:'one great shot at the biggest creatures in twice her reach', ranks:{mul:[8, 10, 12, 14, 16, 19], n:[1, 1, 2, 2, 3, 3], cd:[16, 15, 14, 14, 13, 12]}},
+    base:{dmg:.85, rate:.8, reach:3, walk:1.4, airX:.3, bossX:.2, pierce:0},
+    abil:{name:'Deadeye', what:'one great shot at the biggest creatures in twice her reach', ranks:{mul:[5, 5.5, 5.5, 5.75, 6, 14], n:[1, 1, 2, 2, 2, 3], cd:[16, 15, 14, 14, 13, 12]}},
     pool:[{id:'aim', name:'Steady Aim', stat:'dmg', pct:.05}, {id:'reload', name:'Quick Reload', stat:'rate', pct:.05},
-      {id:'eye', name:'Keen Eye', stat:'reach', add:.15, max:4}, {id:'birds', name:'Bird Shot', stat:'airX', add:.2, max:3},
-      {id:'game', name:'Big Game', stat:'bossX', add:.2, max:3}, {id:'ball', name:'Iron Ball', stat:'pierce', add:1, max:1},
+      {id:'eye', name:'Keen Eye', stat:'reach', add:.2, max:4}, {id:'birds', name:'Bird Shot', stat:'airX', add:.1, max:3},
+      {id:'game', name:'Big Game', stat:'bossX', add:.13, max:3}, {id:'ball', name:'Iron Ball', stat:'pierce', add:1, max:1},
       {id:'foot', name:'Fleet Foot', stat:'walk', pct:.1, max:4}]},
   marrow:{name:'Marrow', job:'Harbormaster', color:'#3d6aa8', ground:false, aim:'first', salt:37, aura:true,
     desc:'Towers near him hit harder. He fights a little too.',
-    base:{dmg:1, rate:1, reach:2, walk:1.4, aura:.03, auraR:1.8, auraRate:0},
-    abil:{name:'All Hands', what:'towers near him fire much faster for a while', ranks:{rate:[.25, .3, .35, .4, .45, .5], t:[4, 4.5, 5, 5.5, 6, 6.5], cd:[30, 29, 28, 27, 26, 25]}},
+    base:{dmg:1, rate:1, reach:2.3, walk:1.4, aura:.03, auraR:1.8, auraRate:0},
+    abil:{name:'All Hands', what:'towers near him fire much faster for a while', ranks:{rate:[.25, .3, .315, .33, .345, 1.1], t:[4, 4.5, 5.25, 6, 6.5, 8], cd:[30, 29, 27, 25, 23, 20]}},
     pool:[{id:'cutlass', name:'Cutlass', stat:'dmg', pct:.08}, {id:'hands', name:'Brisk Orders', stat:'rate', pct:.05},
-      {id:'voice', name:'Loud Voice', stat:'auraR', add:.15, max:4}, {id:'pay', name:'Good Pay', stat:'aura', add:.015, max:8},
-      {id:'drill', name:'Gun Drill', stat:'auraRate', add:.02, max:4}, {id:'boots', name:'Sea Boots', stat:'walk', pct:.1, max:4}]},
-  fenna:{name:'Fenna', job:'Frost Witch', color:'#8fb4e8', ground:false, aim:'first', salt:53,
+      {id:'voice', name:'Loud Voice', stat:'auraR', add:.1, max:4}, {id:'pay', name:'Good Pay', stat:'aura', add:.012, max:8},
+      {id:'drill', name:'Gun Drill', stat:'auraRate', add:.015, max:4}, {id:'boots', name:'Sea Boots', stat:'walk', pct:.1, max:4}]},
+  fenna:{name:'Fenna', job:'Frost Witch', color:'#8fb4e8', ground:false, aim:'first', salt:53, close:true,
     desc:'Chills what she strikes. Slows, then freezes the crowd.',
-    base:{dmg:1, rate:1, reach:2.4, walk:1.4, slow:.2, slowT:1.2, spread:0},
-    abil:{name:'Still Water', what:'freezes every creature around her, and it takes a blow', ranks:{mul:[2, 2.5, 3, 3.5, 4, 5], r:[1.1, 1.2, 1.3, 1.4, 1.5, 1.6], t:[1.2, 1.3, 1.4, 1.5, 1.6, 1.8], cd:[24, 23, 22, 21, 20, 19]}},
-    pool:[{id:'frost', name:'Frost Bolt', stat:'dmg', pct:.07}, {id:'cast', name:'Quick Casting', stat:'rate', pct:.05},
-      {id:'chill', name:'Deep Chill', stat:'slow', add:.04, max:4}, {id:'linger', name:'Lingering Cold', stat:'slowT', add:.2, max:4},
-      {id:'far', name:'Far Sight', stat:'reach', add:.15, max:4}, {id:'spray', name:'Frost Spray', stat:'spread', add:.4, max:2},
+    base:{dmg:.8, rate:1, reach:2.4, walk:1.4, slow:.05, slowT:.6, spread:0},
+    abil:{name:'Still Water', what:'freezes every creature around her, and it takes a blow', ranks:{mul:[2, 3, 3.6, 4.5, 5, 9], r:[1.1, 1.25, 1.35, 1.5, 1.6, 2.2], t:[1, 1.3, 1.4, 1.5, 1.6, 1.8], cd:[24, 23, 22, 21, 20, 19]}},
+    pool:[{id:'frost', name:'Frost Bolt', stat:'dmg', pct:.1}, {id:'cast', name:'Quick Casting', stat:'rate', pct:.05},
+      {id:'chill', name:'Deep Chill', stat:'slow', add:.075, max:4}, {id:'linger', name:'Lingering Cold', stat:'slowT', add:.35, max:4},
+      {id:'far', name:'Far Sight', stat:'reach', add:.15, max:4}, {id:'spray', name:'Frost Spray', stat:'spread', add:.2, max:2},
       {id:'glide', name:'Ice Glide', stat:'walk', pct:.1, max:4}]},
 };
 const HKEYS = Object.keys(HEROES);
@@ -4693,12 +4969,16 @@ const HSTAT = {dmg:['Damage', 'x'], rate:['Attacks', '/s'], reach:['Reach', 't']
   aura:['Towers near him hit', '+%'], auraR:['His reach for towers', 't'], auraRate:['Towers near him fire', '+%'], slow:['Slow', '%'],
   slowT:['Slow lasts', 's'], spread:['Slow spreads', 't'], mul:['Hit', 'x'], r:['Radius', 't'], stun:['Stun', 's'], cd:['Every', 's'], n:['Targets', ''], t:['Lasts', 's']};
 const HROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+// (B) An ability figure whose stat name means something else on the hero, by hero: All Hands' rate is the boost to the
+// towers' fire rate (a share), not Marrow's attacks a second. offerWords reads it here first, then HSTAT.
+const HASTAT = {marrow:{rate:['Towers fire', '+%']}};
 const r2d = v => String(Math.round(v * 100) / 100);
-function hNum(stat, v, H){
-  const w = HSTAT[stat] ? HSTAT[stat][1] : '';
-  if (w === 'x') return stat === 'mul' ? '×' + r2d(v) : Math.round(v / H.base[stat] * 100) + '%';
-  if (w === '%') return Math.round(v * 100) + '%';
-  if (w === '+%') return '+' + Math.round(v * 100) + '%';
+const r1p = v => String(Math.round(v * 1000) / 10);      // (B) a share in percent to one decimal: +4.2%, not +4%
+function hNum(stat, v, H, unit){
+  const w = unit != null ? unit : HSTAT[stat] ? HSTAT[stat][1] : '';
+  if (w === 'x') return stat === 'mul' ? '×' + r2d(v) : r1p(v / H.base[stat]) + '%';      // (HB) to a tenth too: lane B's Steady Aim (+5.5% a pick) read 100% > 106% for 105.5%
+  if (w === '%') return r1p(v) + '%';
+  if (w === '+%') return '+' + r1p(v) + '%';
   if (w === 'yes') return v ? 'yes' : 'no';
   return r2d(v) + (w === 's' ? ' s' : w === 't' ? ' tiles' : w === 't/s' ? ' tiles/s' : w === '/s' ? '/s' : '');
 }
@@ -4729,7 +5009,7 @@ function heroOffers(k, picks){
 // offerWords(k, picks, f): what feature f does, in plain words with the numbers before > after.
 function offerWords(k, picks, f){
   const H = HEROES[k], a = heroCalc(k, picks), b = heroCalc(k, picks.concat([f.id])), out = [];
-  if (f.abil){ for (const s in H.abil.ranks){ const x = a['a_' + s], y = b['a_' + s]; if (x !== y) out.push(HSTAT[s][0] + ' ' + hNum(s, x, H) + ' > ' + hNum(s, y, H)); }
+  if (f.abil){ for (const s in H.abil.ranks){ const x = a['a_' + s], y = b['a_' + s], w = (HASTAT[k] && HASTAT[k][s]) || HSTAT[s]; if (x !== y) out.push(w[0] + ' ' + hNum(s, x, H, w[1]) + ' > ' + hNum(s, y, H, w[1])); }
     return {name:H.abil.name + ' ' + HROMAN[b.rank], text:out.join(' · ')}; }
   return {name:f.name, text:HSTAT[f.stat][0] + ' ' + hNum(f.stat, a[f.stat], H) + ' > ' + hNum(f.stat, b[f.stat], H)};
 }
@@ -4751,8 +5031,12 @@ RUNKEYS.json.push('hero');
 const heroRec = k => { const h = store.data.heroes, r = h && h[k]; return isObj(r) ? r : null; };
 const heroPicksOf = k => { const r = heroRec(k); return r && Array.isArray(r.picks) ? r.picks : []; };
 const lvOf = xp => Math.min(HXP.top, 1 + Math.floor(xp / HXP.lv + 1e-9));
-// heroXp(k): the hero's XP, live while it is on the board, else as stored.
-const heroXp = k => { if (G.hero && G.hero.k === k) return G.hero.xp; const r = heroRec(k); return r && r.xp > 0 ? r.xp : 0; };
+// xpInto(xp): the XP into the level lvOf() gives, with lvOf's tolerance (HB review: gains add up in floating point, so two
+// cleared waves from 2400 make 2499.999999999998, level 26 by lvOf, and the hero's panel read '-1 / 100 XP').
+const xpInto = xp => { const L = lvOf(xp); return L >= HXP.top ? HXP.lv : Math.max(0, xp - (L - 1) * HXP.lv); };
+// heroXp(k): the hero's XP, live while it is on the board, else as stored. SV: G.hero stays set after Back to shores
+// (its run banked it on leaving); on the title screen the stored XP is read, which another tab may have added to.
+const heroXp = k => { if (G.hero && G.hero.k === k && G.mode !== 'menu') return G.hero.xp; const r = heroRec(k); return r && r.xp > 0 ? r.xp : 0; };
 const heroLevel = k => lvOf(heroXp(k || (G.hero && G.hero.k) || store.data.hero));
 const heroPending = k => { k = k || (G.hero && G.hero.k); return k && HEROES[k] ? Math.max(0, heroLevel(k) - 1 - heroPicksOf(k).length) : 0; };
 function heroRow(k){ const d = store.data; if (!isObj(d.heroes)) d.heroes = {}; const r = d.heroes[k]; return isObj(r) ? r : (d.heroes[k] = {xp:0, picks:[]}); }
@@ -4802,9 +5086,17 @@ function heroSpots(){
   spotsA = spotsG.concat(spotsA);
 }
 function heroScore(H, x, y, r2){ let v = 0; for (const e of G.enemies){ if (e.dead || (H.ground && aloft(e))) continue; const dx = e.x - x, dy = e.y - y; if (dx * dx + dy * dy <= r2) v += e.hp; } return v; }
+// (B) A hero whose ability strikes only close around it (H.close: Fenna's Still Water) scores the spots by the creature
+// health within that radius instead while the ability is ready or nearly (HCLOSE seconds), so it walks into the crowd
+// and the cast lands on many; once cast it goes back to scoring by its reach.
+const HCLOSE = 2;
+// (B, review) A hero that fights hand to hand (H.ground: Tolly) scores the spots by its own reach, and of spots that score
+// alike takes the one furthest along the channel, so a creature walks into its fists. It had scored them by reach + .5
+// and taken the first such spot, the one furthest back: it stood about 1.35 tiles behind a lone creature, out of its .85
+// reach and of Haymaker's, and never struck a walking Leviathan (1 frame in 100 within reach).
 function heroScan(h, H, S){
-  heroSpots(); const R = (H.aura ? Math.max(S.reach, S.auraR) : S.reach) + (H.ground ? .5 : 0), r2 = R * R; let best = null, bv = 0;
-  for (const p of H.ground ? spotsG : spotsA){ const v = heroScore(H, p.x, p.y, r2); if (v > bv){ bv = v; best = p; } }
+  heroSpots(); const R = H.close && h.acd <= HCLOSE ? S.a_r : H.aura ? Math.max(S.reach, S.auraR) : S.reach, r2 = R * R; let best = null, bv = 0;
+  for (const p of H.ground ? spotsG : spotsA){ const v = heroScore(H, p.x, p.y, r2); if (v > bv || (H.ground && v > 0 && v === bv)){ bv = v; best = p; } }
   if (best && bv > heroScore(H, h.gx, h.gy, r2) * 1.25){ h.gx = best.x; h.gy = best.y; }
 }
 function heroTarget(h, H, R){
@@ -4872,8 +5164,11 @@ function tickHero(dt){
   const dx = h.gx - h.x, dy = h.gy - h.y, d = Math.hypot(dx, dy);
   if (d > .01){ const m = Math.min(S.walk * dt, d); h.x += dx / d * m; h.y += dy / d * m; h.walk += m; if (h.atk <= 0) h.face = Math.atan2(dy, dx); }
   if (H.aura){ h.auraT -= dt; if (h.auraT <= 0){ h.auraT = .25; heroAura(false); } }
-  h.cd -= dt; if (h.cd <= 0){ const e = heroTarget(h, H, S.reach); if (e){ heroHit(h, H, S, e); h.cd = 1 / S.rate; } else h.cd = 0; }
+  h.cd -= dt; if (h.cd <= 0){ const e = heroTarget(h, H, S.reach); if (e){ heroHit(h, H, S, e); h.cd += 1 / S.rate; } else h.cd = 0; }
 }
+// (HB review) The wait to the next blow keeps the part of a step it overran (h.cd += 1 / rate; lane H set it to 1 / rate
+// afresh), so a hero strikes at the rate its cards and panel give whatever the frame rate: at 60 frames a second an
+// 'Attacks 1/s > 1.05/s' pick had struck 1/s > 1.042/s (one blow every 58 frames, not 57.1).
 // XP: every kill on the board while a hero is out. A level-up is said (a toast, a gold flash) and waits for its pick.
 function heroGain(e, mine){
   const h = G.hero, top = HXP.lv * (HXP.top - 1); if (h.xp >= top) return;
@@ -4966,7 +5261,7 @@ function heroUi(){
   const on = !!h && G.heroSel && G.mode === 'play'; heroPanel.hidden = !on;
   if (!on){ if (!heroSheet.hidden && (!h || heroPending(h.k) <= 0)) heroClose(); return; }
   el.shop.hidden = true; el.panel.hidden = true; if (shopOpen) shopShow(false);      // D's list of every tower closes, as for a selected tower (merge, wave 5b)
-  const H = HEROES[h.k], S = hS(), L = lvOf(h.xp), p = heroPending(h.k), into = L >= HXP.top ? HXP.lv : h.xp - (L - 1) * HXP.lv;
+  const H = HEROES[h.k], S = hS(), L = lvOf(h.xp), p = heroPending(h.k), into = xpInto(h.xp);
   setT(hEl.hInfoL, 'Level ' + L); setT(hEl.hInfoV, p ? 'Pick ' + p : L >= HXP.top ? 'Top level' : Math.floor(into) + ' / ' + HXP.lv + ' XP');
   hEl.hInfo.classList.toggle('pick', p > 0); const w = Math.round(into / HXP.lv * 100) + '%'; if (hEl.hInfoB._w !== w){ hEl.hInfoB._w = w; hEl.hInfoB.style.width = w; }
   setT(hEl.hAbilL, H.abil.name); setT(hEl.hAbilV, h.acd > 0 ? Math.ceil(h.acd) + ' s' : 'Ready');
@@ -4990,11 +5285,13 @@ window.addEventListener('keydown', ev => { if (G.mode !== 'play' || ev.key.toLow
 const heroSheet = document.createElement('div'); heroSheet.id = 'heroSheet'; heroSheet.hidden = true;
 heroSheet.innerHTML = '<p id="hsHead"></p><button class="hcard" data-i="0"></button><button class="hcard" data-i="1"></button><button id="hsLater" class="ach">Later</button>';
 $('#stage').appendChild(heroSheet);
+// (B) hFig(text): a card's words with the numbers of each figure ("30 s > 29 s") kept on one line.
+const hFig = t => t.split(' · ').map(x => { const i = x.search(/[\d×+]/); return i > 0 ? esc(x.slice(0, i)) + '<i class="nw">' + esc(x.slice(i)) + '</i>' : esc(x); }).join(' · ');
 function heroSheetDraw(){
   const h = G.hero, p = h ? heroPending(h.k) : 0; if (!p){ heroClose(); return; }
   const H = HEROES[h.k], picks = heroPicksOf(h.k), offers = heroOffers(h.k, picks);
   setH($('#hsHead'), '<img src="' + HICON[h.k] + '" alt=""><span><b>' + H.name + ', level ' + (picks.length + 2) + '</b>Pick one' + (p > 1 ? ' · ' + (p - 1) + ' more waiting' : '') + '</span>');
-  heroSheet.querySelectorAll('.hcard').forEach((b, i) => { const o = offers[i]; if (!o) return; const w = offerWords(h.k, picks, o); setH(b, '<b>' + esc(w.name) + '</b><span>' + esc(w.text) + '</span>'); b.classList.toggle('ab', !!o.abil); });
+  heroSheet.querySelectorAll('.hcard').forEach((b, i) => { const o = offers[i]; if (!o) return; const w = offerWords(h.k, picks, o); setH(b, '<b>' + esc(w.name) + '</b><span>' + hFig(w.text) + '</span>'); b.classList.toggle('ab', !!o.abil); });
 }
 function heroOpen(byTap){ if (G.sim || !G.hero || heroPending(G.hero.k) <= 0) return false; heroSheet._at = byTap ? performance.now() : 0; heroSheet.hidden = false; heroSheetDraw(); return true; }
 function heroClose(){ if (!G.sim) heroSheet.hidden = true; }
@@ -5009,9 +5306,10 @@ function heroMeta(){
   setH(b, 'Heroes<small>' + (k ? esc(HEROES[k].name) + ' · level ' + heroLevel(k) : 'Pick one') + '</small>');
   b.classList.toggle('can', !k); b.setAttribute('aria-label', 'Heroes: ' + (k ? HEROES[k].name + ', level ' + heroLevel(k) : 'none picked yet'));
 }
-// stepWords(f): what one pick of feature f adds, in words ("Damage +7%", "Reach +0.15 tiles").
+// stepWords(f): what one pick of feature f adds, in words ("Damage +7%", "Reach +0.15 tiles"); (HB) a share to its tenth, as
+// the cards show it (lane B's Steady Aim read "Damage +6%" for one pick's 5.5% of the level-1 figure).
 function stepWords(f){ const w = HSTAT[f.stat], u = w[1];
-  return w[0] + (u === 'yes' ? '' : f.pct ? ' +' + Math.round(f.pct * 100) + '%' : u === '%' || u === '+%' ? ' +' + Math.round(f.add * 100) + '%' : ' +' + r2d(f.add) + (u === 's' ? ' s' : u === 't' ? ' tiles' : u === 't/s' ? ' tiles/s' : '')); }
+  return w[0] + (u === 'yes' ? '' : f.pct ? ' +' + r1p(f.pct) + '%' : u === '%' || u === '+%' ? ' +' + r1p(f.add) + '%' : ' +' + r2d(f.add) + (u === 's' ? ' s' : u === 't' ? ' tiles' : u === 't/s' ? ' tiles/s' : '')); }
 // heroFeatures(k): the hero screen's lists: the features picked (with the number they now give), the pool still to come.
 function heroFeatures(k){
   const H = HEROES[k], picks = heroPicksOf(k), n = {}, got = [], left = [], S = heroCalc(k, picks);
@@ -5026,7 +5324,7 @@ function renderHeroes(){
   const pk = store.data.hero; let h = '';
   setH($('#heroLede'), heroStart != null ? 'Bring a hero to <b>' + esc(MAPS[heroStart] ? MAPS[heroStart].name : 'the shore') + '</b>? Tap one to pick it and sail. You can change your hero here at any time.' : 'Your hero walks the shore and fights beside your towers. It levels up from every creature stopped (about a level every two waves, up to 50) and keeps its levels between runs. Tap one to pick it.');
   for (const k of HKEYS){
-    const H = HEROES[k], xp = heroXp(k), L = lvOf(xp), on = pk === k, into = L >= HXP.top ? 100 : Math.round((xp - (L - 1) * HXP.lv) / HXP.lv * 100), p = heroPending(k);
+    const H = HEROES[k], xp = heroXp(k), L = lvOf(xp), on = pk === k, into = Math.round(xpInto(xp) / HXP.lv * 100), p = heroPending(k);
     h += '<button class="hero' + (on ? ' on' : '') + '" data-h="' + k + '" aria-pressed="' + on + '"><img src="' + HICON[k] + '" alt=""><span class="htx">' +
       '<span class="mnm"><b>' + esc(H.name) + (on ? '<i>Your hero</i>' : '') + '</b><em>Level ' + L + ' of ' + HXP.top + '</em></span>' +
       '<span class="hjob">' + esc(H.job) + '. ' + esc(H.desc) + '</span><span class="hab"><b>' + esc(H.abil.name) + ':</b> ' + esc(H.abil.what) + '.</span>' +
@@ -5082,6 +5380,8 @@ $('#helpBody ul').insertAdjacentHTML('beforeend', '<li><b>Heroes</b>: pick one o
 // i, ss, ps}. Intents are [seq, code, ...args]; the host applies each seq once, in order, and acknowledges the highest in
 // `a`; the guest resends every intent not yet acknowledged. The state is coopState(): short keys, rounded numbers.
 const COOP = {v:1, budget:3584, hz:100, gone:{room:12, p2p:12, hub:4}, fall:12, lib:'0.27.0', app:'saltgate-harbor', abc:'abcdefghjkmnpqrstuvwxyz23456789', len:5};
+// KT: bytes a cut state keeps for the towers' rows; seconds a stalled library request, and a page with no signalling relay, are waited for
+const COOPKT = {tKeep:400, libWait:10, netWait:12};
 G.coop = null;
 const K1o = {build, buyNext, upgradeTower, sell, setDoctrine, castCharge, castTide, startWave, haul, raiseBoom, showMenu, update, render, sellValue};
 const coopRnd = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };      // never Math.random: that is the neutrality stream
@@ -5158,26 +5458,43 @@ function roomT(){
     }};
 }
 function p2pT(){
-  const mods = {}, url = s => 'https://cdn.jsdelivr.net/npm/@trystero-p2p/' + s + '@' + COOP.lib + '/+esm';
+  let first = null, late = 0;                                        // late (KT): library requests that never answered; the next asks afresh
+  const mods = {}, url = s => 'https://cdn.jsdelivr.net/npm/@trystero-p2p/' + s + '@' + COOP.lib + '/+esm' + (late ? '?try=' + late : '');
   const load = s => mods[s] || (mods[s] = import(url(s)).catch(e => { mods[s] = null; throw e; }));
-  let first = null;
+  const within = (p, ms) => new Promise(ok => { const t = setTimeout(() => ok('late'), ms); p.then(() => { clearTimeout(t); ok(true); }, () => { clearTimeout(t); ok(false); }); });
   return {kind:'p2p', lobby:null, advertise(){},
     async ready(){ if (first) return true;
-      for (const s of ['nostr', 'torrent']){ try { await load(s); first = s; return true; } catch(e){} }
+      for (const s of ['nostr', 'torrent']){ const r = await within(load(s), COOPKT.libWait * 1000);
+        if (r === 'late'){ mods[s] = null; late++; return 'nonet'; }   // KT: a request that never answers is the network, not the library: say so in time
+        if (r === true){ first = s; return true; } }
       return 'nolib'; },
     async open(code, role){
-      const rooms = [], here = {}; let msgFn = null, peerFn = null, fallT = 0;
+      const rooms = [], here = {}, failed = {}, t0 = performance.now(); let msgFn = null, peerFn = null, fallT = 0, fell = 0, noneAt = t0, lookAt = t0;
       const mark = (id, on) => { if (!!here[id] === on) return; if (on) here[id] = 1; else delete here[id]; if (peerFn) peerFn(id, on); };
       const join = async s => { if (rooms.some(x => x.s === s)) return; const m = await load(s);
         const r = m.joinRoom({appId:COOP.app, identity:'none'}, 'sg-' + code), act = r.makeAction('m');
         act.onMessage((d, ctx) => { mark(ctx.peerId, true); if (msgFn) msgFn(d, ctx.peerId); });
         r.onPeerJoin(ctx => mark(ctx.peerId, true)); r.onPeerLeave(ctx => mark(ctx.peerId, false));
-        if (r.onError) r.onError(e => { if (e && e.code === 'relay-failed') fall(); });
-        rooms.push({s, r, act}); };
-      const fall = () => { clearTimeout(fallT); join('torrent').catch(() => {}); };      // the fallback joins beside the first, never instead
-      await join(first || 'nostr').catch(() => join('torrent'));
+        if (r.onError) r.onError(e => { if (e && e.code === 'relay-failed'){ failed[s] = 1; fall(); } });      // every relay of that strategy failed
+        rooms.push({s, r, act, m}); };
+      const fall = () => { clearTimeout(fallT); if (fell) return; fell = 1; join('torrent').catch(() => { fell = 2; }); };      // the fallback joins beside the first, never instead (once: KT)
+      await join(first || 'nostr').catch(() => { fell = 1; return join('torrent'); });
       if (!rooms.some(x => x.s === 'torrent')) fallT = setTimeout(() => { if (!Object.keys(here).length) fall(); }, COOP.fall * 1000);
       return {limit:65536, strategy:() => rooms.map(x => x.s).join('+'),
+        // net() (KT): 'ok' (a partner, or a signalling relay open), 'down' (every strategy's relays failed, or none open for
+        // COOPKT.netWait seconds in a row) or 'unsure'. A module without getRelaySockets cannot tell: 'ok', as before.
+        // KT review: a blip the library heals by itself (it reopens a closed relay within a few seconds: a phone changing
+        // networks) is not 'down'. The seconds count from the last relay seen open, looked at by coopStatus every 100 ms; a
+        // page in the background (the host sending the link from another app), or one not looked at for 2 s, starts again.
+        net(){ if (Object.keys(here).length){ noneAt = 0; return 'ok'; }
+          if (rooms.length && rooms.every(x => failed[x.s]) && (fell === 2 || rooms.some(x => x.s === 'torrent'))) return 'down';
+          let known = false; const now = performance.now();
+          for (const x of rooms){ if (typeof x.m.getRelaySockets !== 'function') continue; known = true; let s = null; try { s = x.m.getRelaySockets(); } catch(e){}
+            for (const k in s || {}) if (s[k] && s[k].readyState === 1){ noneAt = 0; lookAt = now; return 'ok'; } }
+          if (!known) return 'ok';
+          if (!noneAt || now - lookAt > 2000 || document.hidden) noneAt = now;
+          lookAt = now;
+          return now - noneAt > COOPKT.netWait * 1000 ? 'down' : 'unsure'; },
         send(obj){ for (const x of rooms) x.act.send(obj).catch(() => {}); return true; },
         onMsg(f){ msgFn = f; }, onPeer(f){ peerFn = f; },
         close(){ clearTimeout(fallT); for (const x of rooms) x.r.leave().catch(() => {}); rooms.length = 0; }};
@@ -5256,7 +5573,8 @@ function coopLost(){
   const c = co; if (!c || !c.partner) return; c.partner = false; c.partnerSel = null;
   if (c.role === 'host'){ c.gid = null;                             // the seat is free again: the same code lets someone in
     if (c.phase === 'wait'){ if (c.t.advertise) c.t.advertise({code:c.code, m:MAPS[c.shore].id, d:c.diff}); coopView('wait'); }
-    else if (!G.sim) toast('<span><b>Your partner left.</b> The game goes on.</span>'); return; }
+    else { const held = coopLetGo();                                // KT: a pause that was the partner's goes with them; one this page made stays, and the toast says which
+      if (!G.sim) toast(held ? '<span><b>Your partner left.</b> The game is paused: resume to play on.</span>' : '<span><b>Your partner left.</b> The game goes on.</span>'); } return; }
   c.phase = 'left'; G.paused = true; coopView('left');
 }
 // coopSay(code, ...args): the guest's intent, sent now and again with every message until the host acknowledges it.
@@ -5304,21 +5622,39 @@ function coopState(budget){
     wa:G.waveActive ? 1 : 0, q:G.queue.length, at:coopR(G.autoT, 10), en:G.endless ? 1 : 0, cd:[coopR(Math.max(0, G.cd.charge), 10), coopR(Math.max(0, G.cd.tide), 10)],
     p:G.paused ? 1 : 0, x:G.speed, tm:coopR(G.time, 10), bn:G.banner ? [G.banner.s, coopR(G.banner.t, 100)] : 0,
     k:[G.stats.kills, Math.round(G.stats.earned), G.stats.leaks], hw:G.haulW, hu:G.haulUndo ? [G.haulUndo.i, G.haulUndo.c, G.haulUndo.r] : 0, T:[], E:[], S:[], F:[]};
-  for (const t of G.towers){ const L = {};
+  const TW = G.towers.map(t => { const L = {};
     for (const f of COOP_TLIVE){ if (f[3] && f[3] !== t.k) continue; const v = t[f[0]]; if (v) L[f[1]] = typeof v === 'boolean' ? 1 : coopR(v, f[2]); }
     if (t.beams && t.beams.length) L.b = t.beams.filter(e => !e.dead).map(e => e.id);
-    st.T.push([t.c, t.r, TKEYS.indexOf(t.k), t.own || 0, t.lv, t.spec == null ? -1 : t.spec, t.cap == null ? -1 : t.cap, t.mode || 0, t.q || 0, coopR(t.ang, 180 / Math.PI), sellValue(t), Math.round(t.dealt || 0), L]); }
+    return [t.c, t.r, TKEYS.indexOf(t.k), t.own || 0, t.lv, t.spec == null ? -1 : t.spec, t.cap == null ? -1 : t.cap, t.mode || 0, t.q || 0, coopR(t.ang, 180 / Math.PI), sellValue(t), Math.round(t.dealt || 0), L]; });
+  const tn = TW.map(w => JSON.stringify(w).length + 1);
   const EK = Object.keys(ENEMIES), list = G.enemies.filter(e => !e.dead), row = e => { let f = 0; for (let i = 0; i < COOP_EFLAGS.length; i++){ const k = COOP_EFLAGS[i]; if (COOP_EGET[k] ? COOP_EGET[k](e) : e[k]) f |= 1 << i; }
     return [e.id, EK.indexOf(e.type) * 4 + e.lane, coopR(e.x, 40), coopR(e.y, 40), coopR(e.d, 10), Math.max(0, Math.ceil(e.hp / e.max * 100)), f]; };
   let used = coopBytes(JSON.stringify(st));
-  // creatures: all of them when they fit; else the boss and the leaders first, the rest in turns (st.cut tells the guest)
   const rows = list.map(row); let size = rows.reduce((s, r) => s + JSON.stringify(r).length - 1, 0);
+  // towers (KT): every tower's row while the towers and the creatures fit together, as before. When they do not (a late
+  // run with both halves full), st.Tr stands for every tower in a few characters (tile, kind, owner, level, specialty,
+  // Masterwork, aim, hunt: coopRoster), the row of the tower the partner has selected goes with it (its panel shows true
+  // figures), and the other rows wait until the creatures are in, then go in turns (co.tAt), a third of them at least
+  // in every state while room is left: the creatures always have room first, and a lost row comes again within a few states.
+  let rest = null;
+  if (used + tn.reduce((s, n) => s + n, 0) - (TW.length ? 1 : 0) + size <= budget){ st.T = TW; used = coopBytes(JSON.stringify(st)); }
+  else { st.Tr = coopRoster(); used += st.Tr.length + 8;
+    const p = co.partnerSel, si = p ? G.towers.findIndex(t => t.c === p.c && t.r === p.r) : -1;
+    if (si >= 0){ st.T.push(TW[si]); used += tn[si]; }
+    const at = TW.length ? (co.tAt || 0) % TW.length : 0; rest = [];
+    for (let j = 0; j < TW.length; j++){ const i = (at + j) % TW.length; if (i !== si) rest.push(i); } }
+  // creatures: all of them when they fit; else the boss and the leaders first, the rest in turns (st.cut tells the guest);
+  // a cut state keeps COOPKT.tKeep bytes for the waiting towers' rows (KT)
+  const room = rest ? budget - Math.min(COOPKT.tKeep, rest.reduce((s, i) => s + tn[i], 0)) : budget;
   if (used + size <= budget) for (const r of rows) st.E.push(...r);
   else { st.cut = 1; const order = list.map((e, i) => [e.T.boss ? 1e6 : 0, e.d, i]).sort((a, b) => b[0] - a[0] || b[1] - a[1]), head = Math.ceil(order.length / 3), rest = order.slice(head);
     const turn = rest.length ? (co.cutAt || 0) % rest.length : 0, pick = order.slice(0, head).concat(rest.slice(turn), rest.slice(0, turn)); let k = 0;
-    for (const p of pick){ const r = rows[p[2]], n = JSON.stringify(r).length - 1; if (used + n > budget - 40) break; used += n; st.E.push(...r); k++; }
+    for (const p of pick){ const r = rows[p[2]], n = JSON.stringify(r).length - 1; if (used + n > room - 40) break; used += n; st.E.push(...r); k++; }
     co.cutAt = turn + Math.max(0, k - head); }                                // the next state goes on where this one stopped
   used = coopBytes(JSON.stringify(st));
+  // the waiting towers' rows (KT): a third of them before the shots and effects, the rest after them while they fit
+  const tRows = lim => { let n = 0; while (rest && rest.length && n < lim){ const i = rest[0]; if (used + tn[i] > budget) break; used += tn[i]; st.T.push(TW[i]); rest.shift(); n++; } };
+  tRows(Math.ceil(TW.length / 3));
   // shots first (merge: a busy fight's effects left no room for a Shore Battery's shell and its landing ring), then effects
   for (const s of G.shots){ if (s.dead) continue; const code = COOP_SHOT[s.kind]; if (!code) continue; let w;
     if (s.kind === 'bolt' || s.kind === 'ball' || s.kind === 'bird'){ if (s.home) continue; w = [code + (s.big ? '!' : ''), coopR(s.x, 40), coopR(s.y, 40), coopR(s.ang || 0, 180 / Math.PI)]; }
@@ -5331,7 +5667,28 @@ function coopState(budget){
     for (const k in f){ const v = f[k]; if (k === 'k' || k === 'life' || k === 'max' || k === 'vx' || k === 'vy') continue;
       if (typeof v === 'number') w.push(k, coopR(v, 100)); else if (typeof v === 'string' || typeof v === 'boolean') w.push(k, v); }
     const n = coopBytes(JSON.stringify(w)) + 1; if (used + n > budget) break; used += n; st.F.push(w); }
+  if (rest){ tRows(Infinity); co.tAt = rest.length ? rest[0] : 0; }
   return st;
+}
+// coopRoster(): every tower in a few characters each (KT), in G.towers order: its tile, kind, owner, level, specialty,
+// Masterwork, aim and hunt as one number in mixed radix (COOP_RR), written in COOP_RW characters of COOP_RA (91 characters
+// JSON never escapes). coopRosterOf(s) reads it back: [tile, key index, owner, lv, spec + 1, cap + 1, mode, hunt] each.
+const COOP_RA = (() => { let s = ''; for (let c = 35; c < 127; c++) if (c !== 92) s += String.fromCharCode(c); return s; })();
+const COOP_RR = () => [COLS * ROWS, TKEYS.length, 2, 8, 4, 4, Math.max(8, MODES.length), Math.max(8, HUNTS.length)];
+const COOP_RW = () => { const p = COOP_RR().reduce((a, b) => a * b, 1); let w = 1; while (Math.pow(COOP_RA.length, w) < p) w++; return w; };
+function coopRoster(){
+  const R = COOP_RR(), W = COOP_RW(), B = COOP_RA.length; let s = '';
+  for (const t of G.towers){ const f = [t.r * COLS + t.c, TKEYS.indexOf(t.k), t.own ? 1 : 0, t.lv | 0, t.spec == null ? 0 : t.spec + 1, t.cap == null ? 0 : t.cap + 1, t.mode | 0, t.q | 0]; let v = 0;
+    for (let i = 0; i < R.length; i++) v = v * R[i] + Math.max(0, Math.min(R[i] - 1, f[i]));
+    let w = ''; for (let i = 0; i < W; i++){ w = COOP_RA[v % B] + w; v = Math.floor(v / B); } s += w; }
+  return s;
+}
+function coopRosterOf(s){
+  const R = COOP_RR(), W = COOP_RW(), B = COOP_RA.length, out = [];
+  for (let i = 0; i + W <= Math.min(s.length, W * COLS * ROWS); i += W){ let v = 0, ok = true;
+    for (let j = 0; j < W; j++){ const d = COOP_RA.indexOf(s[i + j]); if (d < 0) ok = false; v = v * B + d; }
+    if (!ok) continue; const f = []; for (let j = R.length - 1; j >= 0; j--){ f[j] = v % R[j]; v = Math.floor(v / R[j]); } out.push(f); }
+  return out;
 }
 // coopMirror(cfg): the guest starts the host's run on its own page: the same shore, difficulty and seed, the host's
 // Harbor Works and Mastery snapshots (so prices, reach and cooldowns read as they do on the host) and nothing simulated.
@@ -5355,15 +5712,25 @@ function coopApply(st){
   G.time = (st.tm | 0) / 10; G.banner = Array.isArray(st.bn) ? {s:String(st.bn[0]), t:st.bn[1] / 100} : null;
   if (Array.isArray(st.k)){ G.stats.kills = st.k[0] | 0; G.stats.earned = st.k[1] | 0; G.stats.leaks = st.k[2] | 0; }
   G.haulW = Number.isInteger(st.hw) ? st.hw : -1; G.haulUndo = Array.isArray(st.hu) ? {i:st.hu[0], c:st.hu[1], r:st.hu[2]} : null;
-  // towers
+  // towers: from their rows; or, when the state carries the roster (KT), every tower from it and the figures of those whose rows came
   const old = G.towers, next = []; let sig = '';
-  for (const w of Array.isArray(st.T) ? st.T : []){ const k = Array.isArray(w) && TKEYS[w[2]]; if (!k || !inGrid(w[0], w[1])) continue;
-    let t = old.find(o => o.c === w[0] && o.r === w[1] && o.k === k);
-    if (!t) t = {k, c:w[0], r:w[1], x:w[0] + .5, y:w[1] + .5, lv:0, spec:null, cap:null, mode:0, q:0, cool:0, ang:w[9] * Math.PI / 180, spent:0, born:-99, dealt:0, wd:0, kills:0, held:0, tgt:null, beams:null, pulse:0, fz:3, chg:0};
-    t.own = w[3]; t.lv = w[4]; t.spec = w[5] < 0 ? null : w[5]; t.cap = w[6] < 0 ? null : w[6]; t.mode = w[7]; t.q = w[8];
+  const mkT = (k, c, r, a) => ({k, c, r, x:c + .5, y:r + .5, lv:0, spec:null, cap:null, mode:0, q:0, cool:0, ang:a, spent:0, born:-99, dealt:0, wd:0, kills:0, held:0, tgt:null, beams:null, pulse:0, fz:3, chg:0});
+  const figT = (t, w) => { t.own = w[3]; t.lv = w[4]; t.spec = w[5] < 0 ? null : w[5]; t.cap = w[6] < 0 ? null : w[6]; t.mode = w[7]; t.q = w[8];
     t.ta = w[9] * Math.PI / 180; t.sv = w[10]; t.dealt = w[11];
     const L = isObj(w[12]) ? w[12] : {}; for (const f of COOP_TLIVE) t[f[0]] = L[f[1]] != null ? L[f[1]] / f[2] : 0;
-    t.bids = Array.isArray(L.b) ? L.b : null;
+    t.bids = Array.isArray(L.b) ? L.b : null; };
+  const rowsT = (Array.isArray(st.T) ? st.T : []).filter(w => Array.isArray(w) && TKEYS[w[2]] && inGrid(w[0], w[1]));
+  if (typeof st.Tr === 'string'){ const byT = {}; for (const w of rowsT) byT[w[0] + ',' + w[1] + ',' + w[2]] = w;
+    for (const f of coopRosterOf(st.Tr)){ const k = TKEYS[f[1]], c0 = f[0] % COLS, r0 = Math.floor(f[0] / COLS); if (!k || !inGrid(c0, r0)) continue;
+      let t = old.find(o => o.c === c0 && o.r === r0 && o.k === k); const w = byT[c0 + ',' + r0 + ',' + f[1]];
+      if (!t) t = mkT(k, c0, r0, w ? w[9] * Math.PI / 180 : 0);
+      if (w) figT(t, w);
+      t.own = f[2]; t.lv = f[3]; t.spec = f[4] ? f[4] - 1 : null; t.cap = f[5] ? f[5] - 1 : null; t.mode = f[6]; t.q = f[7];
+      next.push(t); sig += k + ':' + [c0, r0, f[1], t.own, t.lv, t.spec == null ? -1 : t.spec, t.cap == null ? -1 : t.cap].join(',') + ';'; } }
+  else for (const w of rowsT){ const k = TKEYS[w[2]];
+    let t = old.find(o => o.c === w[0] && o.r === w[1] && o.k === k);
+    if (!t) t = mkT(k, w[0], w[1], w[9] * Math.PI / 180);
+    figT(t, w);
     next.push(t); sig += k + ':' + w.slice(0, 7).join(',') + ';'; }
   G.towers = next; if (G.sel && next.indexOf(G.sel) < 0) G.sel = null;
   if (sig !== c.tsig){ c.tsig = sig; refreshTowers(); }
@@ -5486,6 +5853,9 @@ const COOPWHY = {
   noroom:'Playing together here needs this page’s room, and only people who are signed in and invited to this page can join it. Ask whoever shared the page to invite you, then open it again.',
   nolib:'The connection library could not be loaded. Check your internet connection and try again.',
   nohub:'This browser cannot connect pages.', join:'Could not open that game. Check the code and try again.', host:'Could not open a game just now. Try again.'};
+COOPWHY.nonet = 'Can’t reach the connection service. Check your internet and try again.';      // KT: a stalled library request, or no signalling relay reachable
+let coopRetry = null, coopAgainCode = null;                          // KT: what Try again on the 'net' screen does: 'host:' or 'join:' + code (that code again), or null (Play together again)
+const coopAgain = '<button class="big" data-k1="retry">Try again</button><button class="plain" data-k1="alone">Play alone</button>';
 const coopNote = () => { const k = coopTransport().kind;
   return k === 'room' ? 'Your partner must be signed in, invited to this page, and open this same page.' : k === 'p2p' ? 'You send your partner a link. The game connects your two devices directly.' : 'Test hub: pages of this browser.'; };
 function coopView(name, arg){
@@ -5495,9 +5865,9 @@ function coopView(name, arg){
   if (name === 'home'){
     h = '<h2>Play together</h2><p class="lede">Two players hold one shore. The host picks the shore and runs the game; the partner joins with a code. Both of you build, upgrade and call waves.</p>';
     if (coopReady === true) h += '<p class="k1note">' + coopNote() + '</p><button class="big" data-k1="host">Host a game</button><button class="plain" data-k1="join">Join a game</button>';
-    else if (coopReady === false) h += '<p class="k1bad">' + COOPWHY[coopWhy] + '</p>';
+    else if (coopReady === false) h += '<p class="k1bad">' + COOPWHY[coopWhy] + '</p>' + (coopWhy === 'nolib' || coopWhy === 'nonet' ? coopAgain : '');
     else h += '<p class="k1st">Connecting…</p>';
-    h += '<button class="plain" data-k1="back">Back</button>';
+    if (!(coopReady === false && (coopWhy === 'nolib' || coopWhy === 'nonet'))) h += '<button class="plain" data-k1="back">Back</button>';
   } else if (name === 'host'){
     h = '<h2>Host a game</h2><div class="seg k1seg" role="group" aria-label="Difficulty">' + ['easy', 'normal', 'hard'].map(d => '<button data-k1d="' + d + '"' + (coopPick.d === d ? ' class="on"' : '') + '>' + DIFFS[d].label + '</button>').join('') + '</div>' +
       '<div class="k1shores">' + MAPS.map((m, i) => '<button class="k1sh' + (coopPick.m === i ? ' on' : '') + '" data-k1m="' + i + '"><b>' + esc(m.name) + '</b><em>' + esc(m.blurb) + '</em></button>').join('') + '</div>' +
@@ -5519,6 +5889,8 @@ function coopView(name, arg){
     h = '<h2>That game is full</h2><p class="lede">Two players are already in it.</p><button class="big" data-k1="cancel">Back</button>';
   } else if (name === 'left'){
     h = '<h2>Host left</h2><p class="lede">The host has gone, so this game has ended. The partner cannot take it over.</p><button class="big" data-k1="shores">Back to shores</button>';
+  } else if (name === 'net'){                                       // KT: the connection service cannot be reached (arg: a key of COOPWHY)
+    h = '<h2>Can’t connect</h2><p class="k1bad">' + COOPWHY[COOPWHY[arg] ? arg : 'nonet'] + '</p>' + coopAgain;
   }
   togIn.innerHTML = h; coopOv.hidden = false; coopOv.scrollTop = 0;
   if (name === 'join' && coopTransport().lobby) coopLobbyStop = coopTransport().lobby(coopList);
@@ -5526,12 +5898,16 @@ function coopView(name, arg){
 }
 function coopStatus(){
   const s = $('#k1St'); if (!s || !co) return;
+  const net = !co.partner && co.chan.net ? co.chan.net() : 'ok';      // KT: can this page reach the connection service at all?
+  if (net === 'down'){ coopRetry = (co.role === 'host' ? 'host:' : 'join:') + co.code; coopEnd(); coopView('net', 'nonet'); return; }
   if (co.role === 'host'){ s.textContent = co.partner ? 'Partner joined' : 'Nobody yet. Send the code or the link.'; s.classList.toggle('ok', co.partner); const b = $('#k1Start'); if (b) b.disabled = !co.partner; return; }
   const joined = co.phase === 'wait', look = performance.now() - co.at > 8000;
-  s.textContent = joined ? 'Partner joined' : co.partner ? 'Knocking…' : look ? 'Still looking. Check the code with your host.' : 'Looking for the game…'; s.classList.toggle('ok', joined);
+  s.textContent = joined ? 'Partner joined' : co.partner ? 'Knocking…' : look ? (net === 'ok' ? 'Still looking. Check the code with your host.' : 'Still looking for the game…') : 'Looking for the game…'; s.classList.toggle('ok', joined);      // KT: the code is blamed only while the service answers
   const i = $('#k1Info'); if (i) i.innerHTML = joined ? (co.info ? coopShore(co.info) + '. ' : '') + 'Waiting for the host to tap <b>Start</b>.' : '';
 }
 const coopJoinBad = r => { const x = $('#k1JoinBad'); if (x){ x.textContent = COOPWHY[r] || COOPWHY.join; x.hidden = false; } };
+// coopJoinFail(r, code, typed) (KT): a join that could not start. The connection service unreachable (a stalled library): the 'net' screen (Try again joins that code again); else the Join screen says why, as before.
+const coopJoinFail = (r, code, typed) => { if (r === 'nonet'){ coopRetry = 'join:' + coopNorm(code); coopView('net', r); } else { coopView('join', typed); coopJoinBad(r); } };
 const coopShore = i => esc((shoreById(i.m) || {name:'A shore'}).name) + ' · ' + esc((DIFFS[i.d] || DIFFS.normal).label);
 function coopList(list){
   const box = $('#k1List'); if (!box) return; const ok = (Array.isArray(list) ? list : []).filter(g => isObj(g) && typeof g.code === 'string' && /^[a-z0-9]{4,8}$/.test(g.code)).slice(0, 6);
@@ -5545,10 +5921,15 @@ async function coopHome(){
 }
 // coopHostOpen(shore, diff): open a game and wait for a partner. coopJoin(code): knock on one. Each resolves to the
 // session, or to the reason it could not (a key of COOPWHY).
+// KT review: each resolves to null, and opens nothing, when the player left that attempt while it waited (coopAsk moved on:
+// Play alone, Back, Cancel, or a newer attempt), so a late answer or a time limit never opens a screen over a game alone.
+let coopAsk = 0;
+const coopDrop = (ask, chan) => { if (ask === coopAsk) return false; if (chan) try { chan.close(); } catch(e){} return true; };
 async function coopHostOpen(shore, diff){
-  const t = coopTransport(), r = await t.ready(); if (r !== true) return r;
-  const code = coopId(COOP.len); let chan;
-  try { chan = await t.open(code, 'host'); } catch(e){ return 'host'; }
+  const ask = ++coopAsk, t = coopTransport(), r = await t.ready(); if (coopDrop(ask)) return null; if (r !== true) return r;
+  const code = coopAgainCode || coopId(COOP.len); let chan; coopAgainCode = null;      // KT: Try again opens the same code again, so a partner's Try again finds it
+  try { chan = await t.open(code, 'host'); } catch(e){ return coopDrop(ask) ? null : 'host'; }
+  if (coopDrop(ask, chan)) return null;
   if (co) coopEnd();
   coopOpen('host', t, chan, code, {shore, diff});
   if (t.advertise) t.advertise({code, m:MAPS[shore].id, d:diff});
@@ -5556,8 +5937,9 @@ async function coopHostOpen(shore, diff){
 }
 async function coopJoin(raw){
   const code = coopNorm(raw); if (code.length < 4) return 'join';
-  const t = coopTransport(), r = await t.ready(); if (r !== true) return r;
-  let chan; try { chan = await t.open(code, 'guest'); } catch(e){ return 'join'; }
+  const ask = ++coopAsk, t = coopTransport(), r = await t.ready(); if (coopDrop(ask)) return null; if (r !== true) return r;
+  let chan; try { chan = await t.open(code, 'guest'); } catch(e){ return coopDrop(ask) ? null : 'join'; }
+  if (coopDrop(ask, chan)) return null;
   if (co) coopEnd();
   coopOpen('guest', t, chan, code); coopView('joining'); return co;
 }
@@ -5572,16 +5954,23 @@ coopOv.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return; Sfx.play('click');
   if (b.dataset.k1d){ coopPick.d = b.dataset.k1d; coopView('host'); return; }
   if (b.dataset.k1m){ coopPick.m = +b.dataset.k1m; coopView('host'); return; }
-  if (b.dataset.k1code){ const r = await coopJoin(b.dataset.k1code); if (typeof r === 'string'){ coopView('join'); coopJoinBad(r); } return; }
+  if (b.dataset.k1code){ const r = await coopJoin(b.dataset.k1code); if (typeof r === 'string') coopJoinFail(r, b.dataset.k1code, ''); return; }
   const k = b.dataset.k1;
+  if (k === 'back' || k === 'home' || k === 'alone' || k === 'cancel' || k === 'shores') coopAsk++;      // KT review: leaving drops what was still asked (coopDrop)
   if (k === 'back'){ coopOv.hidden = true; return; }
   if (k === 'home'){ coopView('home'); return; }
   if (k === 'host'){ coopView('host'); return; }
   if (k === 'join'){ coopView('join'); return; }
   if (k === 'open'){ b.disabled = true; const r = await coopHostOpen(coopPick.m, coopPick.d); if (typeof r === 'string'){ coopReady = false; coopWhy = r; coopView('home'); } return; }
   if (k === 'go'){ const v = $('#k1Code').value, bad = $('#k1JoinBad'); if (coopNorm(v).length < 4){ bad.textContent = 'A code has five letters and numbers.'; bad.hidden = false; return; }
-    b.disabled = true; const r = await coopJoin(v); if (typeof r === 'string'){ coopView('join', v); coopJoinBad(r); } return; }
+    b.disabled = true; const r = await coopJoin(v); if (typeof r === 'string') coopJoinFail(r, v, v); return; }
   if (k === 'start'){ coopStart(); return; }
+  if (k === 'retry'){ const r = coopRetry; coopRetry = null; b.disabled = true;      // KT: Try again does what failed once more
+    if (r && r.indexOf('host:') === 0){ coopAgainCode = r.slice(5); const x = await coopHostOpen(coopPick.m, coopPick.d); coopAgainCode = null; if (typeof x === 'string'){ coopReady = false; coopWhy = x; coopView('home'); } }
+    else if (r && r.indexOf('join:') === 0){ const x = await coopJoin(r.slice(5)); if (typeof x === 'string') coopJoinFail(x, r.slice(5), r.slice(5)); }
+    else coopHome();
+    return; }
+  if (k === 'alone'){ coopRetry = null; coopEnd(); coopOv.hidden = true; return; }      // KT: Play alone: back to the shores of a game alone
   if (k === 'cancel'){ coopEnd(); coopView('home'); return; }
   if (k === 'shores'){ coopOv.hidden = true; showMenu(); return; }
   if (k === 'copy'){ const l = $('#k1Link'), done = () => { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy link'; }, 2000); };
@@ -5615,6 +6004,7 @@ Object.assign(HOOK, {COOP, goldOf, coopActor, coopState, coopApply, coopDo, coop
 //            into the guest's own store, with its own first-found toast. Each player's own gold earned is st.ge.
 // COOP_COL, the players' colours indexed by pid (the host's gold, the guest's blue), is declared once, in K3's section below (merge).
 const K2 = {gifts:[25, 50, 100, 250], noteMs:3000, rwMax:8, tipMs:2600};
+K2.rwBytes = 900;                                                    // KT: the most bytes of reward rows one state carries (a stalled guest's eight could crowd the creatures out)
 const K2o = {coopDo, coopState, coopApply, coopHostIn, coopGuestMsg, kill, payWave, showEnd, tapBoard, tipText, ui, render, update, startWave,
   buyNext, upgradeTower, raiseBoom, setDoctrine, sellValue, doctrineOf};
 // coopZoneOf(c, r): whose half a tile is on. K3's coopZone() reads the co-op shore; without it, columns 0-3 are the host's and 5-8 the guest's.
@@ -5665,7 +6055,8 @@ kill = function(e, tower, flag){
   K2o.kill(e, tower, flag);
   const g = G.gold - g0; if (!g) return; G.gold = g0; G.stats.earned = e0;
   const tx = ho >= 0 ? Math.max(0, Math.min(g, Math.round(base) - Math.round(base / (1 + hs)))) : 0, rest = g - tx;
-  const ow = tower ? tower.own || 0 : -1;
+  const hero = !tower && flag && flag.src === 'hero' && G.hero && (G.hero.own === 0 || G.hero.own === 1) ? G.hero : null;      // KT: a hero's blow (G.hero is the hero that struck, K4's k4As) pays its own player, as a tower's does
+  const ow = tower ? tower.own || 0 : hero ? hero.own : -1;
   if (tx){ k2Add(ho, tx); G.k2.earn[ho] += tx; G.stats.earned += tx;
     if (!G.sim) for (let i = G.fx.length - 1; i >= n0; i--){ const f = G.fx[i]; if (f.k === 'coin' && f.to == null && f.s === '+' + tx){ f.to = ho; break; } } }
   if (!rest) return;
@@ -5717,6 +6108,7 @@ function k2Extra(){
   const K = G.k2, c = co, x = {ge:[Math.round(K.earn[0]), Math.round(K.earn[1])]};
   const ack = Array.isArray(c.k2pw) && c.k2pw[0] === c.run ? c.k2pw[1] : 0;
   K.rw = K.rw.filter(r => r[0] > ack); if (K.rw.length) x.rw = K.rw.slice(0, K2.rwMax);
+  if (x.rw){ let n = 0; x.rw = x.rw.filter((r, i) => (n += JSON.stringify(r).length + 1) <= K2.rwBytes || !i); }      // KT: lowest waves first, within K2.rwBytes (the rest follow as these are acknowledged)
   const now = performance.now(); c.k2notes = (c.k2notes || []).filter(n => now - n.at < K2.noteMs); if (c.k2notes.length) x.n = c.k2notes.map(n => n.w);
   if (G.rxOn && G.rx){ const a = []; Object.keys(RX).forEach((k, i) => { if (G.rx[k] > 0) a.push(i, G.rx[k]); }); if (a.length) x.rx = a; }
   return x;
@@ -5885,7 +6277,8 @@ ui = function(){
   K2o.ui();
   if (G.mode === 'menu') return;
   el.panel.classList.toggle('k2their', !!th);
-  if (th) for (const b of [el.pMode, el.pUp, el.pUpB, el.pUpC, el.pSell]) b.disabled = true;
+  if (th) for (const b of [el.pMode, el.pUp, el.pUpB, el.pUpC]) b.disabled = true;
+  if (el.pSell.disabled !== !!th) el.pSell.disabled = !!th;          // KT: Sell follows the selected tower (nothing else sets it back), solo games included
   if (k2Btn.hidden === on){ k2Btn.hidden = !on; $('#app').classList.toggle('k2on', on); }
   if (!on) k2Close(); else if (!giftSheet.hidden) k2SheetUi();
 };
@@ -5917,7 +6310,7 @@ function k2SheetUi(){
   const g = Math.floor(G.gold);
   for (const b of giftSheet.querySelectorAll('[data-g]')){ const v = b.dataset.g; if (v === 'x') continue; const n = k2Amt(v), dis = n < 1 || n > g; if (b.disabled !== dis) b.disabled = dis; }
   setT($('#giftHalf'), Math.floor(g / 2));
-  const w = Math.min(420, cv.offsetWidth - 4) + 'px'; if (giftSheet._w !== w){ giftSheet._w = w; giftSheet.style.width = w; }
+  const w = Math.min(420, sheetW()) + 'px'; if (giftSheet._w !== w){ giftSheet._w = w; giftSheet.style.width = w; }
 }
 k2Btn.addEventListener('click', () => { Sfx.init(); Sfx.play('click'); if (giftSheet.hidden) k2Open(); else k2Close(); });
 giftSheet.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return;
@@ -6041,6 +6434,7 @@ function frame(ts){
   if (G.mode !== 'menu'){ G.vt += real; if (G.shake > 0) G.shake -= real * 1.6; tickToast(real); }
   render(); ui();
   store.beat(ts);
+  if (!G.sim){ saveNote(); if (store.news) saveFresh(); }      // SV: the notice follows store.ok; a save merged in is shown
   requestAnimationFrame(frame);
 }
 if (window.ResizeObserver) new ResizeObserver(resize).observe($('#stage')); else window.addEventListener('resize', resize);
@@ -6097,6 +6491,9 @@ function dealtOf(t){
   return {tally:false, v:fmt(t.dealt), l:fmt(t.kills) + (t.kills === 1 ? ' kill' : ' kills')};
 }
 function dmgSlot(t){ const d = dealtOf(t); return d.tally ? {l:d.l, v:d.v} : {l:'Dealt · ' + d.l, v:d.v}; }
+// dmgShownOf(r): the damage a Damage board row shows, as fmt() rounds it: a row's figure, or the ' · N dmg' its tally's
+// label ends with (dmgTail: from 1 up), else nothing. The total above the rows is their sum (lane N).
+function dmgShownOf(r){ return !r.d.tally || r.dealt >= 1 ? Math.round(r.dealt) : 0; }
 // dmgSub(t): the level, or the specialty with its Masterwork, under the tower's name.
 function dmgSub(t){ const T = TOWERS[t.k]; if (t.spec == null || !T.specs[t.spec]) return 'Level ' + (t.lv + 1); const c = capOf(t); return (c ? c.name + ' · ' : '') + T.specs[t.spec].name; }
 const nextBox = document.getElementById('next'), dealtBox = document.createElement('div');
@@ -6107,7 +6504,23 @@ function dealtUi(t){
   if (nextBox._sel !== !!t){ nextBox._sel = !!t; nextBox.classList.toggle('sel', !!t); }
   if (t && shopOpen) shopShow(false);
   if (!t) return;
-  const d = dealtOf(t); setH(dealtV, esc(d.v) + (d.tally ? '' : '<small>dmg</small>')); setT(dealtL, d.l);
+  const d = dealtOf(t); setH(dealtV, esc(d.v) + (d.tally ? '' : '<small>dmg</small>')); dealtFit(d.l);
+}
+// dealtFit(l): the label under the figure, fitted to the strip (lane N): as written at 13 px, else at 12 or 11 px, else
+// with its damage written short as the end screen writes it ('Lifted · 12k dmg') at 13, 12 or 11 px; so a 320 px phone
+// never sees a word or a figure cut by an ellipsis. It measures only when the words, the window or the fonts change: the
+// words' own width (a range over them, whole even where an ellipsis cuts them) against the label's box.
+addEventListener('resize', () => { dealtL._fit = null; });
+try { document.fonts.addEventListener('loadingdone', () => { dealtL._fit = null; }); } catch (e) {}
+const dealtR = document.createRange();
+function dealtFit(l){
+  if (dealtL._fit === l) return;
+  const s = l.replace(/ · ([\d,]+) dmg$/, (m, n) => ' · ' + shortFig(+n.replace(/,/g, '')) + ' dmg');
+  fit: for (const x of s === l ? [l] : [l, s]) for (const px of ['', '12px', '11px']){
+    setT(dealtL, x); dealtL.style.fontSize = px; dealtR.selectNodeContents(dealtL);
+    if (dealtR.getBoundingClientRect().width <= dealtL.getBoundingClientRect().width + .02) break fit;
+  }
+  if (dealtL.clientWidth > 0) dealtL._fit = l;
 }
 // dmgRows(): every tower on the board (and the hero), most damage first; equal damage keeps the order they were built in.
 function dmgRows(){
@@ -6123,15 +6536,23 @@ $('#app').appendChild(ovDmg);
 const dmgList = ovDmg.querySelector('#dmgList'), dmgTotal = ovDmg.querySelector('#dmgTotal');
 let dmgFrom = null, dmgShown = [];
 function renderDmg(){
-  const rows = dmgShown = dmgRows(), top = rows.reduce((m, r) => Math.max(m, r.dealt), 0), sum = rows.reduce((s, r) => s + r.dealt, 0), kills = rows.reduce((s, r) => s + r.kills, 0);
+  const rows = dmgShown = dmgRows(), top = rows.reduce((m, r) => Math.max(m, r.dealt), 0), sum = rows.reduce((s, r) => s + dmgShownOf(r), 0), kills = rows.reduce((s, r) => s + r.kills, 0);      // lane N: the total is the sum of the figures its rows show
   const n = G.towers.length, pick = G.mode === 'play';
   setH(dmgTotal, n ? '<b>' + fmt(sum) + '</b> damage dealt by ' + n + (n === 1 ? ' tower' : ' towers') + (rows.some(r => r.hero) ? ' and the hero' : '') + ' · <b>' + fmt(kills) + '</b> ' + (kills === 1 ? 'kill' : 'kills') + (pick ? '. Tap one to select it.' : '.') : 'No towers on the board.');
   dmgList.innerHTML = rows.map((r, i) => '<button class="drow' + (r.hero ? ' hero' : '') + '" data-i="' + i + '"' + (pick && r.t ? '' : ' disabled') + '>' + (r.icon ? '<img src="' + r.icon + '" alt="">' : '<i></i>') +
-    '<span class="dn"><b>' + esc(r.name) + '</b><em>' + esc(r.sub) + '</em></span><span class="dv"><b>' + esc(r.d.v) + '</b><em>' + esc(r.d.l) + '</em></span>' +
+    '<span class="dn"><b>' + esc(r.name) + '</b><em>' + esc(r.sub) + '</em></span><span class="dv"><b>' + esc(r.d.v) + '</b><em>' + dmgTailBr(r.d.l) + '</em></span>' +
     (r.d.tally ? '' : '<i class="dbar"><i style="width:' + (top > 0 ? Math.max(r.dealt > 0 ? 1 : 0, Math.round(r.dealt / top * 100)) : 0) + '%"></i></i>') + '</button>').join('');
 }
+// dmgTailBr(l): a tally's label whose damage can go on a line of its own: 'Lifted ·<br> 2,800 dmg' (the break shows only
+// on a row marked brk). dmgFit(): once the board is on show, a row whose name or sub is cut while its damage column is
+// one line breaks that column after the tally's word, so the specialty's name stays whole (a 320 px phone: lane N).
+function dmgTailBr(l){ const m = / · ([\d,]+ dmg)$/.exec(l); return m ? esc(l.slice(0, m.index)) + ' ·<br> ' + esc(m[1]) : esc(l); }
+function dmgFit(){
+  const rows = [...dmgList.children], cut = rows.map(b => !!b.querySelector('.dv em br') && [...b.querySelectorAll('.dn > *')].some(e => { dealtR.selectNodeContents(e); return dealtR.getBoundingClientRect().width > e.getBoundingClientRect().width + .02; }));
+  rows.forEach((b, i) => { if (cut[i]) b.querySelector('.dv').classList.add('brk'); });
+}
 // openDmg(from): from 'pause' it replaces the pause sheet and Back returns to it; from 'end' it lies over the end screen.
-function openDmg(from){ dmgFrom = from; renderDmg(); ovDmg.hidden = false; ovDmg.scrollTop = 0; if (from === 'pause') $('#ovPause').hidden = true; }
+function openDmg(from){ dmgFrom = from; renderDmg(); ovDmg.hidden = false; dmgFit(); ovDmg.scrollTop = 0; if (from === 'pause') $('#ovPause').hidden = true; }
 function closeDmg(){ ovDmg.hidden = true; if (dmgFrom === 'pause' && G.mode === 'play') $('#ovPause').hidden = false; dmgFrom = null; }
 // dmgPick(t): a tap on a row closes the board and the pause sheet (as Resume does) and selects that tower.
 function dmgPick(t){
@@ -6149,11 +6570,14 @@ const shortFig = n => n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + 'M' : n >=
 // tallyFig(v): a tally's figure for the narrow top-three cell (merge, wave 5): '12 creatures' and '340 gold' keep their
 // number (the full words are in the cell's label and on the board), '11.5 s' keeps its unit
 const tallyFig = v => { const m = /^([\d,.]+)( s\b)?/.exec(v); return m ? m[1] + (m[2] || '') : v; };
+// The three are ranked by damage, so each shows its damage, a tower with a tally too once its row shows damage (a crane,
+// a ferry, a lock, a pump: dmgShownOf); only a tally tower that has dealt none shows its tally's figure (lane N).
 function endTop(){
   const rows = dmgRows().slice(0, 3), cell = $('#endStats').lastElementChild; if (!rows.length || !cell) return null;
+  const hurt = r => !r.d.tally || dmgShownOf(r) > 0;
   cell.id = 'endTop'; cell.setAttribute('role', 'button'); cell.tabIndex = 0;
-  cell.setAttribute('aria-label', 'Top towers: ' + rows.map(r => r.name + ' ' + (r.d.tally ? r.d.v : fmt(r.dealt))).join(', ') + '. Open the Damage board.');
-  cell.innerHTML = '<dt>Top towers <i aria-hidden="true">›</i></dt><dd class="etops">' + rows.map(r => '<span data-name="' + esc(r.name) + '">' + (r.icon ? '<img src="' + r.icon + '" alt="">' : '<i></i>') + '<b>' + esc(r.d.tally ? tallyFig(r.d.v) : shortFig(r.dealt)) + '</b></span>').join('') + '</dd>';
+  cell.setAttribute('aria-label', 'Top towers: ' + rows.map(r => r.name + ' ' + (hurt(r) ? fmt(r.dealt) + (r.d.tally ? ' (' + r.d.v + ')' : '') : r.d.v)).join(', ') + '. Open the Damage board.');
+  cell.innerHTML = '<dt>Top towers <i aria-hidden="true">›</i></dt><dd class="etops">' + rows.map(r => '<span data-name="' + esc(r.name) + '">' + (r.icon ? '<img src="' + r.icon + '" alt="">' : '<i></i>') + '<b>' + esc(hurt(r) ? shortFig(r.dealt) : tallyFig(r.d.v)) + '</b></span>').join('') + '</dd>';
   return cell;
 }
 /* ------------------------------------------------------------------ tallies for the first twelve (merge, wave 5) */
@@ -6182,7 +6606,7 @@ $('#endStats').addEventListener('click', ev => { if (ev.target.closest('#endTop'
 $('#endStats').addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('#endTop')){ ev.preventDefault(); openDmg('end'); } });
 for (const ev of ['run:start', 'run:leave']) on(ev, () => { if (!G.sim){ ovDmg.hidden = true; dmgFrom = null; } });
 Object.assign(HOOK, {ROLES, ROLE12, RLIST, roleOf, rowKeys, rowN, shopUse, shopShow, shopLay, shopOpen:() => shopOpen, keyName, HOTCODE,
-  dealtOf, dmgSlot, dmgSub, dealtUi, dmgRows, renderDmg, openDmg, closeDmg, dmgPick, endTop});
+  dealtOf, dmgSlot, dmgSub, dealtUi, dmgRows, renderDmg, openDmg, closeDmg, dmgPick, endTop, dmgShownOf, dealtFit, dmgFit});
 // H: the hook names of the heroes. A test sets window.__saltNoHeroAsk (t/kit.js does, for every page it opens unless
 // asked not to) so that a shore card starts the run at once instead of opening the hero screen first on a new save.
 Object.assign(HOOK, {HEROES, HKEYS, HXP, HSTAT, heroCalc, heroOffers, offerWords, heroPick, heroCast, heroGrant, heroLevel, heroPending, heroXp, heroPicksOf, heroStats,
@@ -6202,7 +6626,7 @@ Object.assign(HOOK, {HEROES, HKEYS, HXP, HSTAT, heroCalc, heroOffers, offerWords
 //   MONEY    a Fish Market's pay, a Counting House's interest, a Bycatch catch and a customs house's tolls go to the
 //            tower's owner at the clear, priced by the owner's Harbor Works (Bounty Board) and reckoned on the owner's
 //            purse; a customs tax goes to the house's owner (in K2's kill wrapper, which the merge extended). The plain
-//            wave-clear bonus is still split as K2 split it. Barter Hall stays a price for both players (a term over every tower).
+//            wave-clear bonus is still split as K2 split it. A Barter Hall lowers only its owner's prices (KT: barterCounts).
 //   BOARDS   the Damage board marks each tower You or Partner (in its player's colour); the end screen's top three
 //            (D's 'Top towers' cell) are the player's own towers in a game together: 'Your top towers'.
 //   HALVES   the All list says plainly when the player's half of this shore has no channel to lay a Chain Boom or a
@@ -6604,7 +7028,7 @@ ui = function(){
   if (was !== on){ heroPanel.classList.toggle('k4their', on); for (const id of k4Btns) hEl[id].disabled = on; }
   if (!on) return;
   heroPanel.hidden = false; el.shop.hidden = true; el.panel.hidden = true; if (shopOpen) shopShow(false);
-  const H = HEROES[b.k], L = lvOf(b.xp), into = L >= HXP.top ? HXP.lv : b.xp - (L - 1) * HXP.lv, S = k4Stats(b);
+  const H = HEROES[b.k], L = lvOf(b.xp), into = xpInto(b.xp), S = k4Stats(b);      // (HB review) lvOf's tolerance: never '-1 / 100 XP'
   setT(hEl.hInfoL, 'Level ' + L); setT(hEl.hInfoV, L >= HXP.top ? 'Top level' : Math.floor(into) + ' / ' + HXP.lv + ' XP'); hEl.hInfo.classList.remove('pick');
   const w = Math.round(into / HXP.lv * 100) + '%'; if (hEl.hInfoB._w !== w){ hEl.hInfoB._w = w; hEl.hInfoB.style.width = w; }
   setT(hEl.hAbilL, H.abil.name); setT(hEl.hAbilV, b.acd > 0 ? Math.ceil(b.acd) + ' s' : 'Ready');
@@ -6651,6 +7075,128 @@ renderHeroes = function(){
 Object.assign(HOOK, {K4, k4As, k4Info, k4Fair, k4PkEnc, k4PkDec, k4Row, k4Ask, tickHero, heroScan, heroGain, heroBank, heroPick, heroCast, heroSend, heroAuto, heroClose, heroOpen, hS,
   tapBoard, tipText, coopDo, coopState, coopApply, coopJoin, coopHostOpen, closeHeroes, setHero, dmgRows, renderDmg, k2Bank});
 
+/* ------------------------------------------------------------------ Play together made fair: a partner who leaves, gifts, records, Barter Hall (KT) */
+// Lane KT, after the final inspection (27 Nov). Fixed at their causes where they stand, each marked KT: Sell follows the
+// selected tower (K2's ui); a hero's kill pays its own player (K2's kill); when the towers and the creatures do not fit one
+// state together the towers travel as a roster with their rows in turns, and reward rows have a byte limit, so every
+// message fits and the creatures have room first (K1's coopState, coopApply, coopRoster; K2's k2Extra); the website copy's
+// library request and signalling relays have time limits and plain words with Try again and Play alone (K1's p2pT,
+// coopStatus, coopView 'net'); the host's toast when the partner leaves tells the truth (K1's coopLost, with coopLetGo
+// here); a Barter Hall's term asks barterCounts(t). Here, by wrapping (everything waits on G.coop: alone, nothing changes):
+//   PAUSE    coopLetGo(): when the guest leaves, a pause the guest made (its 'p' intent) that the host has not touched since
+//            goes with it, and the host plays on; a pause the host made stays. With the host's own menu open, its Resume plays on.
+//   HERO     the guest's hero leaves the board when the guest leaves (coopLost: the transport says goodbye, or nothing has
+//            come for COOP.gone seconds, the grace time, during which the hero stays). What it had not banked rides on the
+//            next reward row (co.k4carry, as after a Restart). When the guest is seated again the hero comes back at the
+//            beacon, at its save's XP plus that carry and (review) its XP on reward rows the guest has not banked yet.
+//   GIFTS    a player gives no more than their purse, less (on the guest's page) the gifts still on the wire; the guest's
+//            coin flies, with its sound, when the host says the gift went (note 'gk'); a gift the host refuses is told
+//            (note 'gn') with the 'no' buzz and no coin; a refused amount says how much there is to give. With the seat
+//            empty the host gives nothing (review): its sheet greys every amount and says why.
+//   SHEETS   (review) a toast while the gift sheet is open lies just under it; the host's pause sheet has a line under its
+//            buttons for a partner who has left (#ktGone).
+//   RECORDS  the guest's page keeps its own 'Best on this shore' (and a hold) as the host's is kept: at every wave cleared,
+//            so before a Restart or leaving, and where the run ends, written before that state's end screen shows it.
+//   BARTER   in a game together a Barter Hall lowers only its owner's prices: price() asks barterCounts(t) of each
+//            Barter Hall, with the buyer k2Pid() (the guest's page: its player; the host's: the player whose intent runs).
+const KTo = {coopDo, coopHostIn, coopLost, coopApply, coopFrame, k2Show, giftGold, k2SheetUi, ui};
+// ---- the partner's pause
+function coopLetGo(){                                                // K1's coopLost asks, on the host: does the game stay paused?
+  const c = co; if (!c) return G.paused;
+  const theirs = c.ktP && G.paused; c.ktP = 0; if (!theirs) return G.paused;
+  if (!G.sim && coopSheet()){ wasPaused = false; return true; }     // the host's own menu is open: its Resume plays on
+  G.paused = false; c.ktPL = false; return false;
+}
+coopDo = function(pid, it){
+  const gift = pid === 1 && Array.isArray(it) && it[1] === 'g' && Number.isInteger(it[2]) && it[2] > 0 ? it[2] : 0, short = gift > Math.floor(goldOf(1));
+  const r = KTo.coopDo(pid, it), c = co;
+  if (c && pid === 1 && Array.isArray(it)){
+    if (it[1] === 'p'){ c.ktP = G.paused ? 1 : 0; c.ktPL = G.paused; }      // the guest's pause, as it stands
+    else if (gift && (r || short)) k2Note(r ? 'gk' : 'gn', gift); }   // the guest hears whether its gift went, and that its purse was short
+  return r;
+};
+coopFrame = function(){
+  KTo.coopFrame();
+  const c = co; if (c && c.role === 'host' && G.paused !== c.ktPL){ c.ktPL = G.paused; c.ktP = 0; }      // a pause or resume the host made: no longer the guest's
+};
+// ---- the guest's hero leaves with the guest, and comes back with it
+coopLost = function(){
+  const c = co, seated = !!c && c.role === 'host' && c.partner && c.phase === 'play';
+  KTo.coopLost();
+  if (seated){ if (G.heroB) ktHeroOff(); c.k4h = null; c.ktBack = 1; }      // nor built again at a new run while the seat is empty (K4's run:start reads co.k4h; a returning guest's messages bring it back)
+};
+function ktHeroOff(){
+  const b = G.heroB, c = co, d = Math.round((b.xp - b.sent) * 100);
+  if (d > 0 && c){ b.sent += d / 100; const k = c.k4carry || (c.k4carry = {}); k[b.k] = (k[b.k] || 0) + d; }
+  G.heroB = null; G.k4Sel = false; refreshTowers();                 // Marrow's lift goes with him
+}
+// ktHeroBack(m): the hero at what the guest's save holds (m.k4, read into co.k4h) plus everything owed to that save and not
+// in it yet: the carry, and (KT review) its XP on this run's reward rows the guest has not banked: those past the wave the
+// same message acknowledges (m.pw). A wave cleared while the seat was empty put the carry on such a row.
+function ktHeroBack(m){
+  const c = co, k = c.k4h.k, ack = Array.isArray(m.pw) && m.pw[0] === c.run && Number.isInteger(m.pw[1]) ? m.pw[1] : 0;
+  let owed = c.k4carry && c.k4carry[k] > 0 ? c.k4carry[k] : 0;
+  for (const r of (G.k2 && G.k2.rw) || []) if (r[0] > ack) for (let i = 2; i + 1 < r.length; i += 2) if (r[i] === '@' + k && r[i + 1] > 0) owed += r[i + 1];
+  const h = G.heroB = k4New(k, Math.min(HXP.lv * (HXP.top - 1), Math.round(c.k4h.xp * 100 + owed) / 100), c.k4h.pk, 1);
+  if (G.map && G.map.split === 'h'){ h.y += .3; h.gy += .3; } else { h.x += .3; h.gx += .3; }      // at the beacon, a little towards its half, as at a run's start
+  refreshTowers();
+}
+// The hero comes back with the first message of the guest seated again that is sent after it has drawn a state (m.ss): its
+// save then holds every row it banked, and m.pw says which (a page that joins again starts its rows from its save).
+coopHostIn = function(m, from){
+  const c = co;
+  KTo.coopHostIn(m, from);
+  if (c && co === c && c.role === 'host' && c.ktBack && c.partner && c.phase === 'play' && isObj(m) && Number.isInteger(m.ss) && m.ss > 0 && m.id === c.gid){
+    c.ktBack = 0; if (!G.heroB && c.k4h && !G.ch && G.mode === 'play') ktHeroBack(m); }
+};
+// ---- gifts: never more than the purse, and the coin only for a gift that went
+const ktSay = html => { if (G.sim || G.toasts.some(t => t.html === html) || (G.toastT > 0 && !el.toast.hidden && el.toast.innerHTML.indexOf(html) >= 0)) return; toast(html); };
+function ktGiftable(){ let g = Math.floor(G.gold); if (coopG() && co) for (const x of co.out) if (x[1] === 'g' && Number.isInteger(x[2])) g -= x[2]; return Math.max(0, g); }
+const ktAway = () => !coopG() && !!co && !co.partner;                // KT review: the host's seat for the partner is empty (gold given now would wait in it)
+giftGold = function(n){
+  if (!k2On() || G.mode !== 'play' || !Number.isInteger(n) || n < 1) return false;
+  if (ktAway()){ ktSay('<span><b>Your partner has left.</b> Gifts can go when they are back.</span>'); return false; }
+  const can = ktGiftable();
+  if (n > can){ ktSay('<span><b>Not enough gold.</b> You have ' + fmt(can) + ' gold to give.</span>'); return false; }
+  if (!coopG()) return KTo.giftGold(n);
+  return !!coopSay('g', n);                                          // the coin and its sound wait for the host's word ('gk')
+};
+k2Show = function(kind, a){
+  if (kind === 'gk'){ if (!G.sim) k2Coin(); return; }
+  if (kind === 'gn'){ if (!G.sim){ Sfx.play('no'); ktSay('<span><b>Your gift did not go.</b> You do not have enough gold.</span>'); } return; }
+  return KTo.k2Show(kind, a);
+};
+k2SheetUi = function(){
+  KTo.k2SheetUi(); const away = ktAway(); setT(giftSheet.firstChild, away ? 'Your partner has left' : 'Gift to your partner');      // the sheet's title says why every amount is greyed
+  if (!coopG() && !away) return; const can = away ? 0 : ktGiftable();
+  for (const b of giftSheet.querySelectorAll('[data-g]')){ const v = b.dataset.g; if (v !== 'x' && k2Amt(v) > can && !b.disabled) b.disabled = true; }
+};
+// ---- words a sheet would cover (KT review): a toast while the gift sheet is open lies just under it (merge r2: toastPut); the host's pause sheet
+// keeps, in a game together, a line under its heading (merge r2: was under its buttons) that says when the partner has left (its room is kept from the run's
+// start, shown or not, so nothing on the sheet moves when the partner goes).
+const ktGone = document.createElement('p'); ktGone.id = 'ktGone'; ktGone.className = 'lede'; ktGone.hidden = true;
+ktGone.innerHTML = '<b>Your partner left.</b> Resume to play on.'; $('#ovPause h2').after(ktGone);      // merge r2: under the heading, in view on a turned phone's short screen (under Back to shores it lay below the fold)
+ui = function(){
+  KTo.ui(); if (G.sim) return;      // (the toast's place under an open sheet: toastPut() in merge r2's section, after L's sheetPut has placed the sheets)
+  const c = co, host = !!c && c.role === 'host' && c.phase === 'play' && G.mode !== 'menu', vis = host && !c.partner ? 'visible' : 'hidden';
+  if (ktGone.hidden === host) ktGone.hidden = !host; if (ktGone.style.visibility !== vis) ktGone.style.visibility = vis;
+};
+// ---- the guest's own records
+function ktBest(w, won){
+  const k = skey(), d = store.data; let ch = false;
+  if ((d.best[k] || 0) < w){ d.best[k] = w; ch = true; } if (won && !d.won[k]){ d.won[k] = 1; ch = true; }
+  if (ch){ store.touch(); store.flush(); }
+}
+coopApply = function(st){
+  const g = coopG() && isObj(st) && !!co && co.run === st.r && G.mode === 'play';
+  if (g && (st.o === 'w' || st.o === 'o')) ktBest(st.w | 0, st.o === 'w');      // the run ends with this state: as endGame() records it, before the end screen
+  KTo.coopApply(st);
+  if (g && G.mode === 'play' && !G.waveActive && G.wave > 0) ktBest(G.wave, false);      // a wave cleared: as the host's records step
+};
+// ---- a Barter Hall lowers its owner's prices only
+barterCounts = t => !k2On() || (t.own || 0) === k2Pid();
+Object.assign(HOOK, {COOPKT, coopRoster, coopRosterOf, coopLetGo, coopDo, coopApply, giftGold, barterCounts:t => barterCounts(t)});
+
 /* ------------------------------------------------------------------ the top bar: gold that fits its pill (P) */
 // The strip keeps 38 px and its buttons are 44 x 44 (CSS "the top bar (P)"). Gold is shown whole, as before, while it fits
 // its pill beside the lives and the wave; when it would not (lives up to 999, WAVE 30/30, a 320 px phone, a million gold)
@@ -6689,6 +7235,434 @@ function goldUi(){
   pauseGold.hidden = !short; if (short) setH(pauseGold, 'Gold <b>' + fmt(g) + '</b>');
 }
 Object.assign(HOOK, {goldShort, goldFigs, goldUi});
+
+/* SV: the save seen by every tab, and a word when it cannot be kept */
+// Another tab wrote the save: take it in (store.sync() keeps this tab's changes not yet written), and show it on the
+// title screen. A page shown again (a phone's tab brought back) reads it too, in case an event was missed. A merge made
+// by this tab's own write (a tab that missed the event, a save that could be read again) is shown by frame() (store.news).
+// In a run, an open pick sheet is drawn again: the other tab may have taken this level's pick, so the cards show the
+// offers of the picks as they are now (or the sheet closes when nothing waits).
+function saveShown(){
+  if (G.sim) return;
+  if (!heroSheet.hidden) heroSheetDraw();
+  if (G.mode !== 'menu' || $('#ovMenu').hidden) return;
+  const open = ['#ovHelp', '#ovWorks', '#ovMastery', '#ovHeroes', '#ovTogether'].some(s => { const e = $(s); return e && !e.hidden; });
+  if (!open) showMenu(); else { menuMeta(); heroMeta(); if (!$('#ovHeroes').hidden) renderHeroes(); }
+}
+function saveFresh(){ store.news = false; Opt.applyAll(); saveShown(); }      // a setting changed there applies here too
+function saveTaken(){ if (store.sync()) saveFresh(); }
+window.addEventListener('storage', e => { if (e.key === SAVEKEY || e.key === null) saveTaken(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) saveTaken(); });
+// The notice: one line on the title screen and one on the pause sheet while progress cannot be saved (store.ok false:
+// storage blocked or full, or what is stored cannot be read). frame() keeps both in step with store.ok.
+const SAVENOTES = [['#diffNote', 'after'], ['#bResume', 'before']].map(([at, how]) => {
+  const n = document.createElement('p'); n.className = 'saveNote'; n.setAttribute('role', 'status'); n.hidden = true;
+  n.textContent = 'Progress cannot be saved in this browser.'; $(at)[how](n); return n; });
+SAVENOTES[0].id = 'saveNote'; SAVENOTES[1].id = 'saveNoteP';
+let saveNoteOn = false;
+function saveNote(){ const on = !store.ok; if (on === saveNoteOn) return; saveNoteOn = on; for (const n of SAVENOTES) n.hidden = !on; }
+Object.assign(HOOK, {PREVKEY, saveRead, saveWrite, saveSame, saveMerge, SAVEMERGE, saveNote, saveShown, worksPrice});
+
+/* ------------------------------------------------------------------ hero XP is never lost (HB) */
+// Lane H banked the hero's XP into the save at a cleared wave, at the run's end and when a run was left, so a page reloaded
+// or closed in the middle of a wave (a phone drops a tab often) lost what that wave had earned; Back to shores kept it.
+// Now every gain goes into the save as it is earned (heroBank: added, never copied; it marks the store dirty, the store's
+// beat writes it at most every 4 s, and the page-hide handler's flush at once when the tab is hidden, closed or reloaded).
+// Picks were already saved at once, so a level reached and not yet picked is still offered after a reload: the same two cards, once.
+// In a game together the guest's hero lives in the host's run. K4 banked its XP into the guest's own save once a wave
+// (pairs '@' + hero in K2's reward rows, k2paid against a second bank, k4carry for what a run left early had not banked),
+// so the same reload lost that wave, and a Try again before a row's acknowledgement lost the row. Now (HB, as reworked after
+// its review) what a guest's hero earns in one hosted game is counted on one line for each player and hero:
+//   WHO    a player is its save: its own id (hbpid, made the first time the save plays together), so a reload or another page
+//          of the same save is the same player. The guest's message names it (m.k4[3]) with how much of this game's line its
+//          save already holds (m.k4[4], from its mark; -1 when it has no mark for this game).
+//   HOST   keeps each line's total for the whole game (co.hbT['id:hero'], the XP x100 earned on it; from tickHero, run:start 5
+//          and run:leave). A copy belongs to the player it was built for (hbid). At each run's start (order 14, after K4 built
+//          the copy) it stands at that player's save plus what its line earned that the save does not hold yet (the line's
+//          total less the save's mark): its saved level and its waiting picks, nothing earned in between left out (hbStart).
+//          The copy's state row carries the line's offset from its XP (hbo: total = XP x100 + hbo) and the line's total at the
+//          run's start (hbe0), and only while its own player sits in the seat: another player there banks none of it.
+//   GUEST  banks what the line's total grew since its mark (hbmark: {g the host's game, e {hero: the total its save holds}}
+//          for each of the last HBMARKS games, newest first, a row of its save, written in the same write as the XP), as each state comes: a reload, a page that joins again, a
+//          state lost or late, never a point twice and never one lost. With no mark for the game it banks from the run's
+//          start (hbe0). A hidden tab draws no frames, so the bank writes through the store's beat itself (at most every 4 s).
+//          It no longer adds K4's pairs (they still ride in the rows). Another player's copy in its seat is shown at its own
+//          save's XP: no level-up of a hero that is not its own is told or offered on its page.
+const HBo = {heroGain, k2Bank, coopApply, coopGuestMsg, coopHostIn, tickHero, k4Row, k4Guest, hS};
+heroGain = function(e, mine){ const r = HBo.heroGain(e, mine); heroBank(); return r; };      // banked as earned (heroBank leaves out a partner's hero and one drawn from the state)
+const HBCAP = HXP.lv * (HXP.top - 1) * 100, hbInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, hbIdOk = v => typeof v === 'string' && /^[a-z0-9]{4,16}$/.test(v);
+// (merge r1) A mark for each of the last HBMARKS hosted games, newest first. HB kept one: a guest that played in a second
+// hosted game lost the first game's mark, and back in the first game's run it banked from the run's start again (in one tab;
+// or two tabs as guests in two games, each tab's write taking the other's mark). An older save's single mark is read as one.
+const HBMARKS = 8;
+SCHEMA.push({key:'hbpid', def:() => '', clean:v => hbIdOk(v) ? v : ''},
+  {key:'hbmark', def:() => [], clean:v => { const out = [];
+    for (const x of Array.isArray(v) ? v : isObj(v) ? [v] : []){ if (!isObj(x) || typeof x.g !== 'string' || !x.g || x.g.length > 40 || !isObj(x.e) || out.some(y => y.g === x.g)) continue;
+      const e = {}; for (const k of HKEYS) if (hbInt(x.e[k], 0, 1e9)) e[k] = x.e[k]; out.push({g:x.g, e}); if (out.length >= HBMARKS) break; }
+    return out; }});
+// hbMark(g): this save's mark for hosted game g ({g, e}), or null. hbMarkSet(g, k, v): hero k's figure in it; that game to the front.
+const hbMark = g => { const l = store.data.hbmark; return Array.isArray(l) && l.find(x => isObj(x) && x.g === g) || null; };
+function hbMarkSet(g, k, v){ const d = store.data, l = Array.isArray(d.hbmark) ? d.hbmark : [], m = l.find(x => isObj(x) && x.g === g);
+  d.hbmark = [{g, e:Object.assign({}, m ? m.e : null, {[k]:v})}].concat(l.filter(x => x !== m)).slice(0, HBMARKS); }
+// (merge r1) HB's two save rows in SV's merge between tabs (SAVEMERGE). hbpid: the id stored first stays; hbPid() writes a new
+// one at once, so a tab that made its own at the same moment as another takes the stored one before it ever sends it (the
+// last writer's would have changed the other tab's player in the middle of its game, and its line with it). hbmark: both
+// tabs' marks, game by game, hero by hero (a tab that played as a guest in another game keeps the first game's). Where both
+// tabs moved the same game's figure for the same hero they both banked the same stretch of one line (a tab that had not
+// heard the other's write): that stretch is taken off the hero's XP once (saveMerge below) and the mark is the further one.
+SAVEMERGE.hbpid = (b, m, t) => hbIdOk(t) ? t : m;
+SAVEMERGE.hbmark = (b, m, t) => { const L = v => Array.isArray(v) ? v : [], at = (l, g) => L(l).find(x => isObj(x) && x.g === g), out = [];
+  for (const x of L(m).concat(L(t))){ if (!isObj(x) || out.some(y => y.g === x.g)) continue; const bm = at(b, x.g), mm = at(m, x.g), tm = at(t, x.g);
+    out.push({g:x.g, e:mergeMap(mergeMine)(bm && bm.e, mm && mm.e, tm && tm.e)}); }
+  return out; };
+const SVmerge = saveMerge;
+saveMerge = function(b, m, t, d){
+  const out = SVmerge(b, m, t, d), L = v => Array.isArray(v) ? v : [], at = (l, g) => L(l).find(x => isObj(x) && x.g === g), xp = (o, k) => { const r = isObj(o.heroes) && o.heroes[k]; return isObj(r) && r.xp > 0 ? r.xp : 0; };
+  for (const x of L(out.hbmark)){ const bm = at(b.hbmark, x.g), mm = at(m.hbmark, x.g), tm = at(t.hbmark, x.g); if (!bm || !mm || !tm) continue;
+    for (const k of HKEYS){ const B = bm.e[k], M = mm.e[k], Tt = tm.e[k]; if (!hbInt(B, 0, 1e9) || !hbInt(M, 0, 1e9) || !hbInt(Tt, 0, 1e9) || M === B || Tt === B) continue;
+      const r = isObj(out.heroes) && out.heroes[k], twice = Math.min(Math.min(M, Tt) - B, Math.round((xp(m, k) - xp(b, k)) * 100), Math.round((xp(t, k) - xp(b, k)) * 100));      // never more than either tab added
+      if (twice > 0 && isObj(r)) r.xp = Math.max(0, Math.round((r.xp > 0 ? r.xp : 0) * 100 - twice) / 100);
+      x.e[k] = Math.max(M, Tt); } }
+  return out; };
+// hbPid(): this save's id in games together, made and written at once the first time it is asked for
+function hbPid(){ const d = store.data; if (!hbIdOk(d.hbpid)){ d.hbpid = coopId(8); store.touch(); store.flush(); } return d.hbpid; }
+// ---- the host
+function hbNote(){ const c = co, b = G.heroB; if (!c || c.role !== 'host' || !b || !b.hbid || !Number.isInteger(b.hbo)) return;
+  (c.hbT || (c.hbT = {}))[b.hbid + ':' + b.k] = Math.round(b.xp * 100) + b.hbo; }
+tickHero = function(dt){ HBo.tickHero(dt); if (G.heroB && co && co.role === 'host') hbNote(); };
+on('run:start', hbNote, 5);                                          // the run left: its copy's last figure (G.heroB is still the old one here)
+on('run:leave', hbNote);
+// hbStart(b): copy b of the seated guest's hero as it comes on the board: at that player's save plus what its line earned that
+// the save does not hold yet. A lane that builds the guest's copy somewhere else calls it right after.
+function hbStart(b){
+  const c = co; if (!c || c.role !== 'host' || !b || !c.k4h || b.k !== c.k4h.k) return;
+  const id = c.hbid || c.gid || '', T = c.hbT || (c.hbT = {}), key = id + ':' + b.k, had = Number.isInteger(T[key]), e = had ? T[key] : 0;
+  const un = had && c.hbme >= 0 ? Math.max(0, e - c.hbme) : 0, n = Math.min(HBCAP, Math.round(c.k4h.xp * 100) + un), x = n / 100;
+  Object.assign(b, {xp:x, xp0:x, banked:x, sent:x, lv0:lvOf(x), hbid:id, hbo:e - n, hbe0:e}); T[key] = e;
+}
+on('run:start', () => { if (G.coop && G.heroB) hbStart(G.heroB); }, 14);      // after K4's (13) has built the copy from the guest's save and carry
+coopHostIn = function(m, from){
+  HBo.coopHostIn(m, from);
+  const c = co; if (!c || c.role !== 'host' || !isObj(m) || m.v !== COOP.v || m.ph !== 'j' || !c.gid || m.id !== c.gid) return;
+  const w = Array.isArray(m.k4) ? m.k4 : null;                       // the seated player: its save's id (its page's for a guest without a hero), and how much of this game's line its save holds
+  c.hbid = w && hbIdOk(w[3]) ? w[3] : m.id; c.hbme = w && hbInt(w[4], 0, 1e9) ? w[4] : -1;
+};
+// The guest's pick on the host (coopDo 'f', lane H's heroPick inside k4As): heroPick writes the pick where heroPicksOf()
+// reads it and redraws Marrow's towers at once, but K4's hS read the hero's own list (h.pk), which k4As brings up to date
+// only when it ends, so the guest's Marrow lifted his towers with the strength of before his Good Pay, Gun Drill or Loud
+// Voice until something else redrew them (HB: found by HB-coop 'cards'). Inside k4As a partner's hero's stats come from
+// the list heroPicksOf() reads.
+hS = function(){ const h = G.hero; if (!h || !h.pk || !k4In) return HBo.hS(); const p = heroPicksOf(h.k), key = h.k + ':' + p.join(); if (h.sk !== key){ h.sk = key; h.sv = heroCalc(h.k, p); } return h.sv; };
+k4Row = function(h){ const w = HBo.k4Row(h), c = co;
+  if (h.own === 1 && c && h.hbid && h.hbid === c.hbid && Number.isInteger(h.hbo)){ w[19] = h.hbo; w[20] = h.hbe0; }      // its line, while its own player is in the seat
+  return w; };
+// ---- the guest
+k4Guest = function(rows){ const c = co; let s = null;
+  for (const w of rows) if (Array.isArray(w) && w[0] === 1){
+    if (hbInt(w[19], -1e9, 1e9) && hbInt(w[20], 0, 1e9)) s = {o:w[19], e0:w[20]};
+    else if (Number.isInteger(w[1]) && HKEYS[w[1]]){ const r = heroRec(HKEYS[w[1]]); w[11] = Math.round((r && r.xp > 0 ? r.xp : 0) * 100); }      // another player's copy in this seat: at this save's own XP
+    break; }
+  if (c) c.hbs = s ? Object.assign(s, {r:c.run}) : null;
+  return HBo.k4Guest(rows); };
+function hbGuest(){
+  const h = G.hero, c = co, d = store.data, s = c && c.hbs; if (!h || h.own !== 1 || !c || !c.hid || !s || s.r !== c.run) return;      // not this player's copy (or a host without it): nothing to bank
+  let m = hbMark(c.hid); if (!m && c.hbSy !== c.hid + ':' + c.run){ c.hbSy = c.hid + ':' + c.run; if (store.sync()) m = hbMark(c.hid); }      // (merge r1) no mark for this game here: read the save once (another tab of this save may have banked this game's line and this one missed its write)
+  const E = Math.round(h.xp * 100) + s.o, had = m && Number.isInteger(m.e[h.k]) ? m.e[h.k] : null;
+  const from = had != null ? had : s.e0, to = Math.max(E, from);    // since its mark; with none for this game, since the run's start
+  if (E > from){ const r = heroRow(h.k); r.xp = Math.min(HBCAP, Math.round((r.xp > 0 ? r.xp : 0) * 100) + E - from) / 100; }
+  if (to !== had){ hbMarkSet(c.hid, h.k, to); store.touch(); }
+  if (document.hidden) store.beat(performance.now());                // a hidden page draws no frames, so frame()'s beat does not run
+}
+coopApply = function(st){ const r = HBo.coopApply(st); if (coopG() && isObj(st) && co && co.run === st.r) hbGuest(); return r; };
+k2Bank = function(r){ if (!coopG() || !Array.isArray(r)) return HBo.k2Bank(r);      // K4's hero pairs: the state brought those points already
+  const q = r.slice(0, 2); for (let i = 2; i + 1 < r.length; i += 2) if (!(typeof r[i] === 'string' && r[i][0] === '@')) q.push(r[i], r[i + 1]);
+  return HBo.k2Bank(q); };
+coopGuestMsg = function(){ const m = HBo.coopGuestMsg(), w = m.k4, k = Array.isArray(w) ? HKEYS[w[0]] : null, mk = co && co.hid ? hbMark(co.hid) : null;
+  if (k){ w[3] = hbPid(); w[4] = mk && Number.isInteger(mk.e[k]) ? mk.e[k] : -1; }      // who, and how much of this game's line its save holds
+  return m; };
+Object.assign(HOOK, {stepWords, heroFeatures, hbNote, hbGuest, hbStart, hbPid, xpInto, k4AuraKey, heroGain, k2Bank, coopApply, coopGuestMsg, coopHostIn, tickHero, k4Row, k4Guest, hS, hbMark, hbMarkSet, HBMARKS, saveMerge});
+/* ------------------------------------------------------------------ taps that land on something the player did not mean (G1) */
+// When a control appears, or changes meaning, under a finger, a tap that was already on its way must not do anything
+// permanent. tapGuard(node, ms, renew) holds every click on node or inside it for ms (TAPGUARD when left out). A click it
+// holds is part of the same burst, so the guard runs on to at least TAPGUARD past it (with renew: ms past it): only a tap
+// after a pause gets through, however long the burst. One capturing listener on the
+// document holds the click before any control's own listener sees it (play together's second listeners on the same
+// buttons too), whether it comes from a finger, a mouse or a script's el.click(). Guards are armed where a tap or the game
+// changes the screen, never by the hook's rule calls (panelTap, buyNext, heroPick, showMenu, newGame) and never in G.sim.
+// Deliberate taps 500 ms or more apart pass as before. What is guarded:
+//   the end screen: every button and the top three, ENDGUARD (the plan's 700 ms) from the moment it shows, alone and together
+//   the dock, once the end screen goes into play (Try again, Keep going; the guest's when the host's choice shuts it)
+//   the title screen shown by 'Back to shores' (end screen or pause sheet): the shore card under the finger
+//   the hero screen however it opens: a shore card's first-run ask, Heroes, play together's ask on Host or Join
+//   the hero's pick sheet when it opens (the hero, its Level button, a wave clear alone or as the guest; not again while it
+//     stays open with the same cards) and after every pick, while the next level's two cards take the same places
+//   the tower panel when a tap or a key changes what its buttons buy (Upgrade becomes the specialties, a specialty becomes
+//     the two Masterworks: from that tap, or for the guest from its tap when the host's answer is drawn); the button of a
+//     preview made by a tap or a key (tap to see, tap again to buy) with renew, so the buying tap comes after a pause; and
+//     a mouse's hover while the panel is held previews nothing (the browser hovers what moves under a still pointer): a
+//     real move once the guard is over does. Keys U, I and O go through the same guards as a tap on their button.
+//   Restart this shore: two taps; the first makes it 'Tap again to restart' for RESTART_ARM, the second counts after TAPGUARD
+// A hero's ability tapped while Ready with nothing in reach (alone, or refused by the host for the guest) shakes its button
+// and says what it needs in the tip for HERONO; as before the cooldown is not used and the 'no' sound plays.
+const TAPGUARD = 450, ENDGUARD = 700, RESTART_ARM = 3000, HERONO = 2500;
+function tapGuard(node, ms, renew){ if (G.sim || !node) return null; ms = ms || TAPGUARD; return (node._tg = {until:performance.now() + ms, ms, renew:!!renew}); }
+function tapHeld(node){ const now = performance.now(); for (let n = node; n && n.nodeType === 1; n = n.parentElement){ const g = n._tg; if (g && now < g.until) return n; } return null; }
+function tapFree(node){ if (node) node._tg = null; }
+function g1Hold(n){ const g = n._tg; g.until = Math.max(g.until, performance.now() + (g.renew ? g.ms : TAPGUARD)); }      // a held tap: the burst goes on
+document.addEventListener('click', ev => { const n = tapHeld(ev.target); if (!n) return; ev.stopPropagation(); ev.preventDefault(); g1Hold(n); }, true);
+const G1o = {showEnd, openHeroes, heroOpen, heroPick, heroCast, heroTip, k2Show, openPause, ui, panelHover, coopGuestIn};
+// the end screen, the dock it leaves, the title after Back to shores, the hero screen, the pick sheet
+showEnd = function(won){ tapGuard($('#ovEnd'), ENDGUARD); return G1o.showEnd(won); };
+const g1Dock = () => { if (G.mode === 'play' && $('#ovEnd').hidden) tapGuard($('#dock')); };      // Start, Rush, the two abilities lie under Try again / Keep going
+$('#bEndA').addEventListener('click', g1Dock);
+coopGuestIn = function(m, from){ const end = !$('#ovEnd').hidden, r = G1o.coopGuestIn(m, from); if (end) g1Dock(); return r; };      // the guest: the host's Try again or Keep going
+for (const id of ['#bQuit', '#bEndB']) $(id).addEventListener('click', () => { if (G.mode === 'menu') tapGuard($('#ovMenu')); });      // after the first showMenu (these two hold it)
+openHeroes = function(start){ const r = G1o.openHeroes(start); tapGuard($('#ovHeroes')); return r; };
+const g1Cards = () => [...heroSheet.querySelectorAll('.hcard')].map(b => b.textContent).join('|');
+heroOpen = function(byTap){ const was = heroSheet.hidden ? null : g1Cards(), r = G1o.heroOpen(byTap); if (r && was !== g1Cards()) tapGuard(heroSheet); return r; };      // a wave clear with the sheet open and its cards unchanged: no guard
+heroPick = function(i){ const r = G1o.heroPick(i); if (r && !G.sim && !k4In && !heroSheet.hidden) tapGuard(heroSheet); return r; };      // not for the guest's pick that the host takes
+// the tower panel. g1Stage: the selected tower and the stage of its purchases (level, spec, cap, done) as last seen.
+const g1Stage = t => t ? t.c + ',' + t.r + ',' + t.k + ':' + stageOf(t) : '';
+const g1Turned = (a, b) => !!a && !!b && a !== b && a.split(':')[0] === b.split(':')[0];
+const g1Ups = [el.pUp, el.pUpB, el.pUpC];
+let g1Last = '', g1TapAt = -1e9, g1PreWas = null;
+// g1Panel(b): after a tap (or key) on the panel's purchase button b: the stage turned, or a new preview was made
+function g1Panel(b){
+  g1TapAt = performance.now(); const now = g1Stage(G.sel);
+  if (g1Turned(g1Last, now)) tapGuard(el.panel);                                   // this tap bought a level into the specialties, or a specialty
+  else if (b && G.pre && G.pre !== g1PreWas && !G.pre.mouse) tapGuard(b, TAPGUARD, true);      // this tap made a preview
+  g1Last = now;
+}
+el.panel.addEventListener('click', () => { g1PreWas = G.pre; }, true);
+el.panel.addEventListener('click', ev => g1Panel(ev.target.closest('.up')));
+// keys U, I and O: a held key's repeats buy levels as before, never a choice (a choice takes a press of its own)
+function panelKey(i, rep){ const b = g1Ups[i], n = tapHeld(b); if (n){ g1Hold(n); return; } if (rep && choiceOf(G.sel)) return; g1PreWas = G.pre; panelTap(i); g1Panel(b); }
+panelHover = function(i){ if (i != null && tapHeld(g1Ups[i])) return; return G1o.panelHover(i); };
+g1Ups.forEach((b, i) => b.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && !(G.pre && G.pre.t === G.sel && G.pre.i === i)) panelHover(i); }));      // a real move (the browser's own hover sends none)
+ui = function(){
+  G1o.ui(); if (G.sim || G.mode === 'menu') return;
+  const now = g1Stage(G.sel);
+  if (g1Turned(g1Last, now)){ const left = g1TapAt + TAPGUARD - performance.now(); if (left > 0) tapGuard(el.panel, left); }      // the guest: the host's answer to its tap
+  else if (now.split(':')[0] !== g1Last.split(':')[0]) for (const b of [el.panel, ...g1Ups]) tapFree(b);      // another tower (or none): its buttons are its own
+  g1Last = now;
+};
+// Restart this shore: two taps
+const restartLabel = $('#bRestart').textContent; let restartAt = 0, restartTo = 0;
+function restartArm(){
+  const b = $('#bRestart'), now = performance.now();
+  if (restartAt && now - restartAt < RESTART_ARM){ restartOff(); return true; }
+  restartAt = now; b.classList.add('armed'); setT(b, 'Tap again to restart'); tapGuard(b); clearTimeout(restartTo); restartTo = setTimeout(restartOff, RESTART_ARM); Sfx.play('click');
+  return false;
+}
+function restartOff(){ restartAt = 0; clearTimeout(restartTo); const b = $('#bRestart'); b.classList.remove('armed'); setT(b, restartLabel); }
+openPause = function(){ restartOff(); return G1o.openPause(); };                  // Escape
+el.bMenu.addEventListener('click', restartOff);                                   // the menu button holds the first openPause
+// (these two are the only doors to the pause sheet; How to play and the Damage board return to it within the same run)
+// The sweep (plan/log/G1.md lists every control looked at, and why the rest are safe): two more places where the second
+// tap of a double tap would do something permanent.
+//   Play together's Back (the lobby) and Back to shores ('Host left') lay the title under the finger: its shore card held
+//   the Damage board's Back lays the pause sheet back under the finger, Back to shores under it once the board holds a few
+//   towers: Back to shores held (the sheet's other buttons undo themselves or take two taps); over the end screen, the
+//   end screen held
+coopOv.addEventListener('click', ev => { const b = ev.target.closest('[data-k1="back"],[data-k1="shores"]'); if (b && coopOv.hidden && G.mode === 'menu') tapGuard($('#ovMenu')); });
+ovDmg.querySelector('#bDmgX').addEventListener('click', () => { if (!$('#ovPause').hidden) tapGuard($('#bQuit')); else if (!$('#ovEnd').hidden) tapGuard($('#ovEnd')); });
+// a hero's ability with nothing in reach. heroWhy(h): what the refused cast needs, read from the board at the refusal
+// (HCAST's own tests): Marrow's All Hands a tower near him, Tolly's Haymaker a creature on the ground; else something close.
+let heroNoAt = -1e9, heroNoWhy = '';
+function heroWhy(h){ const H = HEROES[h.k], S = hS(), d = o => Math.hypot(o.x - h.x, o.y - h.y);
+  if (S && h.k === 'marrow' && !G.towers.some(t => d(t) <= S.auraR)) return H.abil.name + ' needs a tower near ' + H.name + '.';
+  if (S && h.k === 'tolly' && G.enemies.some(e => !e.dead && d(e) <= S.a_r + (e.T ? e.T.r : 0) * .5)) return H.abil.name + ' needs a creature on the ground.';      // only flyers near
+  return 'Nothing in reach. Move ' + H.name + ' closer.'; }
+function heroNo(){ if (G.sim) return; heroNoAt = performance.now(); heroNoWhy = G.hero ? heroWhy(G.hero) : ''; const b = hEl.hAbil; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); }
+hEl.hAbil.addEventListener('animationend', () => hEl.hAbil.classList.remove('no'));
+heroCast = function(){ const h = G.hero, ready = !!h && G.mode === 'play' && !(h.acd > 0), r = G1o.heroCast();
+  if (!r && ready && !G.sim && !coopG() && !k4In) heroNo(); else if (r && !k4In) heroNoAt = -1e9; return r; };      // not for the guest's cast that the host refuses: its note does it there
+k2Show = function(kind, a){ const r = G1o.k2Show(kind, a); if (kind === 'hn') heroNo(); return r; };
+heroTip = function(){
+  const h = G.hero; if (!h || G.mode !== 'play' || performance.now() - heroNoAt >= HERONO) return G1o.heroTip();
+  const H = HEROES[h.k]; return tipTwo('<b>' + H.name + '</b> · ' + H.abil.name + ' not used, still ready', '<span class="bad">' + heroNoWhy + '</span>');
+};
+Object.assign(HOOK, {TAPGUARD, ENDGUARD, RESTART_ARM, HERONO, tapGuard, tapHeld, tapFree, restartArm, restartOff, heroNo});
+/* ------------------------------------------------------------------ small and turned phones: tips never cut off (L) */
+// The tip is 36 px tall on a phone (two lines of 14 px) and 54 px on a wide screen; what it says comes from tipText() and
+// its wrappers, and some of it runs to three lines on a 320 px phone. tipFit() runs after ui() and measures the tip only
+// when what it shows, the window or the fonts changed. It takes the first look of TIPFIT that shows all of it (CSS "tips
+// are never cut off (L)"): as written; the two lines of a selected tower allowed to wrap (fitTwo's lines are fitted to
+// one line, but a specialty's words and 'Tap again to buy.' may not fit even at 11 px); 13 px; 12 px on two lines; 12 px
+// on three lines; 11 px. Where the board leaves empty room above the dock (tipRoom: a tall phone), the tip may grow up
+// into it (.up) at a larger size instead, and the board never moves. A tip that changes only in its figures starts from
+// the look it had.
+const TIPFIT = [[], ['tw'], ['tw', 't13'], ['tw', 't12'], ['tw', 'tc'], ['tw', 'tc', 't11']], TIPCLS = ['tw', 't13', 't12', 'tc', 't11', 'up'];
+let tipKey = '', tipShape = '', tipLvl = 0;
+function tipRoom(){      // px between the top of the tip and the bottom of the board above it (less 4), 0 when the board is beside the dock
+  const c = cv.getBoundingClientRect(), t = el.tip.getBoundingClientRect();
+  if (!(c.height > 0) || c.bottom > t.top + .5 || c.right <= t.left || c.left >= t.right) return 0;
+  return Math.max(0, Math.floor(t.top - c.bottom - 4));
+}
+function tipFit(){
+  const tip = el.tip, html = tip._h || '', size = '|' + innerWidth + 'x' + innerHeight + '|' + (document.fonts ? document.fonts.status : '');
+  if (html + size === tipKey) return; tipKey = html + size;
+  const shape = html.replace(/\d/g, '0') + size, s = tip.firstElementChild;
+  let i = shape === tipShape ? tipLvl : 0; tipShape = shape;
+  tip.classList.remove(...TIPCLS); if (!s){ tipLvl = 0; return; }
+  const box = tip.clientHeight, room = tipRoom(), cut = () => [...s.querySelectorAll('i')].some(lineOver);
+  for (let h; i < TIPFIT.length; i++){
+    tip.classList.remove(...TIPCLS); if (TIPFIT[i].length) tip.classList.add(...TIPFIT[i]);
+    h = s.getBoundingClientRect().height;
+    if (h <= box + room + .5 && !cut()) break;
+  }
+  tipLvl = Math.min(i, TIPFIT.length - 1);
+  if (i < TIPFIT.length && s.getBoundingClientRect().height > box + .5) tip.classList.add('up');      // it fits only with the room above
+}
+// lineOver(e): true when the text of the box e reaches past its content box. Chrome draws the ellipsis on a one-line box
+// as soon as its text is wider by a fraction of a pixel (1/32), while scrollWidth is rounded to whole pixels and stays
+// equal to clientWidth, so the text itself is measured (a Range) against the box's edges less its border and padding,
+// with no tolerance. A box whose lines wrap draws no ellipsis: its text may reach under half a pixel past the edge.
+function lineOver(e){
+  const rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect(); if (!(q.width > 0)) return false;
+  const b = e.getBoundingClientRect(), cs = getComputedStyle(e), d = /nowrap|pre/.test(cs.whiteSpace) ? .001 : .5;
+  const l = b.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), r = b.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+  return e.scrollWidth > e.clientWidth || q.right > r + d || q.left < l - d;
+}
+// The aim sheet's two lines (U4) are one line each; a line that does not fit is set at 12 px, then 11 px; one that does
+// not fit even at 11 px (a wider font: the web font did not load) keeps its 13 px and takes two lines (fw), and the
+// note grows to hold them (the sheet with it: aimUi places it by its height).
+function noteFit(){
+  for (const n of aimNote){ const key = (n._h || '') + '|' + aimSheet._w + '|' + (document.fonts ? document.fonts.status : '');
+    if (n._fit === key) continue; n._fit = key; n.classList.remove('f12', 'f11', 'fw');
+    for (const c of ['f12', 'f11', 'fw']){ if (!lineOver(n)) break; n.classList.remove('f12', 'f11'); n.classList.add(c); } }
+  const wrap = [...aimNote].some(n => n.classList.contains('fw')), p = aimNote[0].parentElement; if (p.classList.contains('fw') !== wrap) p.classList.toggle('fw', wrap);
+}
+// sheetW(): the width of the aim sheet and the gift sheet: the board's width as before, but never less than five chips of
+// 44 px with their gaps (a 320 px phone's board is 261 px), and never wider than the space beside the board allows. On a
+// turned phone whose board column is narrower than that (568 x 320, 640 x 360: sheetSide), the dock column's width.
+const SHEETMIN = 262;
+function sheetSide(){ const st = $('#stage'), d = $('#dock'); return st.clientWidth - 4 < SHEETMIN && d.offsetLeft >= st.offsetLeft + st.offsetWidth; }
+function sheetW(){ const st = $('#stage'); return sheetSide() ? $('#dock').offsetWidth : Math.min(st.clientWidth - 4, Math.max(cv.offsetWidth - 4, SHEETMIN)); }
+// sheetPut(s, top): on such a turned phone the open sheet lies over the dock column, at its foot (CSS .side: fixed to the
+// screen, so #stage's edge does not clip it); the whole board stays in view and the top bar too. Anywhere else it lies
+// over the board at its own top (the aim sheet: U4's, kept in _top; the gift sheet: the board's top), as before.
+function sheetPut(s, top){
+  const side = sheetSide(); let l = '', t = top;
+  if (side){ const d = $('#dock').getBoundingClientRect(); l = d.left + 'px'; t = Math.max(4, d.bottom - s.offsetHeight) + 'px'; }
+  if (s.classList.contains('side') !== side) s.classList.toggle('side', side);
+  if (s.style.left !== l) s.style.left = l;
+  if (s.style.top !== t) s.style.top = t;
+}
+// rowKeep(): the row lost cells (a phone turned upright under 360 px, a desktop window made narrow): the tower in hand and
+// then the towers used last take the places still on show, each the place used longest ago (as shopUse), and the other
+// buttons stay where they were.
+let rowWas = rowN();
+function rowKeep(){
+  const n = rowN(), was = rowWas; rowWas = n;
+  if (n < was && !rowAll()){
+    const rank = k => k === G.placing ? Infinity : useAt[k] || 0, top = rowKeys.slice(0, was).map((k, i) => [k, i]).sort((a, b) => rank(b[0]) - rank(a[0]) || a[1] - b[1]).slice(0, n).map(x => x[0]);
+    for (const k of top){ const s = rowKeys.indexOf(k); if (s < n) continue;
+      let o = -1; for (let i = n - 1; i >= 0; i--) if (top.indexOf(rowKeys[i]) < 0 && (o < 0 || (useAt[rowKeys[i]] || 0) < (useAt[rowKeys[o]] || 0))) o = i;
+      if (o >= 0){ rowKeys[s] = rowKeys[o]; rowKeys[o] = k; } }
+  }
+  shopLay();
+}
+// nameFit(): a tower's name in the row and the list is 11 px (the least) in a cell 44 px wide or more. In a wider font than
+// the game's own (it did not load: offline, or blocked) a long name ('Customs', 'Harpoon') can be wider than its cell and
+// lose its last letter: it is set closer (.nt, then .nt2). Measured only when the window, the fonts or the shop's layout
+// changed.
+let nameKey = '';
+function nameFit(){
+  const key = innerWidth + 'x' + innerHeight + '|' + el.shop.className + '|' + rowKeys.slice(0, rowN()).join() + '|' + (document.fonts ? document.fonts.status : '');
+  if (key === nameKey) return; nameKey = key;
+  for (const k of TKEYS){ const n = shopBtns[k].querySelector('.nm'); n.classList.remove('nt', 'nt2'); if (!n.getClientRects().length || !lineOver(n)) continue;
+    n.classList.add('nt'); if (lineOver(n)) n.classList.replace('nt', 'nt2'); }
+}
+const Lo = {ui, aimUi};
+ui = function(){ Lo.ui(); if (G.mode !== 'menu' && !G.sim){ tipFit(); nameFit(); if (aimOpen) sheetPut(aimSheet, aimSheet._top || ''); if (!giftSheet.hidden) sheetPut(giftSheet, (cv.offsetTop + 2) + 'px'); } };
+aimUi = function(t){ Lo.aimUi(t); if (aimOpen && !G.sim) noteFit(); };
+if (NARROW.addEventListener) NARROW.addEventListener('change', rowKeep);      // the row's six or seven cells follow the window (a phone turned)
+if (WIDE.addEventListener) WIDE.addEventListener('change', rowKeep);
+Object.assign(HOOK, {tipFit, tipRoom, noteFit, sheetW, sheetSide, sheetPut, lineOver, rowKeep, nameFit, TIPFIT});
+
+/* ------------------------------------------------------------------ play together's new screens under the tap guard, its words in view (merge r2) */
+// Lanes G1 (taps that land on the wrong thing), L (small and turned phones) and KT (play together made fair) meet here.
+//   GUARD  A Play together screen drawn by itself, after a wait and not in the tap that asked for it, holds every tap on it
+//          for TAPGUARD (G1's tapGuard on the whole overlay): the library's answer after 'Connecting…' (Host a game, or KT's
+//          message with Try again and Play alone), KT's 'Can’t connect' after its time limit or failed relays, 'Host left',
+//          'That game is full', a game opened or joined after the library took its time. A tap meant for the button that was
+//          under the finger (Back, Copy link, Cancel) does nothing; one 450 ms later works. A screen drawn in the task of the
+//          tap that asked for it is not held: its next tap is the player's own. KT's Play alone lays the title under the
+//          finger as Back does: its shore card is held, as G1 holds it after Back. The host's gift sheet, greyed while the
+//          seat is empty (KT), holds its amounts when they come back by themselves with the partner.
+//   TOAST  toastPut(): a toast lies on the board where no open sheet covers it: in its own place when that is free; else in
+//          the free band of the board nearest to it (just under the gift sheet, where KT put it, or above a sheet); else in
+//          its own place drawn over the sheet (.r2up, z-index 5: still under the full screens, the pause sheet and the end
+//          screen). It runs last in ui(), after L's sheetPut() has placed the sheets for this frame: on a turned phone L lays
+//          the gift sheet over the dock column at the foot of the screen, and KT's line, which put the toast under the sheet
+//          in the board's coordinates, sent it below the screen; the All list (320 px wide, or turned) and the hero's pick
+//          sheet (turned) lie over the toast's own place.
+//   END    the host's end screen in a game together says when the partner has left (#r2Gone, under its title), as KT's line on
+//          the pause sheet does: the toast that says so lies under the end screen. Its room is kept on every end screen the
+//          host sees in a game together (shown or not), so nothing on the screen moves when the partner goes while it is up.
+//          KT's line on the pause sheet moves under its heading too: on a turned phone the sheet is taller than the screen
+//          and scrolls, and under Back to shores the line lay below the fold.
+let r2Tap = false, r2Away = false;
+document.addEventListener('click', () => { r2Tap = true; setTimeout(() => { r2Tap = false; }, 0); }, true);      // the task of a tap, and the promises it settles at once
+const R2o = {coopView, ui};
+coopView = function(name, arg){ const r = R2o.coopView(name, arg); if (!r2Tap && !coopOv.hidden) tapGuard(coopOv); return r; };
+coopOv.addEventListener('click', ev => { if (ev.target.closest('[data-k1="alone"]') && coopOv.hidden && G.mode === 'menu') tapGuard($('#ovMenu')); });
+const r2Gone = document.createElement('p'); r2Gone.id = 'r2Gone'; r2Gone.className = 'lede'; r2Gone.hidden = true;
+r2Gone.innerHTML = '<b>Your partner left.</b> You play on alone.'; $('#endLede').after(r2Gone);
+function toastPut(){
+  const t = el.toast; let top = '', up = false;
+  if (!t.hidden){
+    const st = $('#stage').getBoundingClientRect(), b = cv.getBoundingClientRect(), h = t.offsetHeight, w = t.offsetWidth, l = st.left + st.width / 2 - w / 2;
+    const over = [giftSheet, heroSheet, aimSheet, el.shop].filter(s => !s.hidden && (s !== el.shop || s.classList.contains('all')) && s.getClientRects().length)
+      .map(s => s.getBoundingClientRect()).filter(q => q.right > l && q.left < l + w);      // the open sheets that reach across the toast's span
+    const free = y => !over.some(q => y < q.bottom + 2 && y + h > q.top - 2), y0 = st.top + 10;      // its own place: top 10 px
+    if (!free(y0)){
+      const lo = Math.max(st.top, b.top) + 2, hi = Math.min(st.bottom, b.bottom, innerHeight) - h - 2;
+      const at = over.flatMap(q => [q.bottom + 6, q.top - 6 - h]).filter(y => y >= lo && y <= hi && free(y)).sort((p, q) => Math.abs(p - y0) - Math.abs(q - y0));
+      if (at.length) top = Math.round(at[0] - st.top) + 'px'; else up = true;
+    }
+  }
+  if (t.style.top !== top) t.style.top = top;
+  if (t.classList.contains('r2up') !== up) t.classList.toggle('r2up', up);
+}
+ui = function(){
+  R2o.ui(); if (G.sim) return;
+  toastPut();
+  const c = co, host = !!c && c.role === 'host', vis = host && !c.partner ? 'visible' : 'hidden';      // its room kept in a game together
+  if (r2Gone.hidden === host) r2Gone.hidden = !host; if (r2Gone.style.visibility !== vis) r2Gone.style.visibility = vis;
+  const away = !giftSheet.hidden && ktAway(); if (r2Away && !away && !giftSheet.hidden) tapGuard(giftSheet); r2Away = away;      // the amounts back under the finger
+};
+Object.assign(HOOK, {toastPut});
+
+/* ------------------------------------------------------------------ the six repair lanes joined (merge r) */
+// HB's line with KT's seat. KT takes the guest's hero off the host's board when the guest leaves (ktHeroOff, from coopLost)
+// and builds it again when that guest, or another, is seated (ktHeroBack, from coopHostIn), at the save plus K4's carry and
+// the rows' hero pairs. With HB the guest banks what the copy earned from the line its state carries, not from those pairs,
+// so the copy's last figure goes on its line before it goes (hbNote: tickHero noted it at the last frame, but a kill after
+// that frame's tick, or a message between frames, could be missed), and the copy built again stands where the line says
+// (hbStart: the seated player's save plus what its line earned that the save does not hold, so another player in the seat
+// gets its own figure and nothing of the first player's carry). hbStart runs after HB's coopHostIn has read who is seated.
+// One case more: a save with no mark for this game (its page never banked a state of it: the host's messages lost from
+// Start, a reload before the first state) banks from the run's start (hbe0), and hbStart gives such a save none of the line
+// (at a run's start that is right: it banks from there). A copy built again in the same run for the same player keeps the
+// run's start of the copy that left (mrOff) and stands at the save plus what the line earned since, as if it had never left.
+const MRo = {ktHeroOff, coopHostIn};
+ktHeroOff = function(){ const b = G.heroB, c = co; hbNote(); if (b && c && b.hbid && Number.isInteger(b.hbe0)) c.mrOff = {key:b.hbid + ':' + b.k, e0:b.hbe0, run:c.run}; return MRo.ktHeroOff(); };
+function mrBack(b){
+  hbStart(b); const c = co, o = c && c.mrOff;
+  if (!o || o.run !== c.run || o.key !== b.hbid + ':' + b.k || !(c.hbme < 0) || !Number.isInteger(b.hbe0) || !c.k4h) return;
+  const e = b.hbe0, n = Math.min(HBCAP, Math.round(c.k4h.xp * 100) + Math.max(0, e - o.e0)), x = n / 100;
+  Object.assign(b, {xp:x, xp0:x, banked:x, sent:x, lv0:lvOf(x), hbo:e - n, hbe0:o.e0});
+}
+coopHostIn = function(m, from){ const was = G.heroB, r = MRo.coopHostIn(m, from); if (G.heroB && G.heroB !== was && co && co.role === 'host') mrBack(G.heroB); return r; };
+// SV's open pick sheet that follows another tab, under G1's guard. When another tab takes the level's pick, saveShown draws
+// the sheet again with the next level's cards (heroSheetDraw, not heroOpen, so G1's heroOpen wrapper never saw it): a tap on
+// its way to a card of the level before landed on whatever card took its place, a pick the player never saw (found by this
+// join: B's tap 'Bird Shot' at level 7 took 'Steady Aim' at level 8). New cards under the finger are held as G1 holds them.
+MRo.saveShown = saveShown;
+saveShown = function(){ const was = G.sim || heroSheet.hidden ? null : g1Cards(), r = MRo.saveShown(); if (was != null && !heroSheet.hidden && g1Cards() !== was) tapGuard(heroSheet); return r; };
+Object.assign(HOOK, {ktHeroOff, coopHostIn, mrBack, saveShown});
 
 /* ------------------------------------------------------------------ boot */
 // Everything above only defines tables and functions. The save is read here, once every row of SCHEMA and SETS exists.
