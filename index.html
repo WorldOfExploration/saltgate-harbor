@@ -457,6 +457,10 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
 @media (max-height:311px) and (min-aspect-ratio:4/3) and (min-width:560px){
   #shop.all .shop{height:44px}
 }
+/* game speeds (SP): while the game cannot keep up with the chosen speed, a gold mark on the speed button's face (the
+   label stays the chosen speed; the tip line and the button's name say what it really runs at). Inside the button's box:
+   nothing in the top bar moves */
+#bSpeed.splag::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--panel);pointer-events:none}
 </style>
 
 <div id="app">
@@ -1164,11 +1168,11 @@ const Sfx = { ctx:null, last:{},
     o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + .02); },
   noise(dur, vol, freq){ const a = this.ctx, t = a.currentTime;
-    if (!this.nb){ const b = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = b; }
+    if (!this.nb){ const b = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fxRnd() * 2 - 1; this.nb = b; }
     const s = a.createBufferSource(); s.buffer = this.nb; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
     const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur); },
   play(k){ if (G.sim || !this.ctx || Opt.get('mute')) return;
-    const now = performance.now(); if (now - (this.last[k] || 0) < (GAP[k] || 0)) return; this.last[k] = now;
+    const now = performance.now(); if (now - (this.last[k] || 0) < (GAP[k] || 0) || !sndOk(k, now)) return; this.last[k] = now;
     try{ if (this.ctx.state === 'suspended') this.ctx.resume();
       switch(k){
         case 'harpoon': this.tone(620, 280, .06, 'square', .035); break;
@@ -1936,7 +1940,7 @@ const BLEED = {dot:true, src:'bleed'};
 const plated = e => e.armor > 0 && !(e.bare > 0), flying = e => e.fly;  // pick() filters: armor not yet pulled loose; a flyer
 // cue(name, gap, fn): a sound of this section, kept out of the switch in Sfx.play. Honours mute, G.sim and its gap in ms.
 function cue(k, gap, fn){
-  if (G.sim || !Sfx.ctx || Opt.get('mute')) return; const now = performance.now(); if (now - (Sfx.last[k] || 0) < gap) return; Sfx.last[k] = now;
+  if (G.sim || !Sfx.ctx || Opt.get('mute')) return; const now = performance.now(); if (now - (Sfx.last[k] || 0) < gap || !sndOk(k, now)) return; Sfx.last[k] = now;
   try{ if (Sfx.ctx.state === 'suspended') Sfx.ctx.resume(); fn(); }catch(e){}
 }
 // tetherHit(s, e, mul): bolt s is about to strike e. Returns the multiplier the hit carries (mul comes from boltMul).
@@ -2244,13 +2248,13 @@ function castTide(){
 function tickClocks(dt){
   G.time += dt;
   const k = cdTick(); if (k) for (const s in G.cd) if (G.cd[s] > 0) G.cd[s] -= dt * k;
-  if (G.banner){ G.banner.t -= dt; if (G.banner.t <= 0) G.banner = null; }
+  if (G.banner){ G.banner.t -= spdWall(dt); if (G.banner.t <= 0) G.banner = null; }      // real seconds at every speed (SP)
 }
 function tickSpawns(dt){
   if (G.waveActive){
     G.waveT += dt;
     while (G.queue.length && G.queue[0].t <= G.waveT){ const q = G.queue.shift(); addEnemy(mkEnemy(q.type, q.lane, 0, q.wave)); }
-  } else if (G.autoT > 0 && !haulCand()){ G.autoT -= dt; if (G.autoT <= 0) startWave(); }
+  } else if (G.autoT > 0 && !haulCand()){ G.autoT -= autoDt(dt); if (G.autoT <= 0) startWave(); }      // real seconds in frame() (SP)
 }
 let timersN = -1, timersPre = [], timersLate = [];
 function tickCreatures(dt){
@@ -2365,7 +2369,7 @@ function tickPools(dt){
   G.pools = G.pools.filter(p => p.t > 0);
 }
 function tickFx(dt){
-  for (const f of G.fx){ f.life -= dt; if (f.k === 'p'){ f.x += f.vx * dt; f.y += f.vy * dt; } else if (f.k === 'txt') f.y -= dt * .6; }
+  for (const f of G.fx){ const d = f.k === 'txt' && f.big ? spdWall(dt) : dt; f.life -= d; if (f.k === 'p'){ f.x += f.vx * dt; f.y += f.vy * dt; } else if (f.k === 'txt') f.y -= d * .6; }      // the big texts in real seconds (SP)
   if (G.fx.length){ G.fx = G.fx.filter(f => f.life > 0); if (G.fx.length > 400) G.fx.splice(0, G.fx.length - 400); }
 }
 function sweep(){
@@ -3712,7 +3716,7 @@ function render(){
   if (!G.map || G.mode === 'menu') return;
   if (bgMap !== G.map) resize();                      // a run started in G.sim drew no board: catch up
   const s = cv.width / COLS; let sx = 0, sy = 0;
-  if (G.shake > 0 && !REDUCED){ sx = (Math.random() - .5) * G.shake * .22; sy = (Math.random() - .5) * G.shake * .22; }
+  if (G.shake > 0 && !REDUCED){ sx = (fxRnd() - .5) * G.shake * .22; sy = (fxRnd() - .5) * G.shake * .22; }
   c.setTransform(s, 0, 0, s, sx * s, sy * s);
   c.drawImage(bg, 0, 0, COLS, ROWS);
   const t = G.time, vt = G.vt;
@@ -3781,7 +3785,7 @@ function render(){
     for (let i = 0; i < tw.beams.length; i++){ const e = tw.beams[i]; if (e.dead) continue;
       c.strokeStyle = 'rgba(255,203,82,.3)'; c.lineWidth = .1 + heat * .14; c.lineCap = 'round'; Ln(c, tw.x, tw.y - .03, e.x, e.y);
       c.strokeStyle = heat > .8 ? '#ffffff' : '#fff2b3'; c.lineWidth = .035 + heat * .05; Ln(c, tw.x, tw.y - .03, e.x, e.y);
-      c.fillStyle = 'rgba(255,242,179,.8)'; C(c, e.x, e.y, .07 + heat * .08 + Math.random() * .03); } c.lineCap = 'butt'; }
+      c.fillStyle = 'rgba(255,242,179,.8)'; C(c, e.x, e.y, .07 + heat * .08 + fxRnd() * .03); } c.lineCap = 'butt'; }
 
   // shots
   for (const sh of G.shots){
@@ -3797,7 +3801,7 @@ function render(){
     else if (f.k === 'ring'){ c.strokeStyle = f.color; c.globalAlpha = a; c.lineWidth = .06; CS(c, f.x, f.y, f.r * (1 - a) + .05); c.globalAlpha = 1; }
     else if (f.k === 'boom'){ c.fillStyle = 'rgba(255,170,80,' + (.55 * a) + ')'; C(c, f.x, f.y, f.r * (1 - a * .5)); c.strokeStyle = 'rgba(255,240,200,' + a + ')'; c.lineWidth = .05; CS(c, f.x, f.y, f.r * (1 - a * .4)); }
     else if (f.k === 'zap'){ c.strokeStyle = f.big ? '#ffffff' : '#ffe98a'; c.globalAlpha = a; c.lineWidth = f.big ? .09 : .05; c.lineJoin = 'bevel'; c.beginPath(); c.moveTo(f.x0, f.y0);
-      const dx = f.x1 - f.x0, dy = f.y1 - f.y0, len = Math.hypot(dx, dy) || 1; for (let i = 1; i < 4; i++){ const o = (Math.random() - .5) * .3; c.lineTo(f.x0 + dx * i / 4 - dy / len * o, f.y0 + dy * i / 4 + dx / len * o); }
+      const dx = f.x1 - f.x0, dy = f.y1 - f.y0, len = Math.hypot(dx, dy) || 1; for (let i = 1; i < 4; i++){ const o = (fxRnd() - .5) * .3; c.lineTo(f.x0 + dx * i / 4 - dy / len * o, f.y0 + dy * i / 4 + dx / len * o); }
       c.lineTo(f.x1, f.y1); c.stroke(); c.globalAlpha = 1; }
     else if (FXDRAW[f.k]) FXDRAW[f.k](c, f, a);
   }
@@ -3932,7 +3936,7 @@ cv.addEventListener('pointerleave', () => { G.hover = null; G.hover2 = null; });
 cv.addEventListener('contextmenu', ev => { ev.preventDefault(); G.placing = null; G.cursor = null; G.aim = null; });
 
 el.bWave.addEventListener('click', () => { Sfx.init(); startWave(); });
-el.bSpeed.addEventListener('click', () => { G.speed = G.speed % 3 + 1; Sfx.play('click'); });
+el.bSpeed.addEventListener('click', () => { G.speed = G.speed % SPMAX + 1; Sfx.play('click'); });
 el.bPause.addEventListener('click', () => { if (G.mode === 'play'){ G.paused = !G.paused; Sfx.play('click'); } });
 el.bCharge.addEventListener('click', () => { if (G.mode !== 'play' || G.cd.charge > 0 || !canCast('charge')) return; Sfx.init(); G.aim = G.aim === 'charge' ? null : 'charge'; G.sel = null; G.placing = null; G.cursor = null; Sfx.play('click'); });
 el.bTide.addEventListener('click', () => { Sfx.init(); castTide(); });
@@ -4504,7 +4508,7 @@ $('#bQuit').addEventListener('click', showMenu);
     '<li>A selected tower shows the damage it has dealt this run and its kills beside <b>Start</b>. The menu’s <b>Damage board</b> ranks every tower on the board.</li>' +
     '<li>A <b>Ferry Landing</b> carries ground creatures back down the channel and a <b>Harbor Crane</b> lifts the biggest one in reach far back. A <b>Lock Gate</b> is laid on the channel like a Chain Boom (two a shore): it shuts on what reaches it, then lets the batch through together. Nothing is carried back again for a few seconds, and no carry costs a creature more than three quarters of the ground it made since the last.</li>' +
     '<li>A <b>Chain Boom</b> is laid on the channel itself: pick it, then tap one of the lit tiles (two a shore). A broken one rises when the wave is cleared, or tap it and <b>Raise</b> it for gold.</li>' +
-    '<li>Keys: ' + hotLabel() + ' towers' + hotMore() + ', Space pause, F speed, N next wave, U upgrade (I and O at a choice), X sell, T aim, Y hunt, Q charge, W riptide, Esc cancel.</li></ul><h3>Towers</h3>';
+    '<li>Keys: ' + hotLabel() + ' towers' + hotMore() + ', Space pause, F speed (1× to 6×), N next wave, U upgrade (I and O at a choice), X sell, T aim, Y hunt, Q charge, W riptide, Esc cancel.</li></ul><h3>Towers</h3>';
   for (const k of TKEYS){ const T = TOWERS[k]; h += '<div class="hrow"><img src="' + ICON.t[k] + '" alt=""><div><b>' + T.name + '</b> <span class="g">' + T.cost + '</span><br>' + T.desc + '<br>' + T.specs.map(x => '<b>' + x.name + ':</b> ' + x.desc + '.').join(' ') + helpCaps(k) + '</div></div>'; }
   h += '<h3>Creatures</h3>';
   for (const k in ENEMIES){ const T = ENEMIES[k]; if (!T.info) continue; h += '<div class="hrow"><img src="' + ICON.e[k] + '" alt=""><div><b>' + T.name + '</b><br>' + T.info + '</div></div>'; }
@@ -4520,7 +4524,7 @@ window.addEventListener('keydown', ev => {
   if (hs >= 0){ if (HOTKEYS.length + hs < TKEYS.length) pickShop(TKEYS[HOTKEYS.length + hs]); }
   else if (hk >= 0 && hk < TKEYS.length){ pickShop(TKEYS[hk]); }
   else if (k === ' '){ ev.preventDefault(); G.paused = !G.paused; }
-  else if (k === 'f') G.speed = G.speed % 3 + 1;
+  else if (k === 'f') G.speed = G.speed % SPMAX + 1;
   else if (k === 'n') startWave();
   else if (k === 'u' && G.sel) panelKey(0, ev.repeat);   // the panel's guards, as for a tap (G1)
   else if (k === 'i' && G.sel) panelKey(1, ev.repeat);
@@ -5597,7 +5601,7 @@ function coopDo(pid, it){
       case 'h': return !!t && int(a[2]) && int(a[3]) ? K1o.haul(t, a[2], a[3]) : false;
       case 'r': return !!t ? K1o.raiseBoom(t) : false;
       case 'p': G.paused = !!a[0]; if (!G.sim && coopSheet()) wasPaused = G.paused; return true;      // the partner's pause, while this page's pause sheet is open: Resume keeps it
-      case 'x': if ([1, 2, 3].includes(a[0])) G.speed = a[0]; return true;
+      case 'x': if (SPEEDS.includes(a[0])) G.speed = a[0]; return true;
     }
     return false;
   } finally { co.actor = 0; }
@@ -5708,7 +5712,7 @@ function coopApply(st){
   G.waveActive = !!st.wa; G.queue.length = 0; for (let i = 0; i < Math.min(500, st.q | 0); i++) G.queue.push({t:Infinity});
   G.autoT = (st.at | 0) / 10; G.endless = !!st.en; if (Array.isArray(st.cd)){ G.cd.charge = st.cd[0] / 10; G.cd.tide = st.cd[1] / 10; }
   if (c.pWant && !(c.ackS >= c.pWant)) {} else { c.pWant = null; const p = !!st.p; if (p !== G.paused && !G.sim && coopSheet()) wasPaused = p; G.paused = p; } c.mirP = G.paused;
-  if (c.xWant && !(c.ackS >= c.xWant)) {} else { c.xWant = null; G.speed = [1, 2, 3].includes(st.x) ? st.x : 1; } c.mirX = G.speed;
+  if (c.xWant && !(c.ackS >= c.xWant)) {} else { c.xWant = null; G.speed = SPEEDS.includes(st.x) ? st.x : 1; } c.mirX = G.speed;
   G.time = (st.tm | 0) / 10; G.banner = Array.isArray(st.bn) ? {s:String(st.bn[0]), t:st.bn[1] / 100} : null;
   if (Array.isArray(st.k)){ G.stats.kills = st.k[0] | 0; G.stats.earned = st.k[1] | 0; G.stats.leaks = st.k[2] | 0; }
   G.haulW = Number.isInteger(st.hw) ? st.hw : -1; G.haulUndo = Array.isArray(st.hu) ? {i:st.hu[0], c:st.hu[1], r:st.hu[2]} : null;
@@ -5735,14 +5739,15 @@ function coopApply(st){
   G.towers = next; if (G.sel && next.indexOf(G.sel) < 0) G.sel = null;
   if (sig !== c.tsig){ c.tsig = sig; refreshTowers(); }
   // creatures
-  const E = Array.isArray(st.E) ? st.E : [], EK = Object.keys(ENEMIES), by = {}, seen = {};
+  const E = Array.isArray(st.E) ? st.E : [], EK = Object.keys(ENEMIES), by = {}, seen = {}, at = now - Math.max(0, Math.min(250, +st.fa || 0));      // at: when the host's creatures stood there (SP)
   for (const e of G.enemies) by[e.id] = e;
   const list = [];
   for (let i = 0; i + 6 < E.length; i += 7){ const id = E[i], type = EK[E[i + 1] >> 2]; if (!type) continue; seen[id] = 1;
     const x = E[i + 2] / 40, y = E[i + 3] / 40, f = E[i + 6] | 0; let e = by[id];
-    if (!e){ const lane = E[i + 1] & 3; if (!(ENEMIES[type].fly ? G.fly : G.lanes)[lane]) continue; e = mkEnemy(type, lane, E[i + 4] / 10, Math.max(1, G.wave)); e.id = id; e.x = e.tx = x; e.y = e.ty = y; e.vx = e.vy = 0; e.at = now; }
-    else { const g = (now - e.at) / 1000; if (g > .02 && g < .6){ e.vx = e.vx * .4 + (x - e.tx) / g * .6; e.vy = e.vy * .4 + (y - e.ty) / g * .6; } else if (g >= .6){ e.vx = e.vy = 0; }
-      e.tx = x; e.ty = y; e.at = now; }
+    if (!e){ const lane = E[i + 1] & 3; if (!(ENEMIES[type].fly ? G.fly : G.lanes)[lane]) continue; e = mkEnemy(type, lane, E[i + 4] / 10, Math.max(1, G.wave)); e.id = id; e.x = e.tx = x; e.y = e.ty = y; e.vx = e.vy = 0; e.at = at; }
+    else { const g = (at - e.at) / 1000, still = G.speed > 3 && g > .02 && x === e.tx && y === e.ty;      // still: it stood still on the host since its last state (paused, stunned, held: SP)
+      if (still){ e.vx = e.vy = 0; e.still = 1; } else if (g > .02 && g < .6){ e.vx = e.vx * .4 + (x - e.tx) / g * .6; e.vy = e.vy * .4 + (y - e.ty) / g * .6; e.still = 0; } else if (g >= .6){ e.vx = e.vy = 0; e.still = 0; }
+      e.tx = x; e.ty = y; e.at = at; }
     e.d = E[i + 4] / 10; e.max = 100; e.hp = Math.max(.5, E[i + 5]); e.miss = 0;
     for (let b = 0; b < COOP_EFLAGS.length; b++){ const k = COOP_EFLAGS[b]; e[k] = f & (1 << b) ? (COOP_EVAL[k] || 1) : 0; }
     if (e.burnT) e.burnN = 1; if (e.zero) e.zeroT = 1; if (e.snag){ e.sx = e.x; e.sy = e.y; } if (e.tether){ e.tx2 = e.x; } if (e.haulT){ e.haulX = e.x; e.haulY = e.y; }
@@ -5807,9 +5812,10 @@ function coopFrame(){
   coopDot();
   if (!coopGuest()) return;
   coopLocal();
-  const k = 1 - Math.exp(-dt * 14);
+  const k = 1 - Math.exp(-dt * 14), sp = spdGlide();
   for (const e of G.enemies){ const age = Math.min(.25, (now - e.at) / 1000), tx = e.tx + e.vx * age, ty = e.ty + e.vy * age, dx = tx - e.x, dy = ty - e.y;
-    if (dx * dx + dy * dy > 2.25){ e.x = tx; e.y = ty; } else { e.x += dx * k; e.y += dy * k; }
+    if (sp > 1) spdGlideTo(e, now, dt);                                  // above 3x: along its channel, at its pace (SP)
+    else if (dx * dx + dy * dy > 2.25){ e.x = tx; e.y = ty; } else { e.x += dx * k; e.y += dy * k; }
     if (Math.abs(e.vx) + Math.abs(e.vy) > .05){ const a = Math.atan2(e.vy, e.vx); let da = a - e.va; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; e.va += da * Math.min(1, dt * 10); e.ang = a; } }
   for (const t of G.towers) if (t.ta != null){ let da = t.ta - t.ang; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; t.ang += da * Math.min(1, dt * 12); }
   if (!G.paused){ tickFx(dt); for (const t of G.towers) if (t.pulse > 0) t.pulse -= dt; }
@@ -6429,8 +6435,8 @@ Object.assign(HOOK, {coopZone, coopZoneIn, COOP_COL, coopCorner, coopView, coopB
 /* ------------------------------------------------------------------ loop */
 let last = 0;
 function frame(ts){
-  const real = Math.min(.05, Math.max(0, (ts - last) / 1000)); last = ts;
-  if (G.mode === 'play' && !G.paused){ for (let i = 0; i < G.speed && G.mode === 'play'; i++) update(real); }
+  const raw = Math.max(0, (ts - last) / 1000), real = raw > 1 ? .05 : raw; last = ts;      // real: the frame's real seconds, a stall over 1 s counted as 50 ms (SP)
+  if (G.mode === 'play' && !G.paused) spdRun(raw);                   // G.speed updates of the frame's time, caught up and capped (SP)
   if (G.mode !== 'menu'){ G.vt += real; if (G.shake > 0) G.shake -= real * 1.6; tickToast(real); }
   render(); ui();
   store.beat(ts);
@@ -6975,10 +6981,10 @@ coopFrame = function(){
   K4o.coopFrame();
   const now = performance.now(), dt = Math.min(.1, Math.max(0, (now - (k4T0 || now)) / 1000)); k4T0 = now;
   if (!coopGuest()) return;
-  const f = 1 - Math.exp(-dt * 12);
+  const sp = spdGlide(), f = 1 - Math.exp(-dt * 12 * sp);                    // above 3x the glide keeps pace with the host's speed (SP)
   for (const h of [G.hero, G.heroB]){ if (!h || h.mx == null) continue;
     const dx = h.mx - h.x, dy = h.my - h.y, d = Math.hypot(dx, dy);
-    if (d > 2){ h.x = h.mx; h.y = h.my; } else if (d > .001){ const m = d * f; h.x += dx / d * m; h.y += dy / d * m; h.walk += m; }
+    if (d > 2 * sp){ h.x = h.mx; h.y = h.my; } else if (d > .001){ const m = d * f; h.x += dx / d * m; h.y += dy / d * m; h.walk += m; }
     if (!G.paused){ if (h.atk > 0) h.atk -= dt; if (h.flashT > 0) h.flashT -= dt; } }
 };
 
@@ -7663,6 +7669,120 @@ coopHostIn = function(m, from){ const was = G.heroB, r = MRo.coopHostIn(m, from)
 MRo.saveShown = saveShown;
 saveShown = function(){ const was = G.sim || heroSheet.hidden ? null : g1Cards(), r = MRo.saveShown(); if (was != null && !heroSheet.hidden && g1Cards() !== was) tapGuard(heroSheet); return r; };
 Object.assign(HOOK, {ktHeroOff, coopHostIn, mrBack, saveShown});
+
+/* ------------------------------------------------------------------ game speeds 1x to 6x (SP) */
+// The speed button and key F cycle G.speed 1, 2 ... SPMAX, then 1. In a game together the guest's tap asks the host (the
+// 'x' intent, any of SPEEDS) and the host's speed rules both pages (st.x). Not kept anywhere: newGame() starts at 1x.
+//   spdRun(raw)  frame() hands it the frame's real time. At speed s it runs s updates of that time, as before; a frame later
+//                than 50 ms runs s x per updates of at most 50 ms each (catching up at most SPD.catchup s of real time, none
+//                after a stall over 1 s), so game time keeps up with real time x speed. SPD.budget caps the update work of a
+//                frame in ms: past it the frame draws and the rest is dropped, so the page never freezes. update() is the
+//                same whatever the count: the rules are the same at every speed.
+//   SPD.reach    the speed the game really ran at: each second of play's game time / real time, smoothed (0.6 the new second,
+//                0.4 before; on the guest, the host's own figure, which its states carry as xr while it lags). spdJudge() sets SPD.lag when it falls under 90% of the
+//                chosen speed (back over 95% to clear). Then the button wears a gold mark (#bSpeed.splag), its name and the tip
+//                line say 'running at N x' (N rounded down): never silently slower than the label. In the first second after a
+//                change or a new run (run:start resets it all), SPD.pre, the rate so far, raises the mark once 0.25 s has
+//                passed with two frames cut short by the budget (spdR() reads the judged figure or this guess).
+//   autoDt(dt)   the Auto start countdown's clock: inside frame() the frame's real seconds once (in the first update that
+//                counts down; a frame that began in a wave counts nothing), so it counts real seconds at every speed (at 1x
+//                exactly as before); outside frame() (G.sim, a test's update()) the dt it is given.
+//   sndOk(k)     each sound plays at most SND.max times in any SND.win ms of real time, on top of its own gap (GAP, cue).
+//   fxRnd()      drawing and the noise buffer draw from their own stream, never from Math.random (the rules' stream: a
+//                draw per drawn frame made 1x and 6x differ in the creatures' speeds and offsets).
+//   spdGlide()   speed / 3, at least 1. On the guest above 3x: the creatures glide by spdGlideTo() (below), the heroes'
+//                glide is quicker and their snap distance longer by it; the host's states then carry fa (below). 1x to 3x as before.
+const SPMAX = 6, SPEEDS = [1, 2, 3, 4, 5, 6];
+const SPD = {budget:40, catchup:.25, early:.25, ahead:.8, back:.1, fix:15, snap:8, cost:0, ran:0, hp:false, seen:1, rs:0, gs:0, cut:0, reach:0, pre:0, lag:false};
+const SND = {max:8, win:1000, t:{}};
+const FXR = {a:0x5eed};
+let spdReal = null;            // the real seconds of this frame the Auto start countdown has not counted yet (null outside frame())
+function autoDt(dt){ if (spdReal == null) return dt; const r = spdReal; spdReal = 0; return r; }
+function spdWall(dt){ return spdReal == null ? dt : dt / G.speed; }      // inside frame(): an update's share of real time (the banner, the big texts); outside it the dt given
+function fxRnd(){ let a = FXR.a = FXR.a + 0x6D2B79F5 | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
+function sndOk(k, now){
+  const q = SND.t[k] || (SND.t[k] = []); while (q.length && now - q[0] >= SND.win) q.shift();
+  if (q.length >= SND.max) return false; q.push(now); if (Sfx.spy) Sfx.spy(k, now); return true;
+}
+const spdGlide = () => Math.max(1, G.speed / 3);
+// spdAhead(e, age): above 3x, where the guest draws a creature age seconds after its last state: on along its own channel
+// (the host's lane distance d and the speed it was seen moving along it), not on a straight line past the corner, and
+// for as long as SPD.ahead (a crowd's state carries a third of the creatures and the rest in turns)
+const SPT = {x:0, y:0, ang:0, v:0};
+function spdAhead(e, age){
+  const L = e.L; if (!L || !(e.d >= 0)) return null;
+  const top = 2 * (e.speed || 1) * G.speed;                                // never more than twice its own pace (a speed read from two states close together can be wild)
+  posAt(L, e.d, SPT); const ox = e.tx - SPT.x, oy = e.ty - SPT.y, v = Math.max(-top, Math.min(top, e.vx || e.vy ? e.vx * Math.cos(SPT.ang) + e.vy * Math.sin(SPT.ang) : e.still ? 0 : (e.speed || 0) * G.speed)), d = e.d + v * age;      // not seen moving yet: its own pace; seen standing still: none
+  posAt(L, d, SPT); SPT.x += ox; SPT.y += oy; SPT.v = d > 0 && d < L.len ? v : 0; return SPT;
+}
+// spdGlideTo(e, now, dt): the guest's glide above 3x. The creature moves on at the pace of the spot it is drawn towards
+// (so it does not trail behind it as the speed grows), and the gap a state leaves when it corrects that spot (twice as wide
+// at 6x as at 3x: twice the game time between two states) closes over speed / 3 times as many frames as at 1x to 3x and
+// never faster than SPD.fix tiles a second: no jump, also when a carry or a crane moves it on the host (at 3x a
+// jump past 1.5 tiles was taken at once); only a gap past SPD.snap tiles (after a stall) is.
+function spdGlideTo(e, now, dt){
+  const stop = SPD.hp || G.mode !== 'play';                                // the host paused or the run over: every creature to where the host has it, nothing moves on
+  const age = stop ? 0 : Math.min(SPD.ahead, (now - e.at) / 1000), on = stop ? null : spdAhead(e, age - SPD.back), go = age < SPD.ahead;
+  let tx, ty, vx = 0, vy = 0;
+  if (on){ tx = on.x; ty = on.y; if (go){ vx = on.v * Math.cos(on.ang); vy = on.v * Math.sin(on.ang); } }
+  else { const a = Math.min(.25, age); tx = e.tx + e.vx * a; ty = e.ty + e.vy * a; if (!stop && age < .25){ vx = e.vx; vy = e.vy; } }
+  e.x += vx * dt; e.y += vy * dt;
+  const dx = tx - e.x, dy = ty - e.y, g = Math.hypot(dx, dy);
+  if (g > SPD.snap){ e.x = tx; e.y = ty; return; }                        // after a stall: at once
+  const f = Math.min(1 - Math.exp(-dt * 14 / spdGlide()), SPD.fix * dt / (g || 1));      // the gap closes over as many frames x speed / 3, at most SPD.fix tiles a second
+  e.x += dx * f; e.y += dy * f;
+}
+function spdReset(){ SPD.seen = G.speed; SPD.lag = false; SPD.reach = SPD.pre = 0; SPD.rs = SPD.gs = SPD.cut = 0; }
+function spdSeen(){ if (SPD.seen !== G.speed) spdReset(); }
+on('run:start', spdReset);                                                 // a new run starts unjudged (a slow run before it says nothing about it)
+const spdR = () => SPD.reach || SPD.pre;                                   // what it reaches: the judged seconds, or the first part-second's guess
+function spdJudge(w){ const had = SPD.reach, r = SPD.reach = had ? had * .4 + w * .6 : w; SPD.lag = r < G.speed * (SPD.lag && had ? .95 : .9); }      // each second's count, smoothed (a loaded phone's seconds go 1.1x, 2.8x, 2.2x); the first whole second afresh (a part-second's guess holds no mark over)
+function spdRun(raw){
+  spdSeen();
+  const r = raw > 1 ? .05 : Math.min(raw, SPD.catchup), per = r > .05 ? Math.ceil(r / .05) : 1, dt = per > 1 ? r / per : Math.min(.05, raw), n = G.speed * per, t0 = performance.now();
+  let done = 0, cut = 0; spdReal = r;
+  try {
+    for (let i = 0; i < n && G.mode === 'play'; i++){
+      if (i && performance.now() - t0 + SPD.cost > SPD.budget){ cut = 1; break; }      // over budget: draw now, play on next frame
+      const a = performance.now(), was = G.waveActive; update(dt); const c = performance.now() - a; SPD.cost = SPD.cost ? SPD.cost * .7 + c * .3 : c; done++;      // one slow update does not cut the next frame short
+      if (was) spdReal = 0;                                                // the frame went to a wave: the countdown starts next frame
+    }
+  } finally { spdReal = null; SPD.ran = performance.now(); }
+  if (!coopG() && raw <= 1){ SPD.rs += raw; SPD.gs += done * dt; SPD.cut += cut;
+    if (SPD.rs >= 1){ spdJudge(SPD.gs / SPD.rs); SPD.rs = SPD.gs = SPD.cut = 0; }
+    else if (!SPD.reach && SPD.rs >= SPD.early){ const w = SPD.pre = SPD.gs / SPD.rs; SPD.lag = SPD.cut >= 2 && w < G.speed * .9; } }      // the first second after a change: said as soon as frames are cut short and it shows
+}
+// the guest: the host's own word on its speed (xr, the speed it reached x 10, in each state while it lags)
+function spdHear(st){
+  if (!coopG() || !isObj(st)) return; spdSeen();
+  SPD.lag = st.xr > 0; SPD.reach = st.xr > 0 ? st.xr / 10 : G.speed; SPD.pre = 0; SPD.hp = !!st.p;      // hp: the host's own pause (the guest's tap shows at once, the creatures stop where the host stops them)
+}
+const spdLagNow = () => SPD.lag && G.mode === 'play' && !G.paused;
+const spdShown = () => String(Math.max(.1, Math.floor(spdR() * 10) / 10));
+function spdUi(){
+  spdSeen(); const b = el.bSpeed, lag = spdLagNow();
+  if (b.classList.contains('splag') !== lag) b.classList.toggle('splag', lag);
+  const a = 'Game speed ' + G.speed + '×' + (lag ? ', running at ' + spdShown() + '×' : '') + '. Tap for ' + (G.speed % SPMAX + 1) + '×';
+  if (b.getAttribute('aria-label') !== a) b.setAttribute('aria-label', a);
+}
+const SPo = {ui, tipText, coopApply, coopState};
+// the host: above 3x each state says how long ago (ms) its creatures stood where it puts them (fa), so the guest's glide
+// starts from that moment and not from the state's arrival (at 6x a host frame of 30 ms is a step of a third of a tile);
+// while it cannot keep up, the speed it reaches x 10 (xr), so the guest's button says the same. 18 bytes kept for both.
+coopState = function(budget){
+  const fa = G.speed > 3 && G.mode === 'play' && !G.paused ? Math.max(0, Math.min(250, Math.round(performance.now() - (SPD.ran || 0)))) : 0, xr = SPD.lag ? Math.max(1, Math.floor(spdR() * 10)) : 0;      // paused or over, the creatures stand there now: no fa
+  if (!fa && !xr) return SPo.coopState(budget);
+  const st = SPo.coopState(budget - 18); if (fa) st.fa = fa; if (xr) st.xr = xr; return st; };
+ui = function(){ SPo.ui(); if (G.sim || G.mode === 'menu') return; spdUi(); };
+coopApply = function(st){ const r = SPo.coopApply(st); spdHear(st); return r; };
+// the tip line says it while nothing else is in hand or selected
+tipText = function(){
+  const now = performance.now();
+  if (spdLagNow() && !G.aim && !G.sel && !G.placing && !G.cursor && !G.heroSel && !G.k4Sel && !(G.k2 && G.k2.tip && now < G.k2.tip) && !(heroNoAt && now - heroNoAt < HERONO))
+    return '<span><b>Running at ' + spdShown() + '×.</b> ' + (coopG() ? 'Your partner’s device' : 'This device') + ' can’t keep up with ' + G.speed + '× here.</span>';      // the guest: the host's device is the one
+  return SPo.tipText();
+};
+Object.assign(HOOK, {SPMAX, SPEEDS, SPD, SND, sndOk, autoDt, fxRnd, spdRun, spdJudge, spdGlide, spdWall, spdReset});
 
 /* ------------------------------------------------------------------ boot */
 // Everything above only defines tables and functions. The save is read here, once every row of SCHEMA and SETS exists.
