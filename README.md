@@ -19,3 +19,15 @@ Play: https://worldofexploration.github.io/saltgate-harbor/far-waters/
 - Play as Salt Harbor (creatures of the tide) or Sugar Harbor (sweets: faster, bigger packs, richer).
 
 It is one file too, and it keeps its own save in the browser.
+
+### Three more harbors
+
+Three other tower defense games open from the Far Waters title screen. Each is one file and plays nothing like the others.
+
+- **Pepper Harbor** (`far-waters/pepper/`): rows. Creatures march down five piers and chew through what you plant.
+- **Saffron Harbor** (`far-waters/saffron/`): a maze. There is no path; every tower is a wall they walk around.
+- **Chili Harbor** (`far-waters/chili/`): the crazy one. Chilies ride three spinning rings, two alike merge into a hotter one, and a full heat bar is a meltdown.
+
+### On a tablet or phone
+
+Far Waters installs as an app with its own icon and plays without a connection (`manifest.webmanifest`, `sw.js`, `icons/`). Open the Far Waters link, then use Add to Home Screen (Safari) or Install app (Chrome).
