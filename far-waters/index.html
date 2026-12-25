@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saltgate Far Waters</title>
+<meta name="claude:search" content="Far Waters is a tower defense game, an add-on to Saltgate Harbor. You build towers along a channel, fit them with upgrades, salts and fittings, and grow a crew of five characters who walk the board and learn skills. Every ten rounds a boss comes, then the shore and its rules change. Play as Salt Harbor or Sugar Harbor. Dark sea-blue board with coral and gold accents, made for phones.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2316303c%22%2F%3E%3Cpath%20d%3D%22M16%205v17M16%207l8%2012H16zM16%2010L9%2019h7z%22%20fill%3D%22%23f5edd9%22%20stroke%3D%22%23f5edd9%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M6%2023h20l-3%204H9z%22%20fill%3D%22%23ff7a59%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a one-screen game for a phone held upright. Status strip on top, the shore board in the middle,
+   the dock below (crew and Start, then the tower shop or the selected thing's panel). One visual world, by choice. */
+:root{
+  --sea:#0d1d27; --panel:#16303c; --panel-2:#1e4150; --line:#2e5869;
+  --ink:#f5edd9; --mute:#9bb8c1; --coral:#ff7a59; --gold:#ffcb52; --life:#ff6074; --good:#74e09b; --brine:#70d4ff; --bad:#ff8f8f;
+  --display:'Titan One','Arial Black',system-ui,sans-serif;
+  --ui:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;
+  color-scheme:dark;
+}
+:root.sugar{ --sea:#2a1530; --panel:#42224a; --panel-2:#573063; --line:#7a4a86; --mute:#d6b3dc; --coral:#ff7fb0; --brine:#8fe3e0; }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font-family:var(--ui);font-size:15px;font-weight:500;line-height:1.25;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+b{font-weight:700}
+
+#app{position:relative;height:100%;min-height:480px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:8px}
+
+/* status strip */
+#hud{display:flex;align-items:center;gap:6px;min-height:44px}
+.stat{display:flex;align-items:center;gap:5px;background:var(--panel);border-radius:8px;padding:6px 9px;font-size:17px;font-variant-numeric:tabular-nums;min-height:36px}
+.stat svg{width:16px;height:16px;flex:none}
+.stat.life{color:var(--life)} .stat.gold{color:var(--gold)}
+.stat.round{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:0;padding:3px 9px;line-height:1.05}
+.stat.round span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stat.round b{font-size:16px;white-space:nowrap}
+.hbtn{width:44px;height:44px;border-radius:10px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.hbtn svg{width:16px;height:16px}
+
+/* board */
+#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;border-radius:10px;touch-action:none}
+#bossBar{position:absolute;left:8px;right:8px;top:4px;background:rgba(13,29,39,.72);border-radius:8px;padding:3px 8px 5px;pointer-events:none}
+#bossBar b{font-family:var(--display);font-weight:400;font-size:13px;color:var(--coral)}
+#bossBar i{display:block;height:6px;border-radius:3px;background:#00000066;margin-top:1px;overflow:hidden}
+#bossBar i u{display:block;height:100%;background:var(--life);width:100%}
+#toast{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(13,29,39,.92);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;text-align:center;max-width:92%;pointer-events:none}
+
+/* dock */
+#dock{display:flex;flex-direction:column;gap:6px}
+#tip{margin:0;height:36px;font-size:14px;line-height:18px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#tip b{color:var(--ink)} #tip .g{color:var(--gold);font-weight:700}
+#rowA{display:flex;gap:6px;align-items:stretch}
+#crewBar{display:flex;gap:5px;flex:1;min-width:0}
+.cslot{position:relative;flex:1;max-width:50px;height:48px;border-radius:10px;background:var(--panel);display:grid;place-items:center}
+.cslot canvas{width:38px;height:38px}
+.cslot.on{background:var(--panel-2);box-shadow:inset 0 0 0 2px var(--gold)}
+.cslot.empty{border:1.5px dashed var(--line);background:none}
+.cslot em{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:11px;font-weight:700;background:var(--sea);border-radius:6px;padding:0 4px;color:var(--gold)}
+.cslot i{position:absolute;left:4px;right:4px;top:2px;height:3px;border-radius:2px;background:#0006;overflow:hidden}
+.cslot i u{display:block;height:100%;background:var(--good)}
+#bGo{flex:none;min-width:104px;border-radius:10px;background:var(--coral);color:#22110b;font-family:var(--display);font-size:17px;padding:4px 10px;line-height:1.05}
+#bGo small{display:block;font-family:var(--ui);font-weight:700;font-size:12px;opacity:.8}
+#bGo:disabled{background:var(--panel);color:var(--mute)}
+#rowB{height:112px}
+#shop{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;height:100%}
+.sbtn{position:relative;border-radius:10px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0}
+.sbtn canvas{width:34px;height:34px}
+.sbtn span{font-size:13px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.sbtn.on{background:var(--panel-2);box-shadow:inset 0 0 0 2px var(--gold)}
+.sbtn.poor span{color:var(--bad)} .sbtn.poor canvas{opacity:.55}
+.panel{display:grid;gap:5px;height:100%;grid-template-rows:1fr 1fr}
+.prow{display:grid;gap:5px;min-height:0}
+.pbtn{border-radius:9px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 4px;min-width:0;line-height:1.1;text-align:center;overflow:hidden}
+.pbtn small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.pbtn span{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pbtn .g{color:var(--gold);font-size:13px} .pbtn.poor .g{color:var(--bad)}
+.pbtn.up{background:var(--panel-2)} .pbtn.max{opacity:.55}
+.pbtn.sell span{color:var(--bad)}
+.pbtn.on{box-shadow:inset 0 0 0 2px var(--gold)}
+.pips{display:flex;gap:3px;margin-top:2px}.pips u{width:7px;height:4px;border-radius:2px;background:var(--line)}.pips u.f{background:var(--gold)}
+
+/* overlays */
+.ov{position:absolute;inset:0;z-index:5;background:rgba(13,29,39,.95);overflow:auto;display:flex;padding:16px 4px}
+.sugar .ov{background:rgba(42,21,48,.95)}
+.ov.solid{background:var(--sea)}
+.ovIn{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:50px;line-height:.92;margin:0;letter-spacing:.01em;text-wrap:balance}
+h1 span{color:var(--coral)}
+h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0;line-height:1;text-wrap:balance}
+h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:8px 0 0}
+.lede{margin:0;color:var(--mute);font-size:16px;max-width:38ch}
+.lede b{color:var(--ink)}
+.big{background:var(--coral);color:#22110b;font-family:var(--display);font-size:18px;border-radius:10px;padding:13px;min-height:48px}
+.plain{background:var(--panel-2);border-radius:10px;padding:12px;font-weight:700;font-size:16px;min-height:44px}
+.link{color:var(--brine);font-weight:700;padding:8px;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-align:center;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
+.seg button{padding:8px 6px;border-radius:9px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.seg button b{font-family:var(--display);font-weight:400;font-size:18px}
+.seg button small{font-size:12px;color:var(--mute)}
+.seg button.on{background:var(--coral);color:#22110b}.seg button.on small{color:#22110bcc}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meta{background:var(--panel);border-radius:10px;padding:10px;text-align:left;min-height:56px;display:flex;flex-direction:column;gap:2px}
+.meta b{font-family:var(--display);font-weight:400;font-size:17px}.meta small{color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.stats div{background:var(--panel);border-radius:8px;padding:8px 10px}
+.stats dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.stats dd{margin:0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.tag{align-self:flex-start;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--panel-2)}
+.tag.up{background:#1f5a3a;color:var(--good)} .tag.down{background:#5a2630;color:var(--bad)} .tag.call{background:#5a4a1c;color:var(--gold)}
+.cards{display:flex;flex-direction:column;gap:8px}
+.card{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px;text-align:left;min-height:64px;width:100%}
+.card:hover{background:var(--panel-2)}
+.card canvas{width:48px;height:48px;flex:none}
+.card div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.card b{font-family:var(--display);font-weight:400;font-size:18px}
+.card em{font-style:normal;color:var(--mute);font-size:14px}
+.card i{font-style:normal;color:var(--gold);font-size:13px;font-weight:700}
+.card.on{box-shadow:inset 0 0 0 2px var(--gold)}
+.card.off{opacity:.5}
+.card .stars{color:var(--gold);letter-spacing:2px;font-size:13px}
+.hlist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--mute);-webkit-user-select:text;user-select:text}
+.hlist b{color:var(--ink)}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rules li{background:var(--panel);border-radius:8px;padding:8px 10px;font-size:15px}
+.rules li b{color:var(--gold)}
+.bar{height:8px;border-radius:4px;background:#0006;overflow:hidden}.bar u{display:block;height:100%;background:var(--good)}
+.note{margin:0;font-size:13px;color:var(--mute)}
+
+@media (min-height:760px){ #rowB{height:124px} .cslot{height:52px} }
+@media (max-width:359px){ .stat{padding:6px 7px;font-size:15px} #bGo{min-width:88px;font-size:15px} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stat life" title="Lives"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5 2.6 10.3a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5z" fill="currentColor"/></svg><b id="hLives">20</b></div>
+    <div class="stat gold" title="Gold"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#0d1d27" stroke-opacity=".4" stroke-width="1.6"/></svg><b id="hGold">0</b></div>
+    <div class="stat round"><span id="hWater">The Shallows</span><b id="hRound">Round 1</b></div>
+    <button id="bSpeed" class="hbtn" aria-label="Game speed">1×</button>
+    <button id="bPause" class="hbtn" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" rx="1" fill="currentColor"/><rect x="9" y="2" width="4" height="12" rx="1" fill="currentColor"/></svg></button>
+  </header>
+
+  <main id="stage"><canvas id="cv"></canvas><div id="bossBar" hidden><b id="bossName"></b><i><u id="bossHp"></u></i></div><div id="toast" hidden></div></main>
+
+  <section id="dock">
+    <p id="tip"></p>
+    <div id="rowA"><div id="crewBar"></div><button id="bGo">Start<small id="bGoS">Round 1</small></button></div>
+    <div id="rowB">
+      <div id="shop"></div>
+      <div id="tPanel" class="panel" hidden>
+        <div class="prow" id="tTracks" style="grid-template-columns:repeat(3,1fr)"></div>
+        <div class="prow" style="grid-template-columns:repeat(5,1fr)">
+          <button id="pSalt" class="pbtn"><small id="pSaltL">Salt</small><span id="pSaltV">None</span></button>
+          <button id="pFit" class="pbtn"><small>Fitting</small><span id="pFitV">None</span></button>
+          <button id="pAim" class="pbtn"><small>Aims at</small><span id="pAimV">First</span></button>
+          <button id="pMove" class="pbtn"><small>Move</small><span>Free</span></button>
+          <button id="pSell" class="pbtn sell"><small>Sell</small><span id="pSellV"></span></button>
+        </div>
+      </div>
+      <div id="cPanel" class="panel" hidden>
+        <div class="prow" style="grid-template-columns:1fr">
+          <button id="cInfo" class="pbtn"><small id="cInfoL"></small><span id="cInfoV"></span><div class="bar" style="width:90%;margin-top:3px"><u id="cInfoB"></u></div></button>
+        </div>
+        <div class="prow" style="grid-template-columns:repeat(3,1fr)">
+          <button id="cPost" class="pbtn"><small>Post</small><span>Tap a spot</span></button>
+          <button id="cRoam" class="pbtn"><small>Roam</small><span id="cRoamV">On</span></button>
+          <button id="cSkills" class="pbtn"><small>Skills</small><span id="cSkillsV">0</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="ovTitle" class="ov solid">
+    <div class="ovIn">
+      <p class="eyebrow">A Saltgate Harbor voyage</p>
+      <h1>Far <span>Waters</span></h1>
+      <p class="lede">Sail past the harbor wall. Hold each shore for ten rounds, beat its boss, then sail on to a sea with new rules.</p>
+      <div class="seg" id="segHarbor" role="group" aria-label="Harbor">
+        <button data-h="salt"><b>Salt Harbor</b><small>Creatures of the tide</small></button>
+        <button data-h="sugar"><b>Sugar Harbor</b><small>Sweets, faster and richer</small></button>
+      </div>
+      <button id="bSail" class="big">Set sail</button>
+      <button id="bCont" class="plain" hidden></button>
+      <div class="row2">
+        <button id="bCrew" class="meta"><b>Crew</b><small id="mCrew"></small></button>
+        <button id="bLog" class="meta"><b>Logbook</b><small id="mLog"></small></button>
+      </div>
+      <p class="note" id="mBest"></p>
+      <button id="bHelp0" class="link">How to play</button>
+      <a class="link" href="https://worldofexploration.github.io/saltgate-harbor/">Back to Saltgate Harbor</a>
+    </div>
+  </div>
+
+  <div id="ovCard" class="ov" hidden><div class="ovIn" id="cardIn"></div></div>
+
+  <div id="ovPause" class="ov" hidden>
+    <div class="ovIn">
+      <h2>Paused</h2>
+      <button id="bResume" class="big">Resume</button>
+      <button id="bAuto" class="plain"></button>
+      <button id="bSound" class="plain"></button>
+      <button id="bHelp1" class="plain">How to play</button>
+      <button id="bQuit" class="plain">Save and leave</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const COLS = 9, ROWS = 10, TAU = Math.PI * 2;
+const $ = s => document.querySelector(s);
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hyp = Math.hypot;
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pickR = (R, arr) => arr[Math.floor(R() * arr.length)];
+function shuffleR(R, arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ------------------------------------------------------------------ data: towers
+   A hundred towers in ten kinds. A kind shares how it attacks and five upgrade tracks; each tower of the kind has its
+   own numbers, its own trait and three of the five tracks. A track has three levels; the third is its mastery, and a
+   tower masters one track (two with the Double Mastery relic). A tower also takes one salt and one fitting.
+   A level's m is applied to the tower's stats in order: a key ending in X multiplies, in A adds, anything else sets.
+   A tower row: [id, name, cost, its own stats and trait, its three tracks, colour, what it says in the shop].
+   Traits any tower may carry (read in strike()): boss, vsArmor, fresh, low, far, near, vsAir, exec, slowHit [amount,
+   seconds], burnHit, poisHit, stunCh, markHit, burst, lucky, bounty, vet, crewX, pierce, air, sees. */
+const up = (n, c, d, m) => ({n, c, d, m});
+const FAM = {
+  sling:{n:'Slingers', base:{dmg:8, rate:1.6, range:2.6, air:true},
+    tr:[{n:'Arm', lv:[up('Heavy stones', 45, '+40% damage', {dmgX:1.4}), up('Iron shot', 90, '+50% damage', {dmgX:1.5}), up('Skull-cracker', 220, 'Every 4th stone hits triple and stuns', {crack:4})]},
+        {n:'Hands', lv:[up('Quick hands', 40, '25% faster', {rateX:1.25}), up('Two slings', 85, '35% faster', {rateX:1.35}), up('Hail', 240, 'Three stones at once, at three creatures', {multi:3})]},
+        {n:'Eye', lv:[up('Lookout', 35, '+0.5 reach', {rangeA:.5}), up('Sharp eyes', 70, '+0.5 reach, sees hidden creatures', {rangeA:.5, sees:true}), up('Ricochet', 200, 'Stones bounce on to two more', {bounce:2})]},
+        {n:'Trick', lv:[up('Spare stone', 45, 'One shot in ten fires twice', {lucky:.1}), up('Full pouch', 90, 'One shot in five fires twice', {lucky:.2}), up('Called shot', 210, 'Struck creatures take 15% more from everything', {markHit:.15})]},
+        {n:'Grit', lv:[up('Gravel', 50, 'Stones burst a little', {burst:.5}), up('Shale', 95, 'A wider burst', {burst:.75}), up('Avalanche', 230, 'A wide burst that slows', {burst:1.1, slowHit:[.3, 1.2]})]}],
+    v:[['sling', 'Slinger', 50, {}, [0, 1, 2], '#e8a35c', 'Quick stones at one creature. Hits flyers.'],
+       ['dart', 'Dart Tosser', 45, {dmg:5, rate:2.4, range:2.3}, [1, 2, 3], '#f2c879', 'Very fast, very light.'],
+       ['bolas', 'Bolas Thrower', 65, {dmg:6, rate:1.2, slowHit:[.25, 1.2]}, [0, 2, 4], '#c98f5a', 'Its stones tangle legs: struck creatures slow.'],
+       ['skip', 'Stone Skipper', 70, {dmg:7, bounce:1}, [0, 1, 3], '#9fc4c0', 'Each stone skips on to a second creature.'],
+       ['hunter', 'Hunter', 80, {dmg:14, rate:1, range:3.2, fresh:.5}, [0, 2, 3], '#8fb36b', 'Slow, far and hard. 50% more to unhurt creatures.'],
+       ['gullsl', 'Gull Slinger', 60, {range:3, vsAir:2.5}, [1, 2, 4], '#dfe8ee', 'Hits flyers for much more.'],
+       ['lobber', 'Rock Lobber', 75, {dmg:12, rate:.9, burst:.6}, [0, 1, 4], '#a39a8c', 'Heavy rocks that burst on a small group.'],
+       ['finish', 'Finisher', 85, {low:.8, exec:.12}, [0, 1, 2], '#d8493f', 'Far more to the wounded. Kills outright under 12% health.'],
+       ['tarsl', 'Tar Slinger', 70, {dmg:6, burnHit:.4}, [1, 3, 4], '#6b5a4a', 'Its stones leave burning tar.'],
+       ['vetsl', 'Veteran Slinger', 95, {vet:.02}, [0, 1, 3], '#ffcb52', 'Gains 2% damage with each kill, every round.']]},
+  bomb:{n:'Bombards', base:{dmg:20, rate:.5, range:2.8, splash:.9},
+    tr:[{n:'Charge', lv:[up('Bigger charge', 60, '+35% damage', {dmgX:1.35}), up('Double charge', 120, '+45% damage', {dmgX:1.45}), up('Shatter', 260, 'Blasts crack armor for 4 seconds', {shatter:4})]},
+        {n:'Blast', lv:[up('Wide blast', 55, 'Wider burst', {splashA:.22}), up('Wider blast', 110, 'Wider again', {splashA:.25}), up('Cluster', 280, 'Each shell scatters three bomblets', {cluster:3})]},
+        {n:'Loaders', lv:[up('Fast loaders', 55, '20% faster', {rateX:1.2}), up('Drilled crew', 105, '25% faster', {rateX:1.25}), up('Airburst', 230, 'Hits flyers, +1 reach', {air:true, rangeA:1})]},
+        {n:'Fuse', lv:[up('Flash fuse', 60, 'Blasts daze for a moment', {bstun:.2}), up('Long flash', 115, 'A longer daze', {bstun:.35}), up('Thunderclap', 270, 'Blasts stun for most of a second', {bstun:.8})]},
+        {n:'Pitch', lv:[up('Hot shot', 60, 'Blasts leave fire', {fire:true}), up('Tar shot', 110, 'Blasts slow by 30%', {tar:.3}), up('Quake', 250, 'Blasts throw creatures back', {bpush:.5})]}],
+    v:[['bomb', 'Bombard', 90, {}, [0, 1, 2], '#b9c2c9', 'Shells that burst on a group. Cannot hit flyers.'],
+       ['swivel', 'Swivel Gun', 70, {dmg:11, rate:.9, splash:.6, range:2.5}, [0, 2, 3], '#c7b299', 'Small bursts, fired often.'],
+       ['mortar', 'Great Mortar', 150, {dmg:46, rate:.28, splash:1.3, range:3.6}, [0, 1, 4], '#8a94a0', 'A huge shell, far and seldom.'],
+       ['flak', 'Flak Gun', 110, {dmg:14, rate:.7, splash:.8, air:true, vsAir:2}, [0, 1, 3], '#dfe8ee', 'Bursts in the air too. Double to flyers.'],
+       ['pitch', 'Pitch Thrower', 95, {dmg:14, fire:true}, [0, 1, 2], '#ff8a3d', 'Every blast leaves fire.'],
+       ['stunm', 'Stun Mortar', 115, {dmg:15, bstun:.3}, [0, 1, 2], '#ffe066', 'Every blast dazes what it hits.'],
+       ['carron', 'Carronade', 100, {dmg:34, range:1.9, splash:1, near:.5}, [0, 2, 4], '#7a6a5a', 'Short reach, brutal up close.'],
+       ['chains', 'Chain-shot Gun', 105, {dmg:16, shatter:3}, [1, 2, 3], '#9aa7b3', 'Every blast cracks armor.'],
+       ['hulk', 'Powder Hulk', 130, {dmg:30, rate:.3, splash:1.5, bpush:.4}, [0, 1, 3], '#5c4a3a', 'A wide blast that throws creatures back.'],
+       ['siege', 'Siege Bombard', 170, {dmg:40, rate:.35, range:3.4, boss:.6}, [0, 2, 4], '#d8493f', 'Built for bosses: 60% more to them.']]},
+  deck:{n:'Deck guns', base:{dmg:58, rate:.33, range:4.6, pierce:true, air:true},
+    tr:[{n:'Bore', lv:[up('Wide bore', 80, '+40% damage', {dmgX:1.4}), up('Great bore', 150, '+50% damage', {dmgX:1.5}), up('Giant-killer', 300, 'Adds 5% of the target\'s full health', {giant:.05})]},
+        {n:'Loader', lv:[up('Ready shot', 70, '25% faster', {rateX:1.25}), up('Quick match', 130, '30% faster', {rateX:1.3}), up('Double tap', 290, 'A second shot follows at 60%', {dbl:.6})]},
+        {n:'Sights', lv:[up('Long sights', 50, '+1 reach', {rangeA:1}), up('Spotter', 95, '+1 reach, sees hidden creatures', {rangeA:1, sees:true}), up('Through-shot', 270, 'The ball passes through everything in its line', {thru:true})]},
+        {n:'Shot', lv:[up('Chain shot', 70, '30% more to armored creatures', {vsArmor:.3}), up('Bar shot', 130, '60% more to armored creatures', {vsArmor:.6}), up('Hammer shot', 280, 'Hits stun and crack armor', {stunHit:.5, shatterHit:4})]},
+        {n:'Powder', lv:[up('Hot powder', 70, 'Hits set creatures alight', {burnHit:.3}), up('Marksman', 130, '50% more to unhurt creatures', {fresh:.5}), up('Headhunter', 290, 'Kills outright under 15% health', {exec:.15})]}],
+    v:[['deck', 'Deck Gun', 120, {}, [0, 1, 2], '#c7b299', 'One heavy ball, very far. Goes through armor.'],
+       ['rifle', 'Swivel Rifle', 90, {dmg:30, rate:.6, range:3.8}, [0, 1, 4], '#a8936f', 'Lighter and quicker.'],
+       ['longnine', 'Long Nine', 160, {dmg:85, rate:.25, range:6, far:.5}, [0, 2, 3], '#8a7a5c', 'Reaches across the shore. Hits harder the further away.'],
+       ['whaler', 'Whaler\'s Gun', 150, {dmg:60, boss:.5, giant:.02}, [0, 1, 3], '#5a7a8f', 'For the big ones: 50% more to bosses.'],
+       ['punt', 'Punt Gun', 110, {dmg:34, range:3.2, thru:true}, [0, 1, 4], '#b08f6a', 'Its shot rakes everything in a line.'],
+       ['fowler', 'Fowling Piece', 100, {dmg:36, rate:.5, vsAir:2.5}, [1, 2, 4], '#dfe8ee', 'Far more to flyers.'],
+       ['marks', 'Marksman\'s Rest', 140, {dmg:50, fresh:1}, [1, 2, 3], '#8fb36b', 'Double damage to unhurt creatures.'],
+       ['signalc', 'Signal Cannon', 130, {dmg:40, markHit:.2}, [0, 1, 2], '#ff7a59', 'What it hits takes 20% more from everything.'],
+       ['blunder', 'Blunderbuss', 95, {dmg:44, rate:.5, range:2.2, near:.6, burst:.5}, [0, 1, 3], '#7a6a5a', 'Short reach. A spray that is brutal up close.'],
+       ['master', 'Harbor Master', 200, {dmg:110, rate:.22, range:5.2, exec:.1}, [0, 2, 4], '#ffcb52', 'The great gun. Kills outright under 10% health.']]},
+  flail:{n:'Flails', base:{dmg:9, rate:1.2, range:1.4},
+    tr:[{n:'Weight', lv:[up('Iron fluke', 50, '+35% damage', {dmgX:1.35}), up('Great anchor', 100, '+45% damage', {dmgX:1.45}), up('Barbs', 230, 'Hits leave a bleed for 3 seconds', {bleed:.5})]},
+        {n:'Chain', lv:[up('Oiled chain', 50, '20% faster', {rateX:1.2}), up('Light chain', 95, '25% faster', {rateX:1.25}), up('Whirlwind', 250, 'Spins up to double speed while it has targets', {whirl:true})]},
+        {n:'Swing', lv:[up('Long chain', 45, '+0.3 reach', {rangeA:.3}), up('Longer chain', 90, '+0.3 reach', {rangeA:.3}), up('Undertow', 220, 'Each hit drags creatures back', {drag:.14})]},
+        {n:'Hooks', lv:[up('Pry hooks', 50, '30% more to armored creatures', {vsArmor:.3}), up('Shell hooks', 95, '60% more to armored creatures', {vsArmor:.6}), up('Can-opener', 230, 'Hits crack armor', {shatterHit:3})]},
+        {n:'Nets', lv:[up('Trailing net', 50, 'Hits slow by 20%', {slowHit:[.2, 1]}), up('Heavy net', 95, 'Hits slow by 35%', {slowHit:[.35, 1]}), up('Snare', 240, 'Hits sometimes hold creatures still', {stunCh:.15})]}],
+    v:[['flail', 'Anchor Flail', 75, {}, [0, 1, 2], '#8fa0b5', 'Swings an anchor through everything beside it. Cannot hit flyers.'],
+       ['capstan', 'Capstan Blades', 95, {dmg:6, rate:2.2}, [0, 1, 3], '#b9c2c9', 'Light blades, spinning fast.'],
+       ['hammer', 'Tide Hammer', 110, {dmg:30, rate:.45, range:1.5, stunCh:.2}, [0, 2, 4], '#5a7a8f', 'A slow, heavy blow that sometimes stuns.'],
+       ['hooks', 'Boat Hooks', 70, {dmg:6, range:1.9, drag:.08}, [0, 1, 4], '#c98f5a', 'Long poles that drag creatures back.'],
+       ['scythe', 'Scythe Wheel', 100, {dmg:7, bleed:.4}, [1, 2, 3], '#d8493f', 'Every cut bleeds.'],
+       ['gaff', 'Gaff Ring', 85, {dmg:8, air:true}, [0, 1, 2], '#dfe8ee', 'Reaches up: it hits flyers too.'],
+       ['keelsaw', 'Keel Saw', 120, {dmg:11, vsArmor:.8}, [0, 1, 4], '#9aa7b3', '80% more to armored creatures.'],
+       ['brawler', 'Brawler\'s Post', 90, {crewX:.5}, [0, 2, 3], '#e8a35c', 'Hits 50% harder while crew stand beside it.'],
+       ['thresher', 'Thresher', 105, {low:.7}, [1, 2, 4], '#8fb36b', '70% more to the wounded.'],
+       ['maelstrom', 'Maelstrom Engine', 180, {dmg:14, rate:1.4, range:1.8, drag:.05}, [0, 1, 2], '#70d4ff', 'A wide, fast whirl that pulls creatures back.']]},
+  lens:{n:'Lenses', base:{dmg:16, rate:1, range:2.8, ramp:3, pierce:true, air:true, beams:1, beamPct:.5},
+    tr:[{n:'Glass', lv:[up('Clear glass', 85, '+35% damage', {dmgX:1.35}), up('Ground glass', 160, '+45% damage', {dmgX:1.45}), up('Burning glass', 310, 'Heat builds twice as high', {rampX:2})]},
+        {n:'Facets', lv:[up('Second beam', 110, 'One more beam', {beamsA:1}), up('Third beam', 190, 'One more beam', {beamsA:1}), up('Prism', 330, 'Every beam at full heat', {beamPct:1})]},
+        {n:'Mount', lv:[up('Tall mount', 60, '+0.5 reach', {rangeA:.5}), up('Swivel', 110, '+0.5 reach, keeps half its heat between targets', {rangeA:.5, keep:.5}), up('Searing', 260, 'Lit creatures take 25% more from everything', {sear:.25})]},
+        {n:'Tint', lv:[up('Blue glass', 70, 'The beam slows by 20%', {slowHit:[.2, .5]}), up('Deep blue', 125, 'The beam slows by 35%', {slowHit:[.35, .5]}), up('Blinding', 270, 'Now and then the beam stuns', {stunCh:.5})]},
+        {n:'Fire', lv:[up('Kindling', 70, 'The beam sets creatures alight', {burnHit:.25}), up('Tinder', 130, 'A hotter fire', {burnHit:.5}), up('Wildfire', 280, 'Creatures that die in the beam burst', {wild:.15})]}],
+    v:[['lens', 'Lens', 130, {}, [0, 1, 2], '#fff2b3', 'A beam that burns hotter the longer it holds one creature.'],
+       ['mirror', 'Hand Mirror', 85, {dmg:9, range:2.4, ramp:2}, [0, 2, 3], '#dfe8ee', 'A small, cheap beam.'],
+       ['greatlens', 'Great Lens', 210, {dmg:26, range:3.4, ramp:4}, [0, 1, 2], '#ffcb52', 'A bigger glass: hotter and further.'],
+       ['frostglass', 'Frost Glass', 140, {dmg:10, slowHit:[.3, .5]}, [0, 2, 4], '#9fe3ff', 'Its beam slows what it holds.'],
+       ['twinm', 'Twin Mirrors', 150, {dmg:11, beams:2, beamPct:.8}, [0, 2, 3], '#c9a7ff', 'Two beams from the start.'],
+       ['eye', 'Lighthouse Eye', 160, {dmg:11, range:4.2, sees:true}, [0, 1, 3], '#f5edd9', 'Very long reach. Sees hidden creatures.'],
+       ['burnm', 'Burning Mirror', 145, {dmg:12, burnHit:.4}, [1, 2, 3], '#ff7a3d', 'Its beam sets creatures alight.'],
+       ['giantg', 'Giant\'s Glass', 175, {dmg:14, ramp:5, boss:.5}, [0, 2, 4], '#d8493f', 'Builds great heat. 50% more to bosses.'],
+       ['flicker', 'Flicker Lamp', 110, {dmg:26, ramp:1, keep:1}, [1, 3, 4], '#ffe066', 'Full heat at once, never more.'],
+       ['sunengine', 'Sun Engine', 260, {dmg:20, beams:3, beamPct:.6, range:3}, [0, 1, 2], '#ff9d3d', 'Three strong beams.']]},
+  bell:{n:'Bells', base:{dmg:2, rate:.8, range:1.9, slow:.3, slowT:1.5, air:true},
+    tr:[{n:'Toll', lv:[up('Deep toll', 50, 'Slows by 10% more', {slowA:.1}), up('Great toll', 100, 'Slows by 10% more again', {slowA:.1}), up('Knell', 240, 'Every 5th toll stuns for a second', {knell:5})]},
+        {n:'Bronze', lv:[up('Wide mouth', 45, '+0.35 reach', {rangeA:.35}), up('Great bronze', 90, '+0.35 reach', {rangeA:.35}), up('Echo', 230, 'The slow lasts 4 seconds. Towers in reach fire 15% faster', {slowT:4, echoA:.15})]},
+        {n:'Clapper', lv:[up('Hard clapper', 50, 'Tolls hurt more', {dmgA:6}), up('Iron clapper', 100, 'Tolls hurt far more', {dmgA:10}), up('Shiver', 250, 'Slowed creatures take 30% more damage', {shiver:.3})]},
+        {n:'Rhythm', lv:[up('Brisk toll', 55, 'Tolls 25% more often', {rateX:1.25}), up('Quick toll', 100, 'Tolls 30% more often', {rateX:1.3}), up('Peal', 240, 'Each toll shoves creatures back', {peal:.15})]},
+        {n:'Tone', lv:[up('Sour note', 55, 'Tolled creatures take 8% more', {markToll:.08}), up('Flat note', 105, 'Tolled creatures take 15% more', {markToll:.15}), up('Dirge', 260, 'Each toll takes 3% of health', {dirgeA:.03})]}],
+    v:[['bell', 'Fog Bell', 70, {}, [0, 1, 2], '#70d4ff', 'Each toll slows everything in reach. Little damage.'],
+       ['handbell', 'Hand Bell', 45, {range:1.4, slow:.25, rate:1.2}, [0, 3, 4], '#ffcb52', 'Small, cheap, rung often.'],
+       ['greatbell', 'Great Bell', 130, {range:2.6, slow:.35, rate:.6, dmg:6}, [0, 1, 2], '#c98f5a', 'A wide, slow toll.'],
+       ['wardrum', 'War Drum', 100, {slow:0, dmg:5, echo:.12}, [1, 2, 3], '#d8493f', 'No slow. Towers in reach fire 12% faster.'],
+       ['foghorn', 'Fog Horn', 90, {slow:.2, peal:.12}, [0, 1, 4], '#9bb8c1', 'Each blast shoves creatures back.'],
+       ['icechime', 'Ice Chime', 95, {slow:.45, slowT:1, dmg:1, stunCh:.06}, [1, 2, 3], '#9fe3ff', 'A sharp slow that sometimes freezes.'],
+       ['gong', 'Gong', 110, {dmg:14, slow:.15, rate:.5, stunCh:.12}, [1, 2, 4], '#ffe066', 'A hard strike that sometimes stuns.'],
+       ['scarer', 'Bird Scarer', 80, {dmg:3, vsAir:6, range:2.2}, [0, 1, 3], '#dfe8ee', 'Hurts flyers badly as it slows them.'],
+       ['deathknell', 'Death Knell', 150, {slow:.2, dirge:.02}, [0, 1, 2], '#5b4a66', 'Each toll takes 2% of health.'],
+       ['cathedral', 'Cathedral Bell', 200, {range:3, slow:.4, slowT:2.5, dmg:8, rate:.5}, [0, 2, 4], '#f5edd9', 'Heard across the shore.']]},
+  spark:{n:'Spark jars', base:{dmg:16, rate:.85, range:2.4, chain:3, fall:.75, air:true},
+    tr:[{n:'Charge', lv:[up('Strong charge', 75, '+35% damage', {dmgX:1.35}), up('Fierce charge', 140, '+45% damage', {dmgX:1.45}), up('Overcharge', 280, 'The first creature struck is stunned', {stun:.35})]},
+        {n:'Arc', lv:[up('Long arc', 70, 'Jumps to 2 more', {chainA:2}), up('Longer arc', 130, 'Jumps to 2 more again', {chainA:2}), up('Storm web', 300, 'Jumps lose no strength', {fall:1, chainA:1})]},
+        {n:'Coil', lv:[up('Tight coil', 65, '20% faster', {rateX:1.2}), up('Twin coil', 120, '25% faster', {rateX:1.25}), up('Capacitor', 270, 'After 2 idle seconds the next bolt hits four times as hard', {cap:4})]},
+        {n:'Rod', lv:[up('Tall rod', 55, '+0.4 reach', {rangeA:.4}), up('Copper rod', 100, '+0.4 reach, sees hidden creatures', {rangeA:.4, sees:true}), up('Sky rod', 250, 'Double to flyers, +1 reach', {vsAir:2, rangeA:1})]},
+        {n:'Wire', lv:[up('Salted wire', 70, '30% more to armored creatures', {vsArmor:.3}), up('Live wire', 130, 'Bolts go through armor', {pierce:true}), up('Ground fault', 270, 'Struck creatures are slowed by 40%', {slowHit:[.4, 1.5]})]}],
+    v:[['spark', 'Spark Jar', 110, {}, [0, 1, 2], '#ffd84a', 'Lightning that jumps from one creature to the next.'],
+       ['static', 'Static Rod', 75, {dmg:9, chain:2, rate:1.2}, [0, 2, 3], '#fff2b3', 'Small quick sparks.'],
+       ['stormcoil', 'Storm Coil', 170, {dmg:24, chain:4, range:2.8}, [0, 1, 2], '#ff9d3d', 'A heavier bolt that jumps further.'],
+       ['arclamp', 'Arc Lamp', 120, {dmg:10, chain:6, fall:.85}, [1, 2, 4], '#c9a7ff', 'A weak bolt that reaches six creatures.'],
+       ['thunder', 'Thunder Drum', 140, {dmg:34, chain:1, rate:.5, stun:.3, burst:.7}, [0, 2, 3], '#8ea6d9', 'One loud bolt that bursts and stuns.'],
+       ['eeltank', 'Eel Tank', 115, {dmg:13, slowHit:[.25, 1]}, [0, 1, 3], '#3f8f86', 'Its shocks slow what they touch.'],
+       ['kite', 'Lightning Kite', 125, {dmg:13, range:3.4, vsAir:2}, [0, 1, 4], '#dfe8ee', 'Long reach. Double to flyers.'],
+       ['tesla', 'Tesla Mast', 190, {dmg:20, chain:5, pierce:true}, [0, 2, 4], '#70d4ff', 'Bolts that go through armor.'],
+       ['jolt', 'Jolt Trap', 90, {dmg:22, range:1.6, rate:1, near:.4}, [1, 2, 4], '#ffe066', 'Short reach, strong up close.'],
+       ['tempest', 'Tempest Engine', 240, {dmg:30, chain:6, fall:.8, rate:.7, range:2.6}, [0, 1, 3], '#f5edd9', 'A storm in a bottle.']]},
+  mine:{n:'Mine layers', base:{dmg:45, rate:.3, range:2.2, splash:1, max:4},
+    tr:[{n:'Powder', lv:[up('Dry powder', 70, '+40% damage', {dmgX:1.4}), up('Fine powder', 130, '+50% damage', {dmgX:1.5}), up('Powder keg', 280, 'Far wider blasts that leave fire', {splashA:.6, fire:true})]},
+        {n:'Stock', lv:[up('Full racks', 65, 'Lays 30% faster, holds 2 more', {rateX:1.3, maxA:2}), up('Deep stores', 120, 'Lays 35% faster, holds 2 more', {rateX:1.35, maxA:2}), up('Minefield', 290, 'Lays two at a time, holds 4 more', {pair:true, maxA:4})]},
+        {n:'Tar', lv:[up('Long reach', 55, '+0.5 reach', {rangeA:.5}), up('Tar mines', 110, 'Blasts slow by 40%', {tar:.4}), up('Snare mines', 250, 'Blasts hold creatures still for a second', {mstun:1})]},
+        {n:'Shrapnel', lv:[up('Nails', 65, '40% more to armored creatures', {vsArmor:.4}), up('Jagged', 120, 'Blasts leave a bleed', {bleedM:.3}), up('Nail bomb', 270, 'Blasts go through armor, +30% damage', {pierce:true, dmgX:1.3})]},
+        {n:'Trigger', lv:[up('Wide charge', 60, 'Wider blasts', {splashA:.15}), up('Wider charge', 110, 'Wider again', {splashA:.2}), up('Chain reaction', 260, 'A mine that bursts sets off those near it', {chainM:true})]}],
+    v:[['mine', 'Mine Layer', 100, {}, [0, 1, 2], '#ff8a3d', 'Lays mines on the channel. Each bursts under the first creature to touch it.'],
+       ['caltrop', 'Caltrop Sower', 60, {dmg:14, rate:.7, max:8, splash:.5, bleedM:.5}, [1, 2, 3], '#9aa7b3', 'Many small traps that leave a bleed.'],
+       ['depth', 'Depth Charger', 160, {dmg:110, rate:.14, splash:1.4, max:2}, [0, 2, 4], '#3d4f8f', 'Two huge charges at a time.'],
+       ['tarpit', 'Tar Pits', 85, {dmg:10, rate:.4, tar:.5}, [0, 1, 4], '#5c4a3a', 'Weak blasts that slow by half.'],
+       ['fireship', 'Fire Ship', 120, {dmg:30, fire:true}, [0, 1, 3], '#ff7a3d', 'Every blast leaves fire.'],
+       ['snarel', 'Snare Layer', 110, {dmg:20, mstun:.6}, [0, 1, 4], '#cfe0a8', 'Blasts hold creatures still.'],
+       ['monk', 'Powder Monk', 95, {dmg:36, range:3.2, max:3}, [0, 2, 3], '#c7b299', 'Lays far from where it stands.'],
+       ['bountym', 'Bounty Mines', 105, {dmg:34, bounty:3}, [1, 2, 4], '#ffcb52', 'Its kills pay 3 more gold each.'],
+       ['limpet', 'Limpet Rack', 130, {dmg:50, max:3, boss:.8}, [0, 1, 2], '#d8493f', '80% more to bosses.'],
+       ['doom', 'Doom Barge', 220, {dmg:90, rate:.25, splash:1.3, max:5}, [0, 1, 4], '#2d2a33', 'Great charges, laid steadily.']]},
+  rack:{n:'Volley racks', base:{dmg:9, rate:.7, range:3, darts:5, vsAir:1.5, air:true},
+    tr:[{n:'Heads', lv:[up('Steel heads', 90, '+30% damage', {dmgX:1.3}), up('Barbed heads', 160, '+40% damage', {dmgX:1.4}), up('Broadheads', 300, 'Darts go through armor, more to flyers', {pierce:true, vsAirA:.5})]},
+        {n:'Rack', lv:[up('More darts', 95, 'Two more darts', {dartsA:2}), up('Full rack', 170, 'Two more darts', {dartsA:2}), up('Barrage', 320, 'Every third volley fires twice', {barrage:3})]},
+        {n:'Crank', lv:[up('Geared crank', 75, '20% faster', {rateX:1.2}), up('Twin crank', 140, '25% faster', {rateX:1.25}), up('Flare darts', 260, 'Struck creatures are shown and take 20% more', {flare:.2, sees:true})]},
+        {n:'Fletching', lv:[up('Trimmed', 60, '+0.4 reach', {rangeA:.4}), up('Balanced', 110, '+0.5 reach', {rangeA:.5}), up('Longshot', 250, 'Up to 50% more the further the target', {far:.5})]},
+        {n:'Tips', lv:[up('Venom tips', 75, 'Darts poison', {poisHit:.1}), up('Strong venom', 135, 'A stronger poison', {poisHit:.2}), up('Hooked', 270, 'Darts slow and leave a bleed', {slowHit:[.25, 1.5], bleedHit:.4})]}],
+    v:[['rack', 'Volley Rack', 140, {}, [0, 1, 2], '#cfe0a8', 'Five darts at once, spread over what is in reach.'],
+       ['xbow', 'Crossbow Nest', 95, {darts:2, dmg:16, rate:.9, range:3.3}, [0, 2, 3], '#c98f5a', 'Two strong bolts.'],
+       ['needle', 'Needle Storm', 160, {darts:10, dmg:4, rate:.9}, [0, 1, 4], '#dfe8ee', 'Ten fine needles, often.'],
+       ['battery', 'Harpoon Battery', 180, {darts:3, dmg:30, rate:.45, range:3.4, pierce:true}, [0, 1, 3], '#5a7a8f', 'Three heavy harpoons that go through armor.'],
+       ['skyrack', 'Sky Rack', 130, {dmg:7, range:3.6, vsAir:3}, [0, 1, 2], '#8ea6d9', 'Triple damage to flyers.'],
+       ['poisonr', 'Poison Rack', 150, {dmg:7, poisHit:.15}, [1, 2, 3], '#9be36b', 'Every dart poisons.'],
+       ['pepper', 'Pepperbox', 110, {darts:6, range:2.2, near:.4}, [0, 2, 4], '#7a6a5a', 'Short reach, six darts, strong up close.'],
+       ['flarer', 'Flare Rack', 125, {darts:4, flare:.15, sees:true}, [0, 1, 3], '#ff7a59', 'Shows hidden creatures and marks them.'],
+       ['whistler', 'Whistlers', 135, {dmg:8, slowHit:[.2, 1]}, [0, 1, 4], '#70d4ff', 'Screaming darts that slow.'],
+       ['hundred', 'Hundred-Dart', 260, {darts:12, rate:.6}, [0, 2, 4], '#ffcb52', 'Twelve darts in every volley.']]},
+  chand:{n:'Chandleries', base:{range:1.9, buff:.12, support:true},
+    tr:[{n:'Stores', lv:[up('Good stores', 80, 'Towers in reach fire 6% faster', {buffA:.06}), up('Full stores', 150, 'Towers in reach fire 6% faster again', {buffA:.06}), up('Drums', 300, 'Towers in reach also hit 20% harder', {dbuffA:.2})]},
+        {n:'Trade', lv:[up('Market stall', 70, 'Pays 12 gold each round', {payA:12}), up('Counting house', 130, 'Pays 12 more each round', {payA:12}), up('Trade route', 280, 'Pays 16 more. Kills in reach pay 50% more', {payA:16, trade:.5})]},
+        {n:'Signals', lv:[up('Flag mast', 60, '+0.4 reach', {rangeA:.4}), up('Tall mast', 110, '+0.4 reach', {rangeA:.4}), up('Signal fire', 260, 'Towers in reach see hidden creatures and reach 15% further', {sig0:true, rbuffA:.15})]},
+        {n:'Workshop', lv:[up('Whetstones', 80, 'Towers in reach hit 6% harder', {dbuffA:.06}), up('Forge', 150, 'Towers in reach hit 6% harder again', {dbuffA:.06}), up('Foundry', 290, 'Towers in reach halve armor', {halfAura:true})]},
+        {n:'Lookout', lv:[up('Spyglasses', 70, 'Towers in reach reach 6% further', {rbuffA:.06}), up('Watch tower', 130, 'Towers in reach reach 6% further again', {rbuffA:.06}), up('Crow\'s nest', 270, 'Towers in reach can hit flyers', {airAura:true})]}],
+    v:[['chand', 'Chandlery', 110, {}, [0, 1, 2], '#ff7a59', 'Towers in reach fire 12% faster. Does not attack.'],
+       ['drumt', 'Drum Tower', 100, {buff:0, dbuff:.12}, [1, 3, 4], '#d8493f', 'Towers in reach hit 12% harder. Does not attack.'],
+       ['mast', 'Signal Mast', 90, {buff:0, rbuff:.15}, [1, 2, 3], '#ffcb52', 'Towers in reach reach 15% further. Does not attack.'],
+       ['counting', 'Counting House', 120, {buff:0, pay:20}, [0, 1, 2], '#ffd84a', 'Pays 20 gold each round. Does not attack.'],
+       ['saltworks', 'Salt Works', 130, {buff:.06, saltAura:.3}, [0, 2, 3], '#9be36b', 'Salts in reach work 30% better. Does not attack.'],
+       ['lantern', 'Lantern Post', 70, {buff:0, sig0:true, range:2.2}, [2, 3, 4], '#fff2b3', 'Towers in reach see hidden creatures and through fog. Does not attack.'],
+       ['smithy', 'Smithy', 125, {buff:.06, halfAura:true}, [0, 1, 4], '#9aa7b3', 'Towers in reach halve armor. Does not attack.'],
+       ['quarters', 'Crew Quarters', 115, {buff:.06, crewAura:.3}, [0, 2, 4], '#74e09b', 'Crew in reach act 30% faster. Does not attack.'],
+       ['school', 'Gunnery School', 140, {buff:.1, dbuff:.08}, [0, 3, 4], '#c7b299', 'Towers in reach fire 10% faster and hit 8% harder.'],
+       ['admiralty', 'Admiralty', 230, {buff:.15, dbuff:.1, rbuff:.08, range:2.3}, [1, 2, 3], '#f5edd9', 'Faster, harder and further, all at once.']]},
+};
+const FKIND = Object.keys(FAM);
+const TOWERS = {};
+for (const fam of FKIND) FAM[fam].v.forEach((v, i) => { TOWERS[v[0]] = {id:v[0], fam, tier:i, n:v[1], cost:v[2], base:Object.assign({}, FAM[fam].base, v[3]), tr:v[4].map(k => FAM[fam].tr[k]), col:v[5], d:v[6]}; });
+const TKEYS = Object.keys(TOWERS);
+const START_TIERS = 4;      // four of each kind to begin with; each boss beaten, ever, brings one more of each
+// Salts (called sugars in Sugar Harbor): one per tower. sn / sd are the Sugar Harbor names.
+const SALTS = {
+  ember:{n:'Ember', sn:'Cinnamon', col:'#ff7a3d', d:'Hits set creatures alight. One that dies burning spreads the fire.'},
+  frost:{n:'Frost', sn:'Mint', col:'#9fe3ff', d:'Hits chill creatures and now and then freeze them.'},
+  storm:{n:'Storm', sn:'Sherbet', col:'#ffe066', d:'Each hit arcs to a second creature close by.'},
+  venom:{n:'Venom', sn:'Sour', col:'#9be36b', d:'Hits poison. Poisoned creatures take more damage from everything.'},
+  tide:{n:'Tide', sn:'Soda', col:'#5aa9ff', d:'Each hit shoves the creature back down the channel.'},
+  sun:{n:'Sun', sn:'Honey', col:'#fff0a0', d:'Sees hidden creatures. One hit in five strikes for much more.'},
+};
+const SKEYS = Object.keys(SALTS);
+const FITS = {
+  barrel:{n:'Long Barrel', col:'#c7b299', d:'20% more reach.'},
+  winch:{n:'Quick Winch', col:'#74e09b', d:'Fires 20% faster.'},
+  heavy:{n:'Heavy Shot', col:'#b9c2c9', d:'25% more damage. Halves armor.'},
+  hook:{n:'Salvage Hook', col:'#ffcb52', d:'Its kills pay 40% more gold.'},
+  spy:{n:'Spyglass', col:'#70d4ff', d:'Sees hidden creatures. Its first hit on each one is doubled.'},
+};
+const FKEYS = Object.keys(FITS);
+const SALT_COST = 70, FIT_COST = 80, SELL = .7;
+// Every build of one tower: which track levels may stand together. The count below is made by walking them all.
+function lvOk(lv, dbl){ let m = 0; for (const v of lv){ if (v < 0 || v > 3) return false; if (v === 3) m++; } return m <= (dbl ? 2 : 1); }
+function countBuilds(dbl){ let n = 0;
+  for (const k of TKEYS) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++)
+    if (lvOk([a, b, c], dbl)) n += (SKEYS.length + 1) * (FKEYS.length + 1);
+  return n; }
+const BUILDS = countBuilds(false);
+
+/* ------------------------------------------------------------------ data: creatures
+   hp, sp (tiles a second), g (gold), r (radius, tiles), cost (what one takes from a round's budget).
+   sn / scol are the Sugar Harbor name and colour. */
+const FOES = {
+  crab:{n:'Crab', sn:'Gumdrop', hp:1, sp:.9, g:5, r:.25, cost:1, col:'#e06c4f', scol:'#ff6f91'},
+  skit:{n:'Skitter', sn:'Jelly bean', hp:.42, sp:1.7, g:3, r:.17, cost:.7, col:'#f2b84b', scol:'#ffd166'},
+  shell:{n:'Shellback', sn:'Jawbreaker', hp:2.1, sp:.62, g:9, r:.29, cost:2.2, armor:.45, col:'#7d8c99', scol:'#c9a7ff'},
+  jelly:{n:'Jelly', sn:'Marshmallow', hp:1.3, sp:.8, g:6, r:.27, cost:2, split:3, col:'#c58cf0', scol:'#fff1f7'},
+  jell:{n:'Jelly bit', sn:'Mallow bit', hp:.3, sp:1.25, g:1, r:.14, cost:.4, col:'#d9b0f5', scol:'#ffe3ee'},
+  lurk:{n:'Lurker', sn:'Liquorice', hp:.9, sp:1.05, g:7, r:.23, cost:1.6, hidden:true, col:'#5c8f7e', scol:'#5b4a66'},
+  mend:{n:'Mender', sn:'Icing piper', hp:1.5, sp:.75, g:10, r:.25, cost:2.4, heal:.05, col:'#74e09b', scol:'#9bf0d0'},
+  brute:{n:'Brute', sn:'Fudge block', hp:6, sp:.5, g:22, r:.36, cost:6, lives:3, col:'#a8523c', scol:'#8a5a44'},
+  gull:{n:'Gull', sn:'Candy floss', hp:.7, sp:1.35, g:6, r:.22, cost:1.5, fly:true, col:'#f1f1f1', scol:'#ffb3d9'},
+  wisp:{n:'Storm wisp', sn:'Sherbet wisp', hp:.5, sp:1.9, g:5, r:.17, cost:1.4, fly:true, noslow:true, col:'#ffe066', scol:'#ffe066'},
+  frost:{n:'Frostback', sn:'Ice lolly', hp:2.6, sp:.7, g:12, r:.29, cost:3, armor:.3, noslow:true, col:'#bfe6ff', scol:'#bfe6ff'},
+  drown:{n:'Drowned', sn:'Burnt toffee', hp:1.1, sp:.85, g:6, r:.25, cost:1.8, revive:true, col:'#5a74ad', scol:'#b5651d'},
+};
+/* Twenty bosses, one at every tenth round, never the same twice until all have come. tr lists what a boss does; each
+   entry is read in bossTick() or at its spawn or death. hpX scales its health; shape picks its picture. */
+const BOSSES = {
+  carapace:{n:'Old Carapace', sn:'The Great Jawbreaker', sp:.42, r:.52, armor:.6, col:'#c9553c', scol:'#c9a7ff', shape:'crab', easy:true,
+    tr:{shed:{at:[.66, .33], type:'skit', n:5}}, d:'Sheds its shell twice. Each time it speeds up and lets out its young.'},
+  eel:{n:'The Lantern Eel', sn:'The Liquorice Eel', sp:.5, r:.46, col:'#3f8f86', scol:'#5b4a66', shape:'eel',
+    tr:{dark:{every:9, len:3, lunge:1.1, type:'lurk', n:2}}, d:'Goes dark every few seconds. Only towers that see hidden creatures can hit it then.'},
+  hydra:{n:'Three-Heads', sn:'Three-Scoop', sp:.5, r:.5, col:'#b56ad6', scol:'#ffb3d9', shape:'heads',
+    tr:{split:2}, d:'Splits in two when it dies. So do its halves.'},
+  gale:{n:'Gale-Mother', sn:'The Floss Queen', sp:.5, r:.5, fly:true, col:'#e9eef2', scol:'#ffd1ec', shape:'bird',
+    tr:{shriek:{every:7, R:2.6, stun:2.5}, summon:{every:7, type:'gull', n:3}}, d:'She flies. Her shriek stuns the towers near her.'},
+  berg:{n:'The Berg', sn:'The Sundae', sp:.3, r:.58, noslow:true, armor:.25, col:'#cfeeff', scol:'#fff1f7', shape:'berg',
+    tr:{ice:2, calve:{type:'frost', n:2}, nopush:true}, d:'Slow and vast. It ices the towers it passes and sheds pieces.'},
+  king:{n:'The Deep King', sn:'The Treacle King', sp:.44, r:.55, col:'#3d4f8f', scol:'#8a4b1f', shape:'crown',
+    tr:{dive:{every:11, len:2.5, heal:.012, type:'drown', n:3}, rage:{at:.3, x:1.5}}, d:'Dives out of reach to heal. Rages when it is nearly beaten.'},
+  shoal:{n:'The Silver Shoal', sn:'The Sprinkle Swarm', sp:1.2, r:.17, col:'#cfd8e0', scol:'#ffd166', shape:'shoal', easy:true,
+    tr:{shoal:34}, d:'Not one creature but a whole shoal. Bursts and chains thin it out.'},
+  twins:{n:'The Tide Twins', sn:'The Toffee Twins', sp:.5, r:.42, hpX:.55, col:'#4fb3d9', scol:'#d99a4f', shape:'blob', easy:true,
+    tr:{twin:true}, d:'Two of them. When one falls, the other heals and rages.'},
+  warden:{n:'The Reef Warden', sn:'The Nougat Warden', sp:.4, r:.5, armor:.3, col:'#b0665a', scol:'#f0d9b5', shape:'crab',
+    tr:{ward:{R:2.2, armor:.3}, guard:{every:8, len:2.5, x:.2}}, d:'Creatures near it grow armor. Now and then it shuts its shell and shrugs off most damage.'},
+  piper:{n:'The Drowned Piper', sn:'The Sweet Piper', sp:.5, r:.44, col:'#6fa37a', scol:'#9bf0d0', shape:'crown', easy:true,
+    tr:{haste:{R:2.4, x:.3}, summon:{every:5, type:'skit', n:4}}, d:'Calls skitters as it walks. Everything near it runs faster.'},
+  bloat:{n:'The Bloat', sn:'The Blancmange', sp:.38, r:.6, hpX:1.2, col:'#9be36b', scol:'#fff1f7', shape:'blob',
+    tr:{regen:.012, mend:{R:2, x:.05}}, d:'Heals itself and all around it. Fire or poison stops its own healing.'},
+  shade:{n:'The Fog Shade', sn:'The Sugar Ghost', sp:.52, r:.46, col:'#b7c4c9', scol:'#f4eefc', shape:'ghost',
+    tr:{veil:2.2, blink:{every:6, d:1.2}}, d:'Hides the creatures near it and skips ahead every few seconds.'},
+  bull:{n:'The Breakwater Bull', sn:'The Brittle Bull', sp:.36, r:.54, noslow:true, col:'#8a5a44', scol:'#e0a84f', shape:'bull',
+    tr:{quicken:.012, nopush:true}, d:'Cannot be slowed or shoved, and it never stops gathering speed.'},
+  witch:{n:'The Barnacle Witch', sn:'The Caramel Witch', sp:.46, r:.46, col:'#7a5c8f', scol:'#c98f5a', shape:'witch',
+    tr:{jam:{every:7, len:3.5}, summon:{every:9, type:'shell', n:2}}, d:'Jams your strongest tower again and again.'},
+  siren:{n:'The Siren', sn:'The Lullaby', sp:.5, r:.44, col:'#70d4ff', scol:'#ffb3d9', shape:'ghost',
+    tr:{hush:{every:9, len:4}, haste:{R:2, x:.2}}, d:'Her song stops your crew from acting.'},
+  hoarder:{n:'The Gilded Crab', sn:'The Golden Goose', sp:.62, r:.46, hpX:.8, col:'#ffcb52', scol:'#ffcb52', shape:'crab', easy:true,
+    tr:{hoard:true}, d:'Quick. It sheds gold as you hurt it, and takes a third of yours if it gets through.'},
+  kraken:{n:'The Kraken\'s Reach', sn:'The Liquorice Lash', sp:.4, r:.56, hpX:1.1, col:'#a8523c', scol:'#5b4a66', shape:'heads',
+    tr:{summon:{every:8, type:'brute', n:1}, guard:{every:10, len:2, x:.25}}, d:'Sends its arms ahead as brutes, and curls up to shrug off damage.'},
+  roc:{n:'The Storm Roc', sn:'The Meringue Roc', sp:.6, r:.5, fly:true, hpX:.8, col:'#8ea6d9', scol:'#fff7ea', shape:'bird',
+    tr:{blink:{every:7, d:1}, shriek:{every:9, R:2, stun:1.5}}, d:'A fast flyer that darts ahead and stuns towers.'},
+  colossus:{n:'The Wreck Colossus', sn:'The Gingerbread Giant', sp:.28, r:.62, armor:.4, hpX:1.5, col:'#6c7b82', scol:'#b5651d', shape:'berg',
+    tr:{calve:{type:'shell', n:2}}, d:'Very slow, very tough, armored. Pieces fall off it and walk.'},
+  tyrant:{n:'The Tide Tyrant', sn:'The Sugar Tyrant', sp:.44, r:.56, armor:.3, hpX:1.2, col:'#d8493f', scol:'#ff7fb0', shape:'crown',
+    tr:{shed:{at:[.5], type:'crab', n:6}, summon:{every:10, type:'mend', n:1}, rage:{at:.25, x:1.6}}, d:'Drops its guard at half health, calls menders, and rages at the end.'},
+};
+const BKEYS = Object.keys(BOSSES);
+
+/* ------------------------------------------------------------------ data: the waters (ten rounds each)
+   lanes are tile waypoints; the last is the beacon. rule changes how the ten rounds play. */
+const MAPS = {
+  s:[[[1,-1],[1,2],[7,2],[7,5],[1,5],[1,8],[6,8]]],
+  coil:[[[-1,1],[7,1],[7,8],[1,8],[1,4],[4,4],[4,6]]],
+  reef:[[[0,-1],[0,2],[3,2],[3,5],[0,5],[0,8],[4,8]], [[8,-1],[8,2],[5,2],[5,5],[8,5],[8,8],[4,8]]],
+  zig:[[[-1,0],[7,0],[7,2],[1,2],[1,4],[7,4],[7,6],[1,6],[1,8],[7,8]]],
+  strait:[[[4,-1],[4,2],[1,2],[1,7],[4,7],[4,4],[7,4],[7,8]]],
+  deep:[[[-1,1],[3,1],[3,4],[1,4],[1,7],[4,7],[4,5]], [[9,1],[5,1],[5,4],[7,4],[7,7],[4,7],[4,5]]],
+};
+const WATERS = {
+  shallows:{n:'The Shallows', sn:'Sugar Sands', map:'s', rules:[], boss:'carapace',
+    pal:{land:'#d9c48f', land2:'#cdb77f', sea:'#2a7f8e', foam:'#7fd0d6', rock:'#8a8474'}, spal:{land:'#ffe0b8', land2:'#f7d0a0', sea:'#ff9ec4', foam:'#ffd6e8', rock:'#c98bb0'},
+    d:'Warm sand and a slow tide. Learn your towers here.'},
+  fog:{n:'The Fog Bank', sn:'The Icing Mist', map:'coil', rules:['fog'], boss:'eel', feat:'lurk',
+    pal:{land:'#8fa39a', land2:'#839790', sea:'#3d5f63', foam:'#9fc4c0', rock:'#5f6f6b'}, spal:{land:'#e9e2f2', land2:'#dcd3ea', sea:'#b9a7d6', foam:'#f4eefc', rock:'#9d8fb5'},
+    d:'Fog shortens every tower\'s reach, except beside your crew. Hidden creatures come with it.'},
+  reef:{n:'The Shifting Reef', sn:'Rock Candy Reef', map:'reef', rules:['shift'], boss:'hydra', feat:'jelly',
+    pal:{land:'#e2a98f', land2:'#d89c84', sea:'#1f8f8a', foam:'#8fe0d0', rock:'#b0665a'}, spal:{land:'#bff0e4', land2:'#aee6d8', sea:'#ff8fb3', foam:'#ffd9e6', rock:'#7fd0c0'},
+    d:'Two channels. The tide uses one each round, and it shows you which before you start.'},
+  storm:{n:'The Storm Front', sn:'The Sherbet Storm', map:'zig', rules:['storm'], boss:'gale', feat:'gull',
+    pal:{land:'#77809a', land2:'#6c7590', sea:'#2b3f66', foam:'#8ea6d9', rock:'#4d556b'}, spal:{land:'#fff3a8', land2:'#ffe98a', sea:'#ffa25e', foam:'#ffe0c2', rock:'#e0a84f'},
+    d:'Lightning stuns a tower, then leaves it charged and firing faster. Flyers ride the wind.'},
+  ice:{n:'The Frozen Strait', sn:'Ice Cream Strait', map:'strait', rules:['ice'], boss:'berg', feat:'frost',
+    pal:{land:'#e6f1f7', land2:'#d8e8f0', sea:'#6fa8c4', foam:'#d6f0fb', rock:'#9ab4c2'}, spal:{land:'#fff7ea', land2:'#ffeed6', sea:'#a8e0ff', foam:'#eaf8ff', rock:'#d9b99a'},
+    d:'Kills pay nothing here. You are paid a wage for each round you clear. Slows work half as well.'},
+  deep:{n:'The Drowned Deep', sn:'The Treacle Deep', map:'deep', rules:['deep'], boss:'king', feat:'drown',
+    pal:{land:'#5a6488', land2:'#515b7e', sea:'#161f44', foam:'#5f78c4', rock:'#3a4262'}, spal:{land:'#c98f5a', land2:'#bd8450', sea:'#5a2d12', foam:'#e0a86b', rock:'#8a5a34'},
+    d:'Two channels at once. One creature in three rises again after it falls.'},
+};
+const RULE_TEXT = {
+  fog:'Fog: towers reach 30% less unless crew stand beside them.',
+  shift:'Shifting: one channel each round. The lit one is next.',
+  storm:'Storm: lightning stuns a tower for 3 seconds, then charges it.',
+  ice:'Ice: kills pay nothing, each cleared round pays a wage. Slows are halved.',
+  deep:'Deep: one creature in three rises again.',
+  giants:'Giants: half as many creatures, each far tougher.',
+  swarm:'Swarm: twice as many creatures, each weaker and faster.',
+};
+const POOL_BY_CHAP = [['crab','skit','shell'], ['jelly','lurk'], ['mend','brute'], ['gull','wisp'], ['frost'], ['drown']];
+
+/* ------------------------------------------------------------------ data: crew
+   Twenty-five characters; five sail. aura is what towers beside them gain (dmg, rate, range, gold, salt, splash,
+   shock, crit, boss as shares; sees, noStun, air, half as yes or no; crew speeds up the crew beside them).
+   act is what they do themselves. sig are two skills only they can learn; each rank adds a (to the aura),
+   x (to the action's numbers), m (R: reach, field: slow) or g (to the whole run). */
+const CREW = {
+  mara:{n:'Mara Vane', role:'Gunner', col:'#e8a35c', hat:'#7a3b2a', R:1.8, sp:2.2, aura:{dmg:.12}, act:{k:'shot', cd:.9, dmg:6, range:3},
+    t:'Towers beside her hit 12% harder. She shoots the nearest creature herself.',
+    sig:[{id:'deadeye', n:'Dead Eye', d:'Every 4th shot hits much harder', x:{crit:1}}, {id:'gundrill', n:'Gun Drill', d:'Her towers hit 4% harder still', a:{dmg:.04}}]},
+  finn:{n:'Old Finn', role:'Shipwright', col:'#8fa0b5', hat:'#3d4f5c', R:1.8, sp:1.9, aura:{rate:.12, noStun:true}, act:{k:'tune', cd:9, dur:4},
+    t:'Towers beside him fire 12% faster and cannot be stunned, jammed or iced. He tunes one up now and then.',
+    sig:[{id:'overhaul', n:'Overhaul', d:'His tune-ups last 1.5 seconds longer', x:{dur:1.5}}, {id:'spare', n:'Spare Parts', d:'Upgrades cost 3% less', g:{ucost:-.03}}]},
+  pell:{n:'Pell', role:'Lamplighter', col:'#ffcb52', hat:'#5a4a1c', R:2.2, sp:2.2, aura:{range:.12, sees:true}, act:{k:'flare', cd:11, dur:4},
+    t:'Towers beside her reach 12% further and see hidden creatures. Fog lifts around her.',
+    sig:[{id:'bright', n:'Bright Wick', d:'Her light reaches 12% further', m:{R:.12}}, {id:'scorch', n:'Scorch', d:'Her flare burns what it shows', x:{burn:1}}]},
+  brakka:{n:'Brakka', role:'Harpooner', col:'#d8493f', hat:'#2d2a33', R:1.8, sp:2.4, aura:{}, path:true, act:{k:'hold', cd:5, dur:1.6, dmg:22, range:2.2},
+    t:'She spears the strongest creature near her and holds it still.',
+    sig:[{id:'barbs', n:'Barbed Line', d:'What she holds takes 12% more damage', x:{amp:.12}}, {id:'haul', n:'Haul', d:'She drags it back down the channel', x:{pull:.5}}]},
+  odile:{n:'Odile', role:'Tide-Singer', col:'#70d4ff', hat:'#1e4150', R:1.9, sp:2, aura:{}, path:true, field:.25, act:{k:'ebb', cd:14, push:.9, range:2.2},
+    t:'Creatures near her move 25% slower. Her song pushes them back down the channel.',
+    sig:[{id:'undertow', n:'Undertow', d:'Her slow is 5% stronger', m:{field:.05}}, {id:'chorus', n:'Chorus', d:'She sings 2 seconds sooner', x:{cd:-2}}]},
+  tam:{n:'Tam', role:'Powder Monkey', col:'#ff8a3d', hat:'#5c3a1e', R:1.8, sp:2.6, aura:{splash:.2}, act:{k:'bomb', cd:2.6, dmg:14, splash:1, range:3},
+    t:'She throws bombs. Blasts from towers beside her are 20% wider.',
+    sig:[{id:'bigbang', n:'Big Bang', d:'Her bombs burst wider', x:{splash:.2}}, {id:'fuse', n:'Short Fuse', d:'Her bombs stun for a moment', x:{stun:.25}}]},
+  quill:{n:'Quill', role:'Purser', col:'#ffd84a', hat:'#294740', R:1.8, sp:2, aura:{gold:.25}, act:{k:'interest', pct:.04, cap:40},
+    t:'Kills by towers beside her pay 25% more. She pays interest on your gold each round.',
+    sig:[{id:'ledger', n:'Ledger', d:'Her interest can pay 20 more', x:{cap:20}}, {id:'haggle', n:'Haggle', d:'Everything costs 3% less', g:{cost:-.03}}]},
+  sable:{n:'Doc Sable', role:'Surgeon', col:'#f5edd9', hat:'#b23a48', R:1.8, sp:2, aura:{crew:.2}, turn:1, act:{k:'mend', chance:.35},
+    t:'The first creature to reach the beacon each round is turned away. She may mend a life when a round ends.',
+    sig:[{id:'steady', n:'Steady Hands', d:'She is likelier to mend a life', x:{chance:.1}}, {id:'tonic', n:'Tonic', d:'The whole crew earns deeds 6% faster', g:{deeds:.06}}]},
+  ivo:{n:'Ivo', role:'Smuggler', col:'#9be36b', hat:'#3a2d4a', R:1.8, sp:2.4, aura:{salt:.25}, act:{k:'mark', cd:3.5, dur:4, amt:.3, range:3.2},
+    t:'Salts work 25% better on towers beside him. He marks a creature so it takes 30% more damage.',
+    sig:[{id:'contra', n:'Contraband', d:'His mark is 8% stronger', x:{amt:.08}}, {id:'fence', n:'Fence', d:'Marked kills pay 3 more gold', x:{fence:3}}]},
+  nix:{n:'Nix', role:'Stormcaller', col:'#c9a7ff', hat:'#2b3f66', R:1.8, sp:2.1, aura:{shock:.08}, act:{k:'bolt', cd:6, dmg:55, stun:.5, range:4},
+    t:'She calls lightning on the strongest creature. Towers beside her sometimes stun what they hit.',
+    sig:[{id:'fork', n:'Forked', d:'Her bolt strikes one more creature', x:{n:1}}, {id:'thunder', n:'Thunderhead', d:'Her bolt stuns longer', x:{stun:.2}}]},
+  wren:{n:'Wren', role:'Kite-Runner', col:'#8ea6d9', hat:'#f5edd9', R:1.8, sp:3, aura:{air:true, range:.06}, act:{k:'shot', cd:.6, dmg:5, range:3.6, airX:2},
+    t:'Towers beside her can hit flyers. Her darts hit flyers three times as hard.',
+    sig:[{id:'barbkite', n:'Barbed Kites', d:'Her darts hit flyers harder still', x:{airX:1}}, {id:'tailwind', n:'Tailwind', d:'Her towers reach 3% further', a:{range:.03}}]},
+  grist:{n:'Grist', role:'Cook', col:'#f0d9b5', hat:'#f5edd9', R:1.8, sp:1.8, aura:{dmg:.06, rate:.06}, act:{k:'rally', cd:18, dur:4, amt:.2},
+    t:'Towers beside him hit and fire 6% better. Now and then he rings the dinner bell: every tower fires 20% faster.',
+    sig:[{id:'helpings', n:'Second Helpings', d:'The dinner bell lasts a second longer', x:{dur:1}}, {id:'broth', n:'Strong Broth', d:'His towers hit and fire 2% better', a:{dmg:.02, rate:.02}}]},
+  hale:{n:'Hale', role:'Bosun', col:'#5a7a8f', hat:'#16303c', R:1.8, sp:2.2, aura:{rate:.08, crew:.15}, act:{k:'tune', cd:7, dur:3},
+    t:'Towers beside her fire 8% faster and crew beside her act faster. She tunes a tower up often.',
+    sig:[{id:'whistle', n:'Whistle', d:'She tunes up sooner', x:{cd:-.8}}, {id:'taut', n:'Taut Lines', d:'Her towers fire 3% faster', a:{rate:.03}}]},
+  ysolde:{n:'Ysolde', role:'Glassblower', col:'#fff2b3', hat:'#7a5c8f', R:1.8, sp:2, aura:{crit:.1}, act:{k:'mark', cd:5, dur:5, amt:.2, range:3.5, n:1},
+    t:'Hits from towers beside her strike double one time in ten. She marks two creatures at once.',
+    sig:[{id:'finelens', n:'Fine Lens', d:'Doubles come 3% more often', a:{crit:.03}}, {id:'glint', n:'Twin Glint', d:'She marks one more creature', x:{n:1}}]},
+  corwin:{n:'Corwin', role:'Armorer', col:'#9aa7b3', hat:'#4d556b', R:1.8, sp:1.9, aura:{half:true, dmg:.06}, act:{k:'shot', cd:3, dmg:30, range:3, pick:'strong', pierce:true},
+    t:'Towers beside him halve armor and hit 6% harder. His own heavy shot goes through armor.',
+    sig:[{id:'tempered', n:'Tempered', d:'His towers hit 3% harder', a:{dmg:.03}}, {id:'punch', n:'Punch', d:'His shot hits harder', x:{dmg:8}}]},
+  lark:{n:'Lark', role:'Fiddler', col:'#c98f5a', hat:'#8fb36b', R:1.9, sp:2.3, aura:{rate:.06}, path:true, field:.15, act:{k:'daze', cd:12, dur:1.2, range:2},
+    t:'Creatures near him move 15% slower. His reel stops them all in their tracks for a moment.',
+    sig:[{id:'reel', n:'Reel', d:'His slow is 4% stronger', m:{field:.04}}, {id:'encore', n:'Encore', d:'They stay stopped longer', x:{dur:.3}}]},
+  bram:{n:'Bram', role:'Whaler', col:'#5c4a3a', hat:'#d8493f', R:1.8, sp:2, aura:{boss:.2}, path:true, act:{k:'hold', cd:7, dur:2.4, dmg:40, range:2.6},
+    t:'Towers beside him hit bosses 20% harder. His long iron holds a creature for a good while.',
+    sig:[{id:'longiron', n:'Long Iron', d:'His iron reaches further', x:{range:.4}}, {id:'trophy', n:'Trophy', d:'His towers hit bosses 6% harder', a:{boss:.06}}]},
+  sefa:{n:'Sefa', role:'Diver', col:'#4fb3d9', hat:'#ffcb52', R:1.8, sp:2.4, aura:{gold:.15}, act:{k:'coin', cd:20, v:6},
+    t:'Kills by towers beside her pay 15% more. She brings up gold from the channel during a round.',
+    sig:[{id:'breath', n:'Deep Breath', d:'She dives 2 seconds sooner', x:{cd:-2}}, {id:'pearl', n:'Pearl Eye', d:'Each dive brings up more', x:{v:2}}]},
+  otho:{n:'Otho', role:'Gunsmith', col:'#7a6a5a', hat:'#b9c2c9', R:1.8, sp:1.9, aura:{dmg:.08, splash:.1}, act:{k:'bomb', cd:4, dmg:26, splash:1.2, range:3.4},
+    t:'Towers beside him hit 8% harder with wider blasts. He fires a big canister shot.',
+    sig:[{id:'canister', n:'Canister', d:'His shot bursts wider', x:{splash:.2}}, {id:'hotshot', n:'Hot Shot', d:'His shot sets creatures alight', x:{burn:1}}]},
+  mirela:{n:'Mirela', role:'Herbalist', col:'#8fb36b', hat:'#c58cf0', R:1.8, sp:2.1, aura:{salt:.15}, act:{k:'cloud', cd:5, dmg:5, range:2.6},
+    t:'Salts work 15% better on towers beside her. She throws a cloud that poisons everything near her.',
+    sig:[{id:'root', n:'Bitter Root', d:'Her poison is stronger', x:{dmg:2}}, {id:'pouch', n:'Seed Pouch', d:'Salts beside her work 5% better', a:{salt:.05}}]},
+  dov:{n:'Dov', role:'Signalman', col:'#ff7a59', hat:'#f5edd9', R:2, sp:2, aura:{range:.15}, act:{k:'flare', cd:9, dur:5},
+    t:'Towers beside him reach 15% further. His flares show every hidden creature.',
+    sig:[{id:'tallflag', n:'Tall Flag', d:'His help reaches 12% further', m:{R:.12}}, {id:'clearcall', n:'Clear Call', d:'His towers reach 3% further', a:{range:.03}}]},
+  kesh:{n:'Kesh', role:'Tinker', col:'#ffe066', hat:'#5a4a1c', R:1.8, sp:2.3, aura:{shock:.06, rate:.06}, act:{k:'bolt', cd:3.5, dmg:22, stun:.25, range:3},
+    t:'Towers beside her fire 6% faster and sometimes stun. Her spark gun fires often.',
+    sig:[{id:'coil', n:'Coil', d:'Her spark strikes one more creature', x:{n:1}}, {id:'gap', n:'Spark Gap', d:'Her towers stun a little more often', a:{shock:.02}}]},
+  anwen:{n:'Anwen', role:'Net-Mender', col:'#cfe0a8', hat:'#3f8f86', R:1.8, sp:2.2, aura:{}, path:true, field:.1, act:{k:'hold', cd:8, dur:1.4, dmg:6, range:2, n:2},
+    t:'Creatures near her move 10% slower. Her net holds three at once.',
+    sig:[{id:'widenet', n:'Wide Net', d:'Her net holds one more', x:{n:1}}, {id:'weighted', n:'Weighted', d:'What she holds takes 8% more damage', x:{amp:.08}}]},
+  rook:{n:'Rook', role:'Lookout', col:'#b7c4c9', hat:'#2d2a33', R:1.8, sp:2, aura:{sees:true, crit:.06}, act:{k:'shot', cd:4, dmg:45, range:6, pick:'strong'},
+    t:'Towers beside him see hidden creatures and sometimes strike double. He picks off the strongest from far away.',
+    sig:[{id:'steadyaim', n:'Steady Aim', d:'His shot hits harder', x:{dmg:12}}, {id:'hawk', n:'Hawk Eye', d:'Doubles come 3% more often', a:{crit:.03}}]},
+  juno:{n:'Juno', role:'Quartermaster', col:'#d99a4f', hat:'#294740', R:1.8, sp:2, aura:{gold:.12, rate:.05}, act:{k:'interest', pct:.03, cap:30},
+    t:'Kills by towers beside her pay 12% more and they fire 5% faster. She pays interest each round.',
+    sig:[{id:'tally', n:'Tally', d:'Her interest can pay 15 more', x:{cap:15}}, {id:'bulk', n:'Bulk Buy', d:'New towers cost 3% less', g:{tcost:-.03}}]},
+};
+const CKEYS = Object.keys(CREW);
+const SKILLS = {
+  wide:{n:'Wide Watch', d:'Their help reaches 12% further'},
+  feet:{n:'Quick Feet', d:'Walks 30% faster'},
+  keen:{n:'Keen Eye', d:'Towers beside them hit 3% harder'},
+  drill:{n:'Brisk Drill', d:'Towers beside them fire 3% faster'},
+  far:{n:'Far Sight', d:'Towers beside them reach 3% further'},
+  find:{n:'Lucky Find', d:'Kills beside them pay 6% more'},
+  learn:{n:'Fast Learner', d:'Earns deeds 15% faster'},
+  hard:{n:'Hard Hitter', d:'Their own action is 25% stronger'},
+  quick:{n:'Quick Hands', d:'Their own action comes 10% sooner'},
+};
+const MAXRANK = 3;
+// Milestones. A level takes need(lv) deeds; every second level teaches a skill. Stars are five feats, each worth 8%.
+const need = lv => Math.round(18 * Math.pow(lv, 1.5));
+const STARS = [
+  {id:'l5', n:'Reach level 5'}, {id:'boss', n:'Beat a boss'}, {id:'r30', n:'Reach round 30'},
+  {id:'d300', n:'Earn 300 deeds in one voyage'}, {id:'l15', n:'Reach level 15'},
+];
+const BOND = [8, 15, 25, 40, 60, 85, 115, 150, 200, 260, 330, 410, 500];   // the team's levels added up; each step is +3% tower damage
+
+/* ------------------------------------------------------------------ data: relics (one of three after each boss) */
+const RELICS = {
+  brass:{n:'Brass Fittings', d:'Fittings work 50% better.'},
+  cellar:{n:'Salt Cellar', sn:'Sugar Bowl', d:'Salts work 40% better.', sd:'Sugars work 40% better.'},
+  pockets:{n:'Deep Pockets', d:'Kills pay 25% more gold.'},
+  lookout:{n:'Sharp Lookout', d:'Every tower reaches 10% further.'},
+  drillbook:{n:'Drill Book', d:'Every tower fires 12% faster.'},
+  powder:{n:'Black Powder', d:'Every tower hits 15% harder.'},
+  oil:{n:'Beacon Oil', d:'Gain 8 lives now.'},
+  bell:{n:'Recruiter\'s Bell', d:'Crew earn deeds 50% faster.'},
+  timber:{n:'Spare Timber', d:'New towers cost 15% less.'},
+  plans:{n:'Master Plans', d:'Track upgrades cost 15% less.'},
+  twin:{n:'Double Mastery', d:'A tower may master two tracks.'},
+  legs:{n:'Sea Legs', d:'Crew walk 50% faster and help 20% further.'},
+  coin:{n:'Lucky Coin', d:'The sea deals good cards more often.'},
+  tithe:{n:'Harbor Tithe', d:'Each cleared round pays 30 more gold.'},
+};
+const RKEYS = Object.keys(RELICS);
+
+/* ------------------------------------------------------------------ save
+   One blob under 'saltgate.farwaters.v1': the crew (levels, deeds, skills, stars), the team, bests, builds found,
+   settings and the moored voyage. Storage may be missing: everything still plays without it. */
+const SAVEKEY = 'saltgate.farwaters.v1';
+const newRec = () => ({lv:1, deeds:0, total:0, sk:{}, stars:{}});
+const store = {
+  data:null,
+  def(){ return {v:1, harbor:'salt', crew:{mara:newRec()}, team:['mara'], best:{salt:0, sugar:0}, builds:{}, pick:{}, bosses:0, voyages:0, mute:false, auto:false, run:null}; },
+  load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(SAVEKEY)); }catch(e){}
+    const D = this.def(); if (isObj(d)) for (const k in D) if (k in d && typeof d[k] === typeof D[k] && (d[k] !== null || D[k] === null)) D[k] = d[k];
+    if (isObj(d) && isObj(d.run)) D.run = d.run;
+    for (const k of Object.keys(D.crew)) if (!CREW[k] || !isObj(D.crew[k])) delete D.crew[k]; else D.crew[k] = Object.assign(newRec(), D.crew[k]);
+    if (!D.crew.mara) D.crew.mara = newRec();
+    D.team = (Array.isArray(D.team) ? D.team : []).filter((k, i, a) => D.crew[k] && a.indexOf(k) === i).slice(0, 5); if (!D.team.length) D.team = ['mara'];
+    if (D.harbor !== 'sugar') D.harbor = 'salt';
+    this.data = D; },
+  save(){ try{ localStorage.setItem(SAVEKEY, JSON.stringify(this.data)); }catch(e){} },
+};
+store.load();
+// A shore held in Saltgate Harbor itself is worth a little here (same site only; read, never written).
+function harborHonours(){ try{ const s = JSON.parse(localStorage.getItem('saltgate.v1')); return isObj(s) && isObj(s.won) ? Math.min(6, Object.keys(s.won).length) : 0; }catch(e){ return 0; } }
+
+/* ------------------------------------------------------------------ sound */
+const GAP = {sling:60, bomb:90, boom:80, deck:120, zap:90, bell:200, kill:55, leak:200, click:30, dart:90, lens:400};
+const Sfx = { ctx:null, last:{},
+  init(){ if (this.ctx) return; try{ const A = window.AudioContext || window.webkitAudioContext; this.ctx = new A(); this.out = this.ctx.createGain(); this.out.gain.value = .5; this.out.connect(this.ctx.destination); }catch(e){ this.ctx = null; } },
+  tone(f0, f1, dur, type, vol, delay){ const a = this.ctx, t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + .02); },
+  noise(dur, vol, freq){ const a = this.ctx, t = a.currentTime;
+    if (!this.nb){ const b = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = b; }
+    const s = a.createBufferSource(); s.buffer = this.nb; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+    const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur); },
+  play(k){ if (G.sim || !this.ctx || store.data.mute) return;
+    const now = performance.now(); if (now - (this.last[k] || 0) < (GAP[k] || 0)) return; this.last[k] = now;
+    try{ if (this.ctx.state === 'suspended') this.ctx.resume();
+      switch(k){
+        case 'sling': this.tone(620, 280, .06, 'square', .03); break;
+        case 'dart': this.tone(900, 500, .05, 'triangle', .035); break;
+        case 'bomb': this.tone(150, 55, .16, 'sine', .14); break;
+        case 'boom': this.noise(.28, .15, 700); break;
+        case 'deck': this.noise(.22, .18, 420); this.tone(110, 38, .28, 'sine', .18); break;
+        case 'zap': this.tone(1100, 180, .09, 'sawtooth', .04); break;
+        case 'bell': this.tone(392, 380, .5, 'sine', .07); this.tone(784, 770, .3, 'sine', .03); break;
+        case 'lens': this.tone(1400, 1500, .2, 'sine', .012); break;
+        case 'kill': this.tone(760, 980, .05, 'triangle', .045); break;
+        case 'leak': this.tone(170, 70, .35, 'sawtooth', .12); break;
+        case 'build': this.tone(440, 440, .07, 'triangle', .09); this.tone(660, 660, .1, 'triangle', .09, .07); break;
+        case 'up': [523, 659, 784].forEach((f, i) => this.tone(f, f, .09, 'triangle', .09, i * .06)); break;
+        case 'sell': this.tone(520, 300, .12, 'triangle', .08); break;
+        case 'no': this.tone(160, 140, .12, 'square', .05); break;
+        case 'click': this.tone(500, 500, .03, 'triangle', .05); break;
+        case 'wave': this.tone(196, 196, .45, 'sawtooth', .06); this.tone(294, 294, .45, 'sawtooth', .05, .12); break;
+        case 'boss': [98, 92, 87].forEach((f, i) => this.tone(f, f, .5, 'sawtooth', .1, i * .3)); break;
+        case 'level': [659, 784, 988, 1319].forEach((f, i) => this.tone(f, f, .1, 'triangle', .08, i * .07)); break;
+        case 'good': [523, 784].forEach((f, i) => this.tone(f, f, .14, 'triangle', .08, i * .1)); break;
+        case 'bad': [330, 247].forEach((f, i) => this.tone(f, f, .18, 'sawtooth', .06, i * .12)); break;
+        case 'thunder': this.noise(.5, .2, 500); break;
+        case 'win': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, f, .22, 'triangle', .1, i * .13)); break;
+        case 'lose': [392, 330, 262, 196].forEach((f, i) => this.tone(f, f, .28, 'sawtooth', .07, i * .18)); break;
+      } }catch(e){} }
+};
+
+/* ------------------------------------------------------------------ state */
+const newMods = () => ({rate:1, range:1, foeSp:1, foeHp:1, gold:1, count:1, armor:0, jam:0, wager:0});
+const G = { phase:'title', harbor:store.data.harbor, sim:false, seed:1, gold:0, lives:20, round:1, chap:0, water:null, rules:[], lanes:[], grid:[],
+  towers:[], foes:[], shots:[], fx:[], mines:[], crew:[], q:[], t:0, mods:newMods(), relics:[], ev:null, speed:1, paused:false, sel:null,
+  stats:{kills:0, leaks:0, earned:0, bosses:0}, free:{salt:0, up:0}, glob:null, route:0, turn:0, boltT:0, nextId:1, wave:null, queue:[], card:false,
+  picks:[], autoT:0, buffT:0, time:0, team:[], luck:0, flash:0 };
+const has = r => G.rules.indexOf(r) >= 0;
+const SUG = () => G.harbor === 'sugar';
+const nm = o => SUG() && o.sn ? o.sn : o.n;
+const colr = o => SUG() && o.scol ? o.scol : o.col;
+const saltWord = cap => SUG() ? (cap ? 'Sugar' : 'sugar') : (cap ? 'Salt' : 'salt');
+// tx(): the words a tower or crew member is described in, said the Sugar Harbor way there.
+const tx = s => SUG() && typeof s === 'string' ? s.replace(/\bSalts\b/g, 'Sugars').replace(/\bsalts\b/g, 'sugars').replace(/\bSalt Works\b/g, 'Sugar Works') : s;
+const rec = id => store.data.crew[id];
+const skOf = (id, k) => (rec(id) && rec(id).sk[k]) || 0;
+const starsOf = id => rec(id) ? Object.keys(rec(id).stars).length : 0;
+const onTeam = id => G.team.indexOf(id) >= 0;
+// sigSum(): what a crew member's own two skills add, by group (a aura, x action, m reach and slow, g the whole run).
+function sigSum(id, grp, key){ let s = 0; for (const g of CREW[id].sig){ const r = skOf(id, g.id); if (r && g[grp] && g[grp][key]) s += r * g[grp][key]; } return s; }
+const actP = (c, key) => (c.def.act[key] || 0) + sigSum(c.id, 'x', key);
+const unlocked = type => TOWERS[type].tier < START_TIERS + store.data.bosses;
+// bossFor(): the voyage's order of bosses: a gentler one first, then every other one once before any comes again.
+function bossFor(chap){ const R = mulberry(G.seed * 17 + 3), first = pickR(R, BKEYS.filter(k => BOSSES[k].easy)); return [first].concat(shuffleR(R, BKEYS.filter(k => k !== first)))[chap % BKEYS.length]; }
+function bondRank(team){ let s = 0; for (const id of team) s += rec(id) ? rec(id).lv : 0; let n = 0; while (n < BOND.length && s >= BOND[n]) n++; return {sum:s, rank:n, next:BOND[n] || null}; }
+// calcGlob(): everything that applies to the whole run: relics, the crew's bond, the skills that are not about place.
+function calcGlob(){
+  const g = {dmg:1, rate:1, range:1, gold:1, saltX:1, fitX:1, cost:1, tcost:1, ucost:1, deeds:1, crewSp:1, crewR:1, twin:false, tithe:0, luck:false};
+  const R = k => G.relics.indexOf(k) >= 0;
+  if (R('brass')) g.fitX = 1.5; if (R('cellar')) g.saltX = 1.4; if (R('pockets')) g.gold *= 1.25; if (R('lookout')) g.range *= 1.1;
+  if (R('drillbook')) g.rate *= 1.12; if (R('powder')) g.dmg *= 1.15; if (R('bell')) g.deeds *= 1.5; if (R('timber')) g.tcost = .85;
+  if (R('plans')) g.ucost *= .85; if (R('twin')) g.twin = true; if (R('legs')){ g.crewSp = 1.5; g.crewR = 1.2; } if (R('coin')) g.luck = true; if (R('tithe')) g.tithe = 30;
+  g.dmg *= 1 + .03 * bondRank(G.team).rank;
+  for (const id of G.team) for (const s of CREW[id].sig) if (s.g){ const r = skOf(id, s.id); if (r) for (const k in s.g) g[k] *= 1 + s.g[k] * r; }
+  if (G.team.length >= 5) g.deeds *= 1.1;
+  if (SUG()) g.gold *= 1.25;
+  G.glob = g;
+  for (const t of G.towers) calcStats(t);
+}
+
+/* ------------------------------------------------------------------ the shore: lanes, tiles */
+function mkLane(pts){ const P = pts.map(p => [p[0] + .5, p[1] + .5]), seg = []; let len = 0;
+  for (let i = 0; i < P.length - 1; i++){ const l = hyp(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); seg.push({x0:P[i][0], y0:P[i][1], x1:P[i + 1][0], y1:P[i + 1][1], l, at:len}); len += l; }
+  return {P, seg, len}; }
+function laneXY(L, d){ d = clamp(d, 0, L.len); for (const s of L.seg) if (d <= s.at + s.l){ const k = s.l ? (d - s.at) / s.l : 0; return [s.x0 + (s.x1 - s.x0) * k, s.y0 + (s.y1 - s.y0) * k]; }
+  const s = L.seg[L.seg.length - 1]; return [s.x1, s.y1]; }
+function waterFor(chap){
+  const mk = id => { const W = WATERS[id]; return {id, n:W.n, sn:W.sn, map:W.map, rules:W.rules.slice(), boss:W.boss, feat:W.feat, pal:W.pal, spal:W.spal, d:W.d, flip:false}; };
+  if (chap === 0) return mk('shallows');
+  const order = shuffleR(mulberry(G.seed * 31 + 7), ['fog', 'reef', 'storm', 'ice', 'deep']);
+  if (chap <= 5) return mk(order[chap - 1]);
+  const R = mulberry(G.seed + chap * 7919), w = mk(pickR(R, Object.keys(WATERS)));
+  const extra = ['fog', 'storm', 'ice', 'deep', 'giants', 'swarm'].filter(r => w.rules.indexOf(r) < 0);
+  w.rules.push(pickR(R, extra)); w.flip = R() < .5;
+  w.n = w.sn = 'Far Water ' + (chap - 5); w.far = true;
+  w.d = 'Uncharted. Two rules at once, and whatever lives here.';
+  return w;
+}
+function setMap(){
+  const W = G.water = waterFor(G.chap); G.rules = W.rules; W.boss = bossFor(G.chap);
+  const fl = p => W.flip ? [COLS - 1 - p[0], p[1]] : p;
+  G.lanes = MAPS[W.map].map(l => { const L = mkLane(l.map(fl)); L.air = mkLane([l.map(fl)[0], l.map(fl)[l.length - 1]]); return L; });
+  const g = G.grid = []; for (let r = 0; r < ROWS; r++){ g.push([]); for (let c = 0; c < COLS; c++) g[r].push(0); }
+  for (const L of G.lanes) for (const s of L.seg){ const n = Math.round(s.l); for (let i = 0; i <= n; i++){ const c = Math.round(s.x0 - .5 + (s.x1 - s.x0) * i / n), r = Math.round(s.y0 - .5 + (s.y1 - s.y0) * i / n);
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) g[r][c] = 1; } }
+  const end = G.lanes[0].P[G.lanes[0].P.length - 1]; G.beacon = {c:Math.floor(end[0]), r:Math.floor(end[1]), x:end[0], y:end[1]}; g[G.beacon.r][G.beacon.c] = 3;
+  const R = mulberry(G.seed + G.chap * 104729 + 5); let rocks = 0, tries = 0;
+  while (rocks < 5 && tries++ < 200){ const c = Math.floor(R() * COLS), r = Math.floor(R() * ROWS); if (g[r][c] === 0){ g[r][c] = 2; rocks++; } }
+  for (const L of G.lanes){ L.samples = []; for (let d = 0; d <= L.len; d += .5){ const p = laneXY(L, d); if (p[0] >= 0 && p[0] <= COLS && p[1] >= 0 && p[1] <= ROWS) L.samples.push({x:p[0], y:p[1], d}); } }
+  G.mines = []; G.bgDirty = true;
+}
+const inBoard = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
+const towerAt = (c, r) => G.towers.find(t => t.c === c && t.r === r);
+const canBuild = (c, r) => inBoard(c, r) && G.grid[r][c] === 0 && !towerAt(c, r);
+// autoPlace(): after sailing on, the crew set every tower down on the new shore where it sees the most channel.
+function autoPlace(){
+  const list = G.towers.slice().sort((a, b) => b.spent - a.spent); for (const t of list){ t.c = -9; t.r = -9; }
+  const order = list.filter(t => !t.S.support).concat(list.filter(t => t.S.support));
+  for (const t of order){ let best = null, bs = -1; const R = t.S.range * G.glob.range;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){ if (!canBuild(c, r)) continue; let s = 0; const x = c + .5, y = r + .5;
+      if (t.S.support){ for (const o of G.towers) if (o !== t && o.c >= 0 && hyp(o.x - x, o.y - y) <= R) s += 3; }
+      else for (const L of G.lanes) for (const p of L.samples) if (hyp(p.x - x, p.y - y) <= R) s++;
+      s += .01 * (ROWS - Math.abs(r - G.beacon.r)); if (s > bs){ bs = s; best = [c, r]; } }
+    if (best){ t.c = best[0]; t.r = best[1]; t.x = t.c + .5; t.y = t.r + .5; t.spots = null; t.tgt = null; } }
+  G.towers = G.towers.filter(t => t.c >= 0);
+}
+
+/* ------------------------------------------------------------------ towers: stats, costs, builds */
+function applyMod(S, m){ for (const k in m){ const v = m[k], b = k.slice(0, -1);
+  if (k.length > 2 && k.endsWith('X') && typeof v === 'number') S[b] *= v; else if (k.length > 2 && k.endsWith('A') && typeof v === 'number') S[b] = (S[b] || 0) + v; else S[k] = v; } }
+function calcStats(t){
+  const D = TOWERS[t.type], S = Object.assign({}, D.base), fx = G.glob ? G.glob.fitX : 1;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < t.lv[i]; j++) applyMod(S, D.tr[i].lv[j].m);
+  if (t.fit === 'barrel') S.range *= 1 + .2 * fx;
+  if (t.fit === 'winch'){ if (S.support) S.buff += .05 * fx; else S.rate *= 1 + .2 * fx; }
+  if (t.fit === 'heavy'){ if (S.support) S.dbuff = (S.dbuff || 0) + .08 * fx; else { S.dmg *= 1 + .25 * fx; S.half = true; } }
+  if (t.fit === 'hook'){ if (S.support) S.pay = (S.pay || 0) + 15 * fx; else S.hook = .4 * fx; }
+  if (t.fit === 'spy'){ S.sees = true; if (S.support) S.sig0 = true; else S.opener = fx; }
+  if (t.salt === 'sun') S.sees = true;
+  t.S = S; t.spots = null;
+}
+function mkTower(type, c, r){ const t = {id:G.nextId++, type, fam:TOWERS[type].fam, vetK:0, c, r, x:c + .5, y:r + .5, lv:[0, 0, 0], salt:null, fit:null, mode:0, cd:0, spent:0, kills:0, dealt:0, S:null, B:null,
+  n:0, heat:0, tgt:null, stun:0, jam:0, over:0, charged:0, iced:0, idle:9, spin:0, ang:0, dblT:0, dblF:null, againT:0, lit:true, flash:0, beams:null};
+  calcStats(t); t.B = newBuff(); return t; }
+const newBuff = () => ({dmg:1, rate:1, range:1, sees:false, gold:0, saltX:1, splash:1, shock:0, crit:0, boss:0, noStun:false, air:false, half:false, crewNear:false, lend:null});
+const towerCost = type => Math.round(TOWERS[type].cost * G.glob.cost * G.glob.tcost);
+const upCost = (t, i) => G.free.up > 0 ? 0 : Math.round(TOWERS[t.type].tr[i].lv[t.lv[i]].c * G.glob.cost * G.glob.ucost);
+const saltCost = () => G.free.salt > 0 ? 0 : Math.round(SALT_COST * G.glob.cost);
+const fitCost = () => Math.round(FIT_COST * G.glob.cost);
+function canUp(t, i){ if (t.lv[i] >= 3) return false; const lv = t.lv.slice(); lv[i]++; return lvOk(lv, G.glob.twin); }
+function buildKey(t){ return TKEYS.indexOf(t.type) + '.' + t.lv.join('') + '.' + (t.salt ? SKEYS.indexOf(t.salt) + 1 : 0) + '.' + (t.fit ? FKEYS.indexOf(t.fit) + 1 : 0); }
+function buildName(t){ const D = TOWERS[t.type]; let s = D.n; const m = [0, 1, 2].filter(i => t.lv[i] === 3).map(i => D.tr[i].lv[2].n);
+  if (m.length) s = m.join(' ') + ' ' + D.n; if (t.salt) s = nm(SALTS[t.salt]) + ' ' + s; return s; }
+function logBuild(t){ const k = buildKey(t); if (!store.data.builds[k]){ store.data.builds[k] = 1; G.newBuilds = (G.newBuilds || 0) + 1; } }
+function spend(n){ G.gold -= n; }
+function buyTower(type, c, r){ const cost = towerCost(type); if (!unlocked(type) || !canBuild(c, r) || G.gold < cost) return null;
+  spend(cost); const t = mkTower(type, c, r); t.spent = cost; G.towers.push(t); logBuild(t); G.buffT = 0; Sfx.play('build'); return t; }
+function buyUp(t, i){ if (!canUp(t, i)) return false; const c = upCost(t, i); if (G.gold < c) return false;
+  if (c === 0 && G.free.up > 0) G.free.up--; spend(c); t.spent += c; t.lv[i]++; calcStats(t); logBuild(t); G.buffT = 0; Sfx.play('up'); return true; }
+function buySalt(t, k){ if (t.salt === k) return false; const c = saltCost(); if (G.gold < c) return false;
+  if (c === 0 && G.free.salt > 0) G.free.salt--; spend(c); t.spent += c; t.salt = k; calcStats(t); logBuild(t); G.buffT = 0; Sfx.play('up'); return true; }
+function buyFit(t, k){ if (t.fit === k) return false; const c = fitCost(); if (G.gold < c) return false;
+  spend(c); t.spent += c; t.fit = k; calcStats(t); logBuild(t); G.buffT = 0; Sfx.play('up'); return true; }
+function sellTower(t){ G.gold += Math.round(t.spent * SELL); G.towers.splice(G.towers.indexOf(t), 1); G.mines = G.mines.filter(m => m.t !== t); G.buffT = 0; Sfx.play('sell'); }
+function moveTower(t, c, r){ if (G.phase !== 'build' || !canBuild(c, r)) return false; t.c = c; t.r = r; t.x = c + .5; t.y = r + .5; t.spots = null; t.tgt = null;
+  G.mines = G.mines.filter(m => m.t !== t); G.buffT = 0; Sfx.play('build'); return true; }
+
+/* ------------------------------------------------------------------ fx (pictures only; never read by the rules) */
+function fx(o){ if (G.sim || G.fx.length > 260) return; o.t = 0; G.fx.push(o); }
+const ring = (x, y, r, col, life) => fx({k:'ring', x, y, r, col, life:life || .35});
+const lineFx = (x0, y0, x1, y1, col, w, life) => fx({k:'line', x0, y0, x1, y1, col, w:w || .05, life:life || .12});
+const boltFx = (x0, y0, x1, y1, col) => fx({k:'bolt', x0, y0, x1, y1, col, life:.16, seed:Math.random() * 99});
+const textFx = (x, y, s, col) => fx({k:'txt', x, y, s, col, life:.8});
+function puff(x, y, col, n){ if (G.sim) return; for (let i = 0; i < n; i++){ const a = Math.random() * TAU, v = .6 + Math.random() * 1.4; fx({k:'dot', x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, col, life:.3 + Math.random() * .25}); } }
+function toast(s, ms){ if (G.sim) return; const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { e.hidden = true; }, ms || 2200); }
+
+/* ------------------------------------------------------------------ creatures */
+const foeHpBase = r => 20 * (1 + .2 * (r - 1)) * Math.pow(1.065, r - 1) * (r > 20 ? Math.pow(1.03, r - 20) : 1);
+const rem = f => (f.L.len - f.d) / f.L.len * f.GL.len;      // tiles of channel still to go (a flyer's straight line counts as its lane)
+const back = f => f.d * f.GL.len / f.L.len;
+const BOSS_HP = 32, MAX_LIVES = 30, RISE = 90;      // RISE: seconds into a round after which the tide hurries every creature along, so no round drags on
+function spawnFoe(type, li, d, o){ o = o || {};
+  const T = o.boss ? BOSSES[type] : FOES[type], GL = G.lanes[li], L = T.fly && !o.boss ? GL.air : GL;
+  const ruleHp = (has('giants') ? 2.4 : 1) * (has('swarm') ? .5 : 1);
+  const hp = o.hp != null ? o.hp : foeHpBase(G.round) * (o.boss ? BOSS_HP * (T.hpX || 1) : T.hp * ruleHp * (o.elite ? 7 : 1)) * G.mods.foeHp;
+  const gold = o.gold != null ? o.gold : o.boss ? 100 + 10 * G.round : Math.round(T.g * (1 + .025 * (G.round - 1)) * (o.elite ? 6 : 1) * (has('giants') ? 2.2 : 1) * (has('swarm') ? .5 : 1));
+  const f = {id:G.nextId++, type, T, boss:!!o.boss, elite:!!o.elite, part:false, li, GL, L, d:(d || 0) * L.len / GL.len, hp, max:hp, sp:T.sp * (has('swarm') && !o.boss ? 1.2 : 1), armor:T.armor || 0,
+    fly:!!T.fly, hidden:!!T.hidden, noslow:!!T.noslow, r:T.r * (o.elite ? 1.35 : 1) * (o.scale || 1), lives:o.boss ? 12 : (T.lives || 1) * (o.elite ? 2 : 1), gold,
+    x:0, y:0, slowA:0, slowT:0, chill:0, chillT:0, field:0, stun:0, burn:0, burnT:0, burnSrc:null, pois:0, poisT:0, poisN:0, poisSrc:null, bleed:0, bleedT:0, bleedSrc:null,
+    markT:0, markA:0, fence:0, searT:0, searA:0, shivT:0, shivA:0, breakT:0, revT:0, held:0, heldA:0, inv:0, open:null, ph:0, ck:{}, dark:false, under:false, gen:o.gen || 0,
+    veilT:0, wardT:0, wardA:0, hasteT:0, hasteX:0, guardT:0, guardX:1,
+    revive:!o.boss && !o.noRevive && (!!T.revive || (has('deep') && (G.nextId % 3 === 0))), wob:(G.nextId * 2.399) % TAU, dead:false};
+  const p = laneXY(f.L, f.d); f.x = p[0]; f.y = p[1];
+  G.foes.push(f); return f;
+}
+// spawnBoss(): most bosses are one creature; the Twins are two and the Shoal is a crowd that shares the boss's bar.
+function spawnBoss(id, li){
+  const T = BOSSES[id], tr = T.tr; G.bossOn = id; G.bossMax = 0; Sfx.play('boss');
+  if (tr.shoal){ const hp = foeHpBase(G.round) * BOSS_HP * G.mods.foeHp * 1.6 / tr.shoal, g = Math.max(1, Math.round((100 + 10 * G.round) / tr.shoal));
+    for (let i = 0; i < tr.shoal; i++){ const f = spawnFoe(id, li, 0, {boss:true, hp, gold:g}); f.boss = false; f.part = true; f.lives = 1; f.d = -i * .32; } return; }
+  const f = spawnFoe(id, li, 0, {boss:true});
+  if (tr.twin){ f.twin = true; const g = spawnFoe(id, li, 0, {boss:true, gold:0}); g.twin = true; g.d = -1.3; f.lives = g.lives = 7; }
+}
+const hiddenNow = f => (f.hidden || f.dark || f.veilT > 0) && f.revT <= 0;
+// A stun cannot be topped up and leaves a second in which the creature cannot be stunned again, and a shove takes back at most half
+// of the ground made since the last one, so nothing is ever held for good.
+function stunFoe(f, s){ if (f.stun > 0 || f.stunImm > 0) return; if (f.boss) s *= .3; f.stun = s; }
+function pushFoe(f, d){ if (f.boss) d *= f.T.tr.nopush ? 0 : .2; if (f.held > 0) d *= .3; if (d <= 0 || f.d <= 0) return;
+  const made = Math.max(0, f.d - (f.pushAt || 0)); f.d = Math.max(0, f.d - d * f.L.len / f.GL.len, f.d - made * .5); f.pushAt = f.d; }
+function slowFoe(f, a, s){ if (f.noslow || a <= 0) return; if (a >= f.slowA || f.slowT <= 0){ f.slowA = a; f.slowT = Math.max(f.slowT, s); } }
+function setBurn(f, b, src){ if (b > f.burn || f.burnT <= 0) f.burn = b; f.burnT = 3; f.burnSrc = src; }
+// hurt(): the one place health is taken. o.pierce ignores armor, o.half halves it; o.src is the tower, o.crew the crew member.
+function hurt(f, d, o){
+  if (f.dead || f.inv > 0 || f.under) return 0; o = o || {};
+  const amp = 1 + (f.markT > 0 ? f.markA : 0) + (f.searT > 0 ? f.searA : 0) + (f.poisT > 0 ? f.poisN * .03 : 0) + (f.shivT > 0 && f.slowT > 0 ? f.shivA : 0) + (f.held > 0 ? f.heldA : 0);
+  let ar = (f.armor + G.mods.armor + (f.wardT > 0 ? f.wardA : 0)) * (f.breakT > 0 ? .4 : 1); if (o.pierce) ar = 0; else if (o.half) ar *= .5;
+  d *= amp * (1 - Math.min(.85, Math.max(0, ar))) * (f.guardT > 0 ? f.guardX : 1);
+  f.hp -= d; if (o.src) o.src.dealt += d;
+  if (f.hp <= 0) kill(f, o.src, o.crew);
+  return d;
+}
+// strike(): a tower's hit. k is how much of a full hit this is (a beam's tick is a fraction), so traits and salts act at
+// the same pace on every tower. Every trait a tower can carry is read here.
+function strike(t, f, dmg, k){
+  if (f.dead) return; k = k || 1;
+  const S = t.S, B = t.B, salt = t.salt || B.lend, sx = (t.salt ? 1 : .5) * B.saltX * G.glob.saltX;
+  let d = dmg * B.dmg;
+  if (f.fly && S.vsAir) d *= S.vsAir;
+  if (f.boss){ if (S.boss) d *= 1 + S.boss; if (B.boss) d *= 1 + B.boss; }
+  if (S.vsArmor && f.armor > 0) d *= 1 + S.vsArmor;
+  if (S.fresh && f.hp >= f.max * .9) d *= 1 + S.fresh;
+  if (S.low && f.hp < f.max * .5) d *= 1 + S.low;
+  if (S.far || S.near){ const q = clamp(hyp(f.x - t.x, f.y - t.y) / (S.range * B.range), 0, 1); if (S.far) d *= 1 + S.far * q; if (S.near) d *= 1 + S.near * (1 - q); }
+  if (S.opener){ if (!f.open) f.open = {}; if (!f.open[t.id]){ f.open[t.id] = 1; d *= 1 + S.opener; } }
+  if (salt === 'sun' && Math.random() < .2){ d *= 1 + 1.5 * sx; if (k >= 1) textFx(f.x, f.y - f.r, '!', '#fff0a0'); }
+  if (B.crit && Math.random() < B.crit) d *= 2;
+  const per = d / k, o = {pierce:S.pierce, half:S.half || B.half, src:t};
+  hurt(f, d, o);
+  if (S.burst && k >= 1){ for (const g of G.foes) if (g !== f && !g.dead && (!g.fly || S.air || B.air) && hyp(g.x - f.x, g.y - f.y) < S.burst * B.splash + g.r) hurt(g, d * .4, o); ring(f.x, f.y, S.burst * B.splash, '#f5edd9', .2); }
+  if (f.dead) return;
+  if (B.shock && Math.random() < B.shock * k) stunFoe(f, .25);
+  if (S.slowHit) slowFoe(f, S.slowHit[0], S.slowHit[1]);
+  if (S.burnHit) setBurn(f, per * S.burnHit, t);
+  if (S.poisHit){ f.poisN = Math.min(5, f.poisN + k); f.pois = Math.max(f.pois, per * S.poisHit); f.poisT = 4; f.poisSrc = t; }
+  if (S.bleedHit){ f.bleed = Math.max(f.bleedT > 0 ? f.bleed : 0, per * S.bleedHit); f.bleedT = 3; f.bleedSrc = t; }
+  if (S.stunCh && Math.random() < S.stunCh * k) stunFoe(f, .4);
+  if (S.stunHit) stunFoe(f, S.stunHit);
+  if (S.shatterHit) f.breakT = S.shatterHit;
+  if (S.markHit){ f.searT = Math.max(f.searT, 2); f.searA = Math.max(f.searA, S.markHit); }
+  if (S.exec && !f.boss && f.hp < f.max * S.exec){ textFx(f.x, f.y - f.r, 'x', '#ff6074'); kill(f, t); return; }
+  if (!salt) return;
+  if (salt === 'ember') setBurn(f, per * .2 * sx, t);
+  else if (salt === 'frost'){ if (!f.noslow){ f.chill = Math.min(.5, .2 * sx); f.chillT = 2; if (Math.random() < .08 * k * sx) stunFoe(f, .7); } }
+  else if (salt === 'storm'){ let g = null, bd = 1.6; for (const q of G.foes) if (q !== f && !q.dead && !q.under){ const w = hyp(q.x - f.x, q.y - f.y); if (w < bd){ bd = w; g = q; } }
+    if (g){ hurt(g, d * .4 * sx, {pierce:S.pierce, src:t}); if (k >= 1 || Math.random() < .15) boltFx(f.x, f.y, g.x, g.y, colr(SALTS.storm)); } }
+  else if (salt === 'venom'){ f.poisN = Math.min(5, f.poisN + k); f.pois = Math.max(f.pois, per * .06 * sx); f.poisT = 4; f.poisSrc = t; }
+  else if (salt === 'tide') pushFoe(f, .12 * k * sx);
+}
+function splashHit(t, x, y, rad, dmg, o){ o = o || {}; rad *= t.B.splash; const air = o.air || t.B.air;
+  for (const f of G.foes){ if (f.dead || (f.fly && !air)) continue; const q = hyp(f.x - x, f.y - y) - f.r; if (q > rad) continue;
+    strike(t, f, dmg * (q < rad * .4 ? 1 : .6), 1);
+    if (!f.dead){ if (o.shatter) f.breakT = o.shatter; if (o.tar) slowFoe(f, o.tar, 2); if (o.stun) stunFoe(f, o.stun); if (o.fire) setBurn(f, dmg * .25, t); if (o.push) pushFoe(f, o.push);
+      if (o.bleed){ f.bleed = Math.max(f.bleedT > 0 ? f.bleed : 0, dmg * o.bleed); f.bleedT = 3; f.bleedSrc = t; } } }
+  ring(x, y, rad, o.col || '#ffb36b', .3); Sfx.play('boom');
+}
+function credit(f, t, c){
+  if (c) addDeeds(c, 2);
+  for (const m of G.crew){ if (m === c) continue; if ((t && hyp(t.x - m.x, t.y - m.y) <= m.R) || hyp(f.x - m.x, f.y - m.y) <= m.R) addDeeds(m, 1); }
+}
+function kill(f, t, c){
+  if (f.dead) return; f.dead = true; G.stats.kills++; if (t){ t.kills++; t.vetK++; }
+  let g = f.gold * G.mods.gold * G.glob.gold; if (t) g = g * (1 + t.B.gold + (t.S.hook || 0)) + (t.S.bounty || 0); if (f.markT > 0) g += f.fence;
+  if (has('ice') && !f.boss) g = 0; g = Math.round(g);
+  if (g > 0){ G.gold += g; G.stats.earned += g; textFx(f.x, f.y - .2, '+' + g, '#ffcb52'); }
+  credit(f, t, c); puff(f.x, f.y, colr(f.T), f.boss ? 26 : 6); Sfx.play('kill');
+  if (f.burnT > 0 && f.burnSrc){ ring(f.x, f.y, .9, '#ff7a3d', .3); for (const o of G.foes) if (!o.dead && o !== f && hyp(o.x - f.x, o.y - f.y) < .9 + o.r){ hurt(o, f.burn, {pierce:true, src:f.burnSrc}); if (!o.dead) setBurn(o, f.burn * .5, f.burnSrc); } }
+  if (t && t.S.wild){ ring(f.x, f.y, 1, '#ff9d3d', .3); for (const o of G.foes) if (!o.dead && o !== f && hyp(o.x - f.x, o.y - f.y) < 1 + o.r) hurt(o, Math.min(f.max * t.S.wild, t.S.dmg * t.B.dmg * 8), {pierce:true, src:t}); }
+  const at = back(f);
+  if (f.T.split) for (let i = 0; i < f.T.split; i++) spawnFoe('jell', f.li, Math.max(0, at - i * .25), {noRevive:true});
+  if (f.revive){ const z = spawnFoe(f.type, f.li, at, {hp:f.max * .5, gold:0, noRevive:true, elite:f.elite}); z.risen = true; z.inv = .6; ring(f.x, f.y, .5, '#8fa6ff', .5); }
+  if (f.boss){ const tr = f.T.tr;
+    if (tr.split && f.gen < tr.split) for (let i = 0; i < 2; i++){ const h = spawnFoe(f.type, f.li, Math.max(0, at - i * .5), {boss:true, hp:f.max * .45, gold:Math.round(f.gold * .3), gen:f.gen + 1, scale:f.gen ? .55 : .75}); h.sp = f.sp * 1.25; h.lives = f.gen ? 3 : 6; }
+    if (f.twin) for (const o of G.foes) if (o.twin && !o.dead){ o.hp = Math.min(o.max, o.hp + o.max * .5); o.sp *= 1.4; ring(o.x, o.y, 1, '#ff6074', .6); toast(nm(o.T) + ': the last twin rages'); }
+    G.flash = .5; }
+}
+function leak(f){
+  f.dead = true;
+  if (!f.boss && G.turn > 0){ G.turn--; ring(f.x, f.y, .6, '#f5edd9', .5); textFx(f.x, f.y - .3, 'Turned away', '#f5edd9'); return; }
+  if (f.boss && f.T.tr.hoard){ const g = Math.round(G.gold / 3); G.gold -= g; textFx(G.beacon.x, G.beacon.y - .9, '-' + g + ' gold', '#ffcb52'); }
+  G.lives -= f.lives; G.stats.leaks++; G.flash = .35; Sfx.play('leak'); textFx(G.beacon.x, G.beacon.y - .5, '-' + f.lives, '#ff6074');
+  if (G.lives <= 0){ G.lives = 0; endRun(); }
+}
+function every(f, key, s, dt){ f.ck[key] = (f.ck[key] || 0) + dt; if (f.ck[key] >= s){ f.ck[key] -= s; return true; } return false; }
+function brood(f, type, n, o){ for (let i = 0; i < n; i++) spawnFoe(type, f.li, Math.max(0, back(f) - .3 - i * .3), Object.assign({gold:1, noRevive:true}, o || {})); }
+function bossTick(f, dt){
+  const tr = f.T.tr, fr = f.hp / f.max, near = (o, R) => hyp(o.x - f.x, o.y - f.y) <= R;
+  if (tr.shed && f.ph < tr.shed.at.length && fr < tr.shed.at[f.ph]){ f.ph++; f.inv = 1.5; f.armor = Math.max(0, f.armor - .3); f.sp *= 1.25; ring(f.x, f.y, 1.2, '#ffcb52', .6); brood(f, tr.shed.type, tr.shed.n); }
+  if (tr.dark){ const c = (f.ck.dark = (f.ck.dark || 0) + dt) % tr.dark.every, was = f.dark; f.dark = c > tr.dark.every - tr.dark.len;
+    if (was && !f.dark){ f.d = Math.min(f.L.len - .05, f.d + tr.dark.lunge); brood(f, tr.dark.type, tr.dark.n); } }
+  if (tr.shriek && every(f, 'shriek', tr.shriek.every, dt)){ ring(f.x, f.y, tr.shriek.R, '#e9eef2', .6); Sfx.play('thunder'); for (const t of G.towers) if (!t.B.noStun && near(t, tr.shriek.R)) t.stun = Math.max(t.stun, tr.shriek.stun); }
+  if (tr.summon && every(f, 'summon', tr.summon.every, dt)) brood(f, tr.summon.type, tr.summon.n);
+  if (tr.ice) for (const t of G.towers) if (!t.B.noStun && t.salt !== 'ember' && near(t, tr.ice)) t.iced = .5;
+  if (tr.calve){ const step = Math.floor((1 - fr) * 10); if (step > (f.calved || 0)){ f.calved = step; brood(f, tr.calve.type, tr.calve.n, {gold:2}); } }
+  if (tr.dive){ const c = (f.ck.dive = (f.ck.dive || 0) + dt) % tr.dive.every, was = f.under; f.under = c > tr.dive.every - tr.dive.len; if (f.under) f.hp = Math.min(f.max, f.hp + f.max * tr.dive.heal * dt);
+    if (was && !f.under){ ring(f.x, f.y, 1, '#5f78c4', .5); brood(f, tr.dive.type, tr.dive.n); } }
+  if (tr.rage && !f.raged && fr < tr.rage.at){ f.raged = true; f.sp *= tr.rage.x; toast(nm(f.T) + ' rages'); }
+  if (tr.regen && f.burnT <= 0 && f.poisT <= 0) f.hp = Math.min(f.max, f.hp + f.max * tr.regen * dt);
+  if (tr.mend) for (const o of G.foes) if (o !== f && !o.dead && !o.boss && o.healAt !== G.time && near(o, tr.mend.R)){ o.healAt = G.time; o.hp = Math.min(o.max, o.hp + o.max * tr.mend.x * dt); }
+  if (tr.ward) for (const o of G.foes) if (o !== f && !o.dead && near(o, tr.ward.R)){ o.wardT = .3; o.wardA = tr.ward.armor; }
+  if (tr.haste) for (const o of G.foes) if (o !== f && !o.dead && near(o, tr.haste.R)){ o.hasteT = .3; o.hasteX = tr.haste.x; }
+  if (tr.veil) for (const o of G.foes) if (o !== f && !o.dead && near(o, tr.veil)) o.veilT = .3;
+  if (tr.guard){ const c = (f.ck.guard = (f.ck.guard || 0) + dt) % tr.guard.every; f.guardT = c > tr.guard.every - tr.guard.len ? .1 : 0; f.guardX = tr.guard.x; }
+  if (tr.blink && every(f, 'blink', tr.blink.every, dt)){ ring(f.x, f.y, .6, colr(f.T), .4); f.d = Math.min(f.L.len - .05, f.d + tr.blink.d); }
+  if (tr.quicken) f.sp += f.T.sp * tr.quicken * dt;
+  if (tr.jam && every(f, 'jam', tr.jam.every, dt)){ let t = null; for (const o of G.towers) if (!o.S.support && o.jam <= 0 && (!t || o.dealt > t.dealt)) t = o; if (t && !t.B.noStun){ t.jam = tr.jam.len; ring(t.x, t.y, .6, '#c98f5a', .5); } }
+  if (tr.hush && every(f, 'hush', tr.hush.every, dt)){ G.hushT = tr.hush.len; ring(f.x, f.y, 3, '#70d4ff', .8); toast('The crew are spellbound'); }
+  if (tr.hoard){ const step = Math.floor((1 - fr) * 20); if (step > (f.hoarded || 0)){ const g = (step - (f.hoarded || 0)) * (6 + G.round); f.hoarded = step; G.gold += g; G.stats.earned += g; textFx(f.x, f.y - .4, '+' + g, '#ffcb52'); } }
+}
+function updFoe(f, dt){
+  if (f.inv > 0) f.inv -= dt;
+  if (f.burnT > 0){ f.burnT -= dt; hurt(f, f.burn * dt, {pierce:true, src:f.burnSrc}); if (f.dead) return; }
+  if (f.poisT > 0){ f.poisT -= dt; hurt(f, f.pois * f.poisN * dt, {pierce:true, src:f.poisSrc}); if (f.dead) return; if (f.poisT <= 0){ f.poisN = 0; f.pois = 0; } }
+  if (f.bleedT > 0){ f.bleedT -= dt; hurt(f, f.bleed * dt, {pierce:true, src:f.bleedSrc}); if (f.dead) return; }
+  if (f.slowT > 0) f.slowT -= dt; if (f.chillT > 0) f.chillT -= dt; if (f.markT > 0) f.markT -= dt; if (f.searT > 0){ f.searT -= dt; if (f.searT <= 0) f.searA = 0; } if (f.shivT > 0) f.shivT -= dt;
+  if (f.breakT > 0) f.breakT -= dt; if (f.revT > 0) f.revT -= dt; if (f.veilT > 0) f.veilT -= dt; if (f.wardT > 0) f.wardT -= dt; if (f.hasteT > 0) f.hasteT -= dt;
+  if (f.T.heal && f.burnT <= 0) for (const o of G.foes) if (o !== f && !o.dead && !o.boss && o.hp < o.max && o.healAt !== G.time && hyp(o.x - f.x, o.y - f.y) < 1.3){ o.healAt = G.time; o.hp = Math.min(o.max, o.hp + o.max * f.T.heal * dt); }
+  if (f.boss) bossTick(f, dt);
+  let v = 0;
+  if (f.stunImm > 0) f.stunImm -= dt; if (f.holdImm > 0) f.holdImm -= dt;
+  if (f.stun > 0){ f.stun -= dt; if (f.stun <= 0) f.stunImm = 1; } else if (f.held > 0 && !f.boss){ f.held -= dt; if (f.held <= 0) f.holdImm = 2; }
+  else { if (f.held > 0) f.held -= dt;
+    let sl = 0; if (!f.noslow){ sl = 1 - (1 - (f.slowT > 0 ? f.slowA : 0)) * (1 - (f.chillT > 0 ? f.chill : 0)) * (1 - f.field) * (1 - (f.boss && f.held > 0 ? .3 : 0)); if (has('ice')) sl *= .5; if (f.boss) sl *= .5; sl = Math.min(.7, sl); }
+    v = f.sp * G.mods.foeSp * (SUG() ? 1.15 : 1) * (1 - sl) * (f.under ? .6 : 1) * (f.hasteT > 0 ? 1 + f.hasteX : 1) * (G.t > RISE ? 1 + (G.t - RISE) * .015 : 1); }
+  f.d += v * dt * f.L.len / f.GL.len;
+  const p = laneXY(f.L, f.d); f.x = p[0]; f.y = p[1];
+  if (f.d >= f.L.len) leak(f);
+}
+
+/* ------------------------------------------------------------------ towers: aim and fire (one routine per kind) */
+const MODES = ['First', 'Strong', 'Last', 'Close'];
+function sees(t, f){ if (f.dead || f.under || f.d < 0) return false; if (f.fly && !(t.S.air || t.B.air)) return false; if (hiddenNow(f) && !(t.S.sees || t.B.sees)) return false; return true; }
+function targets(t){
+  const R = t.S.range * t.B.range, out = [];
+  for (const f of G.foes) if (sees(t, f) && hyp(f.x - t.x, f.y - t.y) <= R + f.r) out.push(f);
+  if (out.length > 1){ const m = t.mode;
+    out.sort(m === 0 ? (a, b) => rem(a) - rem(b) : m === 1 ? (a, b) => b.hp - a.hp : m === 2 ? (a, b) => rem(b) - rem(a) : (a, b) => hyp(a.x - t.x, a.y - t.y) - hyp(b.x - t.x, b.y - t.y)); }
+  return out;
+}
+function shoot(t, f, kind, dmg, o){ const p = Object.assign({k:kind, t, f, x:t.x, y:t.y, tx:f.x, ty:f.y, dmg, v:kind === 'shell' ? 6 : 11}, o || {}); G.shots.push(p); return p; }
+const blastOpts = S => ({air:S.air, shatter:S.shatter, fire:S.fire, tar:S.tar, stun:S.bstun, push:S.bpush});
+function arrive(p){
+  const t = p.t, S = t && t.S;
+  if (p.k === 'stone' || p.k === 'dart'){ const f = p.f; if (!f || f.dead) return;
+    strike(t, f, p.dmg, 1); if (p.stun && !f.dead) stunFoe(f, p.stun);
+    if (S.flare && !f.dead){ f.revT = 3; f.searT = 3; f.searA = Math.max(f.searA, S.flare); }
+    if (p.bounce > 0){ const seen = p.seen || [f.id]; let g = null, bd = 1.7; for (const o of G.foes) if (seen.indexOf(o.id) < 0 && sees(t, o)){ const q = hyp(o.x - f.x, o.y - f.y); if (q < bd){ bd = q; g = o; } }
+      if (g){ seen.push(g.id); const q = shoot(t, g, 'stone', p.dmg * .7, {bounce:p.bounce - 1, seen}); q.x = f.x; q.y = f.y; } } }
+  else if (p.k === 'shell'){ splashHit(t, p.tx, p.ty, S.splash, p.dmg, blastOpts(S));
+    if (S.cluster) for (let i = 0; i < S.cluster; i++){ const a = Math.random() * TAU, q = shoot(t, {x:p.tx + Math.cos(a) * .8, y:p.ty + Math.sin(a) * .8}, 'bomblet', p.dmg * .4); q.x = p.tx; q.y = p.ty; q.f = null; } }
+  else if (p.k === 'bomblet') splashHit(t, p.tx, p.ty, .55, p.dmg, {air:S.air});
+  else if (p.k === 'cbomb'){ const c = p.c;
+    for (const f of G.foes) if (!f.dead && !f.fly && hyp(f.x - p.tx, f.y - p.ty) < p.rad + f.r){ hurt(f, p.dmg, {crew:c}); if (!f.dead){ if (p.stun) stunFoe(f, p.stun); if (p.burn) setBurn(f, p.dmg * .2 * p.burn, null); } }
+    ring(p.tx, p.ty, p.rad, '#ff8a3d', .3); Sfx.play('boom'); }
+}
+const FIRE = {
+  sling(t, L){ const S = t.S; t.n++; const crack = S.crack && t.n % S.crack === 0; const n = Math.min(L.length, S.multi || 1);
+    for (let i = 0; i < n; i++) shoot(t, L[i], 'stone', S.dmg * (crack ? 3 : 1), {stun:crack ? .6 : 0, bounce:S.bounce || 0}); Sfx.play('sling'); },
+  bomb(t, L){ const f = L[0]; const p = shoot(t, f, 'shell', t.S.dmg); p.f = null; p.tx = f.x; p.ty = f.y; Sfx.play('bomb'); },
+  deck(t, L, again){ const S = t.S, f = L[0]; const dmg = S.dmg * (again ? S.dbl : 1), R = S.range * t.B.range;
+    const big = g => dmg + (S.giant ? Math.min(g.max * (g.boss ? S.giant / 5 : S.giant), dmg * 2) : 0);
+    if (S.thru){ const a = Math.atan2(f.y - t.y, f.x - t.x), ex = t.x + Math.cos(a) * R, ey = t.y + Math.sin(a) * R;
+      for (const g of G.foes){ if (!sees(t, g)) continue; const u = clamp(((g.x - t.x) * (ex - t.x) + (g.y - t.y) * (ey - t.y)) / (R * R), 0, 1); if (hyp(g.x - (t.x + (ex - t.x) * u), g.y - (t.y + (ey - t.y) * u)) < g.r + .18) strike(t, g, big(g), 1); }
+      lineFx(t.x, t.y, ex, ey, '#f5edd9', .07, .16); }
+    else { strike(t, f, big(f), 1); lineFx(t.x, t.y, f.x, f.y, '#f5edd9', .06, .14); }
+    t.ang = Math.atan2(f.y - t.y, f.x - t.x); Sfx.play('deck');
+    if (S.dbl && !again) t.dblT = .25; },
+  flail(t, L){ const S = t.S; for (const f of L){ strike(t, f, S.dmg, 1); if (f.dead) continue; if (S.bleed){ f.bleed = Math.max(f.bleedT > 0 ? f.bleed : 0, S.dmg * t.B.dmg * S.bleed); f.bleedT = 3; f.bleedSrc = t; } if (S.drag) pushFoe(f, S.drag); }
+    t.flash = .15; },
+  bell(t, L){ const S = t.S; t.n++; const knell = S.knell && t.n % S.knell === 0;
+    for (const f of L){ slowFoe(f, S.slow, S.slowT); if (S.shiver){ f.shivT = S.slowT; f.shivA = S.shiver; } if (S.markToll){ f.searT = Math.max(f.searT, S.slowT); f.searA = Math.max(f.searA, S.markToll); }
+      strike(t, f, S.dmg, 1); if (f.dead) continue; if (S.dirge) hurt(f, Math.min(f.max * (f.boss ? S.dirge / 8 : S.dirge), (S.dmg + 6) * t.B.dmg * 400 * S.dirge), {pierce:true, src:t}); if (f.dead) continue; if (S.peal) pushFoe(f, S.peal); if (knell) stunFoe(f, 1); }
+    ring(t.x, t.y, S.range * t.B.range, knell ? '#f5edd9' : TOWERS[t.type].col, .45); Sfx.play('bell'); },
+  spark(t, L){ const S = t.S; let f = L[0], dmg = S.dmg * (S.cap && t.idle >= 2 ? S.cap : 1), px = t.x, py = t.y; const seen = [], n = (S.chain || 1);
+    for (let i = 0; i < n && f; i++){ seen.push(f.id); boltFx(px, py, f.x, f.y, '#ffd84a'); px = f.x; py = f.y; strike(t, f, dmg, 1); if (i === 0 && S.stun && !f.dead) stunFoe(f, S.stun); dmg *= S.fall;
+      let g = null, bd = 1.8; for (const o of G.foes) if (seen.indexOf(o.id) < 0 && sees(t, o)){ const q = hyp(o.x - px, o.y - py); if (q < bd){ bd = q; g = o; } } f = g; }
+    Sfx.play('zap'); },
+  rack(t, L, again){ const S = t.S; if (!again) t.n++; for (let i = 0; i < S.darts; i++){ const p = shoot(t, L[i % L.length], 'dart', S.dmg); p.x += (Math.random() - .5) * .3; p.y += (Math.random() - .5) * .3; }
+    Sfx.play('dart'); if (S.barrage && !again && t.n % S.barrage === 0) t.againT = .2; },
+};
+function mineSpots(t){ const R = t.S.range * t.B.range, out = []; for (let li = 0; li < G.lanes.length; li++) for (const p of G.lanes[li].samples) if (hyp(p.x - t.x, p.y - t.y) <= R && hyp(p.x - G.beacon.x, p.y - G.beacon.y) > .6) out.push({x:p.x, y:p.y, li}); return out; }
+function layMine(t){ const S = t.S; if (!t.spots) t.spots = mineSpots(t); if (!t.spots.length) return false;
+  let mine = 0; for (const m of G.mines) if (m.t === t) mine++; if (mine >= S.max) return false;
+  const live = has('shift') ? t.spots.filter(s => s.li === G.route) : t.spots; const pool = live.length ? live : t.spots;
+  for (let n = 0; n < (S.pair ? 2 : 1) && mine < S.max; n++, mine++){ let best = null, bs = -1;
+    for (let i = 0; i < 4; i++){ const s = pool[Math.floor(Math.random() * pool.length)]; let near = 9; for (const m of G.mines) near = Math.min(near, hyp(m.x - s.x, m.y - s.y)); if (near > bs){ bs = near; best = s; } }
+    G.mines.push({x:best.x + (Math.random() - .5) * .3, y:best.y + (Math.random() - .5) * .3, t, arm:.5}); }
+  return true; }
+function updTower(t, dt){
+  if (t.flash > 0) t.flash -= dt; if (t.over > 0) t.over -= dt; if (t.charged > 0) t.charged -= dt; if (t.iced > 0) t.iced -= dt;
+  if (t.stun > 0){ t.stun -= dt; if (t.stun <= 0 && t.struck){ t.struck = false; t.charged = 6; } t.beams = null; return; }
+  if (t.jam > 0){ t.jam -= dt; t.beams = null; return; }
+  const S = t.S; if (S.support) return;
+  const rate = S.rate * t.B.rate * (t.over > 0 ? 1.5 : 1) * (t.charged > 0 ? 1.6 : 1) * (t.iced > 0 ? .4 : 1) * (S.whirl ? 1 + Math.min(1, t.spin) : 1) * (G.rallyT > 0 ? 1 + G.rallyA : 1);
+  if (t.fam === 'lens'){ t.cd -= dt; if (t.cd <= 0 || !t.tgt || !t.tgt.length || t.tgt[0].dead){ t.cd = .15; const L = targets(t); const old = t.tgt && t.tgt[0]; t.tgt = L.slice(0, S.beams); if (!L.length || L[0] !== old) t.heat *= (S.keep || 0); }
+    if (!t.tgt.length){ t.beams = null; return; }
+    const R = S.range * t.B.range; t.heat = Math.min(1, t.heat + dt / 3); const mult = 1 + (S.ramp - 1) * t.heat; t.beams = [];
+    for (let i = 0; i < t.tgt.length; i++){ const f = t.tgt[i]; if (!sees(t, f) || hyp(f.x - t.x, f.y - t.y) > R + f.r + .2) continue;
+      strike(t, f, S.dmg * mult * rate * (i ? S.beamPct : 1) * dt, dt); if (S.sear && !f.dead){ f.searT = Math.max(f.searT, .5); f.searA = Math.max(f.searA, S.sear); } t.beams.push([f.x, f.y, mult]); }
+    if (t.beams.length) Sfx.play('lens'); return; }
+  if (t.dblT > 0){ t.dblT -= dt; if (t.dblT <= 0){ const L = targets(t); if (L.length) FIRE.deck(t, L, true); } }
+  if (t.againT > 0){ t.againT -= dt; if (t.againT <= 0){ const L = targets(t); if (L.length) FIRE.rack(t, L, true); } }
+  t.cd -= dt * rate;
+  if (t.fam === 'mine'){ if (t.cd <= 0){ if (G.phase === 'wave' && layMine(t)) t.cd = 1; else t.cd = .1; } return; }
+  if (t.cd <= 0){ const L = targets(t);
+    if (L.length){ FIRE[t.fam](t, L); t.cd += 1; if (t.cd < 0) t.cd = 0; if (S.lucky && Math.random() < S.lucky) t.cd = .08; t.idle = 0; if (S.whirl) t.spin += .1 / rate; if (L[0] && t.fam !== 'deck') t.ang = Math.atan2(L[0].y - t.y, L[0].x - t.x); }
+    else { t.cd = 0; t.idle += dt; if (S.whirl) t.spin = Math.max(0, t.spin - dt * .5); } }
+  else t.idle += dt;
+}
+function updMines(dt){
+  for (const m of G.mines){ if (m.arm > 0){ m.arm -= dt; continue; }
+    let go = m.trip; if (!go) for (const f of G.foes) if (!f.dead && !f.fly && !f.under && hyp(f.x - m.x, f.y - m.y) < f.r + .22){ go = true; break; }
+    if (go){ m.dead = true; const S = m.t.S; splashHit(m.t, m.x, m.y, S.splash, S.dmg, {tar:S.tar, stun:S.mstun, fire:S.fire, bleed:S.bleedM, col:'#ff8a3d'});
+      if (S.chainM) for (const o of G.mines) if (!o.dead && o !== m && hyp(o.x - m.x, o.y - m.y) < 1.3){ o.trip = true; o.arm = Math.min(o.arm, .12); } } }
+  if (G.mines.some(m => m.dead)) G.mines = G.mines.filter(m => !m.dead);
+}
+function updShots(dt){
+  for (const p of G.shots){ if (p.f && !p.f.dead){ p.tx = p.f.x; p.ty = p.f.y; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, q = hyp(dx, dy), st = p.v * dt;
+    if (q <= st){ p.done = true; arrive(p); } else { p.x += dx / q * st; p.y += dy / q * st; } }
+  if (G.shots.some(p => p.done)) G.shots = G.shots.filter(p => !p.done);
+}
+// recalcBuffs(): what each tower gains from where it stands: support towers, bells, crew, the fog, the round's card.
+function recalcBuffs(){
+  const g = G.glob, M = G.mods;
+  for (const t of G.towers){ const B = t.B = newBuff(); B.dmg = 0; B.rate = 0; B.range = 0; t.lit = true; }
+  for (const f of G.foes) f.field = 0;
+  for (const c of G.crew) c.fast = 0;
+  for (const c of G.crew){ const D = c.def, pw = c.pw, a = D.aura, id = c.id, av = k => (a[k] || 0) * pw + sigSum(id, 'a', k);
+    for (const t of G.towers){ if (hyp(t.x - c.x, t.y - c.y) > c.R) continue; const B = t.B; B.crewNear = true;
+      B.dmg += av('dmg') + .03 * skOf(id, 'keen'); B.rate += av('rate') + .03 * skOf(id, 'drill'); B.range += av('range') + .03 * skOf(id, 'far');
+      B.gold += av('gold') + .06 * skOf(id, 'find'); B.saltX += av('salt'); B.splash += av('splash'); B.shock += av('shock'); B.crit += av('crit'); B.boss += av('boss');
+      if (a.sees) B.sees = true; if (a.noStun) B.noStun = true; if (a.air) B.air = true; if (a.half) B.half = true; }
+    if (D.field){ const fl = Math.min(.6, D.field * pw + sigSum(id, 'm', 'field')); for (const f of G.foes) if (!f.dead && hyp(f.x - c.x, f.y - c.y) <= c.R) f.field = Math.max(f.field, fl); }
+    if (a.crew) for (const o of G.crew) if (o !== c && hyp(o.x - c.x, o.y - c.y) <= c.R) o.fast = Math.max(o.fast, a.crew * pw); }
+  for (const s of G.towers){ const S = s.S;
+    if (S.support){ const R = S.range * (1 + s.B.range) * g.range * M.range;
+      for (const t of G.towers){ if (t === s || hyp(t.x - s.x, t.y - s.y) > R) continue; const B = t.B; B.rate += S.buff || 0; B.dmg += S.dbuff || 0; B.range += S.rbuff || 0; if (S.trade) B.gold += S.trade;
+        if (S.sig0) B.sees = true; if (S.halfAura) B.half = true; if (S.airAura) B.air = true; if (S.saltAura) B.saltX += S.saltAura; if (s.salt && !t.salt && !t.S.support) B.lend = s.salt; }
+      if (S.crewAura) for (const c of G.crew) if (hyp(c.x - s.x, c.y - s.y) <= R) c.fast = Math.max(c.fast, S.crewAura); }
+    else if (S.echo){ const R = S.range * (1 + s.B.range) * g.range * M.range; for (const t of G.towers) if (t !== s && hyp(t.x - s.x, t.y - s.y) <= R) t.B.rate += S.echo; } }
+  const fog = has('fog');
+  for (const t of G.towers){ const B = t.B, S = t.S; if (S.crewX && B.crewNear) B.dmg += S.crewX; if (S.vet) B.dmg += Math.min(.6, S.vet * t.vetK);
+    B.dmg = (1 + B.dmg) * g.dmg; B.rate = (1 + B.rate) * g.rate * M.rate; B.range = (1 + B.range) * g.range * M.range;
+    if (fog){ let lit = S.sees || B.sees || B.crewNear; if (!lit) for (const c of G.crew) if (hyp(t.x - c.x, t.y - c.y) <= 2.5 * (c.def.aura.sees ? 1.4 : 1)){ lit = true; break; } t.lit = !!lit; if (!lit) B.range *= .7; } }
+}
+
+/* ------------------------------------------------------------------ crew on the board */
+function mkCrew(id, i){ const D = CREW[id]; const c = {id, def:D, x:G.beacon.x + Math.cos(i * 1.26) * .8, y:G.beacon.y - .3 + Math.sin(i * 1.26) * .5, tx:0, ty:0, mode:'roam', cd:1 + i * .4, think:0, n:0, run:0, fast:0, R:1.8, pw:1, bob:i, face:1};
+  c.x = clamp(c.x, .3, COLS - .3); c.y = clamp(c.y, .3, ROWS - .3); c.tx = c.x; c.ty = c.y; crewStats(c); return c; }
+function crewStats(c){ const P = rec(c.id); c.pw = (1 + .03 * (P.lv - 1)) * (1 + .08 * starsOf(c.id));
+  c.R = c.def.R * (1 + .12 * skOf(c.id, 'wide')) * (1 + sigSum(c.id, 'm', 'R')) * G.glob.crewR; }
+const crewDmg = (c, base) => base * (1 + .1 * (rec(c.id).lv - 1)) * (1 + .08 * starsOf(c.id)) * (1 + .25 * skOf(c.id, 'hard')) * (1 + .1 * (G.round - 1));
+function addDeeds(c, n){ const P = rec(c.id); n *= G.glob.deeds * (1 + .15 * skOf(c.id, 'learn')); P.deeds += n; P.total += n; c.run += n;
+  while (P.deeds >= need(P.lv)){ P.deeds -= need(P.lv); P.lv++; crewStats(c); if (P.lv % 2 === 0) G.picks.push(c.id); toast(c.def.n + ' reached level ' + P.lv); Sfx.play('level'); ring(c.x, c.y, .8, '#74e09b', .6); G.crewDirty = true; }
+  if (c.run >= 300) star(c.id, 'd300'); if (P.lv >= 5) star(c.id, 'l5'); if (P.lv >= 15) star(c.id, 'l15'); }
+function star(id, k){ const P = rec(id); if (!P || P.stars[k]) return; P.stars[k] = 1; const c = G.crew.find(m => m.id === id); if (c) crewStats(c); toast(CREW[id].n + ' earned a star: ' + STARS.find(s => s.id === k).n); G.crewDirty = true; }
+function roamTarget(c){
+  const i = G.crew.indexOf(c), n = G.crew.length; let px, py;
+  const alive = G.foes.filter(f => !f.dead && f.d > 0);
+  if (alive.length){ alive.sort((a, b) => rem(a) - rem(b)); const f = alive[Math.min(alive.length - 1, Math.floor(i * alive.length / n))];
+    if (c.def.path || !G.towers.length){ px = f.x; py = f.y; }
+    else { let best = null, bd = 1e9; for (const t of G.towers){ const q = hyp(t.x - f.x, t.y - f.y); if (q < bd){ bd = q; best = t; } } px = best.x; py = best.y; } }
+  else { const ts = G.towers.slice().sort((a, b) => b.spent - a.spent); const t = ts.length ? ts[i % ts.length] : null; if (t){ px = t.x; py = t.y; } else { px = G.beacon.x; py = G.beacon.y - .6; } }
+  c.tx = clamp(px + Math.cos(i * 2.4) * .32, .3, COLS - .3); c.ty = clamp(py + Math.sin(i * 2.4) * .32, .3, ROWS - .3);
+}
+// doAct(): a crew member's own action. Every number comes through actP(), so a learned skill changes it.
+function doAct(c){
+  const a = c.def.act, pw = c.pw, P = k => actP(c, k), ok = f => !f.dead && !f.under && f.d >= 0, inR = (f, R) => hyp(f.x - c.x, f.y - c.y) <= R + f.r;
+  const strongest = (n, R, extra) => G.foes.filter(f => ok(f) && inR(f, R) && (!extra || extra(f))).sort((p, q) => (q.boss ? 1e12 : q.hp) - (p.boss ? 1e12 : p.hp)).slice(0, n);
+  const nearest = (R, extra) => { let f = null, bd = R; for (const o of G.foes) if (ok(o) && (!extra || extra(o))){ const q = hyp(o.x - c.x, o.y - c.y); if (q < bd){ bd = q; f = o; } } return f; };
+  if (a.k === 'shot'){ const f = a.pick === 'strong' ? strongest(1, P('range'), o => !hiddenNow(o))[0] : nearest(P('range'), o => !hiddenNow(o)); if (!f) return false;
+    c.n++; const cr = P('crit'); hurt(f, crewDmg(c, P('dmg')) * (cr && c.n % 4 === 0 ? 2 + cr : 1) * (f.fly ? 1 + P('airX') : 1), {crew:c, pierce:a.pierce}); lineFx(c.x, c.y - .15, f.x, f.y, '#f5edd9', .03, .1); Sfx.play('sling'); return true; }
+  if (a.k === 'tune'){ let t = null, bd = c.R; for (const o of G.towers) if (!o.S.support && o.over <= 0){ const q = hyp(o.x - c.x, o.y - c.y); if (q < bd){ bd = q; t = o; } } if (!t || !G.foes.length) return false;
+    t.over = P('dur'); t.stun = 0; t.jam = 0; ring(t.x, t.y, .5, '#74e09b', .5); return true; }
+  if (a.k === 'flare'){ if (!G.foes.some(f => !f.dead && hiddenNow(f))) return false; const sc = P('burn');
+    for (const f of G.foes) if (!f.dead && hiddenNow(f)){ f.revT = P('dur') * pw; if (sc) setBurn(f, crewDmg(c, 4) * sc, null); }
+    ring(c.x, c.y, 3, '#ffcb52', .7); return true; }
+  if (a.k === 'hold'){ const L = strongest(1 + P('n'), P('range'), f => !f.fly && f.held <= 0 && !(f.holdImm > 0)); if (!L.length) return false;
+    for (const f of L){ f.held = P('dur') * pw; f.heldA = P('amp'); hurt(f, crewDmg(c, P('dmg')), {crew:c}); if (!f.dead && P('pull')) pushFoe(f, P('pull')); lineFx(c.x, c.y - .1, f.x, f.y, c.def.col, .05, .3); } return true; }
+  if (a.k === 'ebb'){ let any = false; for (const f of G.foes) if (ok(f) && !f.fly && inR(f, P('range'))){ pushFoe(f, P('push') * pw); any = true; } if (!any) return false; ring(c.x, c.y, P('range'), '#70d4ff', .6); return true; }
+  if (a.k === 'daze'){ let any = false; for (const f of G.foes) if (ok(f) && !f.fly && inR(f, P('range'))){ stunFoe(f, P('dur') * pw); any = true; } if (!any) return false; ring(c.x, c.y, P('range'), '#c98f5a', .6); return true; }
+  if (a.k === 'cloud'){ let any = false; for (const f of G.foes) if (ok(f) && inR(f, P('range'))){ f.pois = Math.max(f.pois, crewDmg(c, P('dmg'))); f.poisN = Math.max(f.poisN, 2); f.poisT = 4; f.poisSrc = null; any = true; } if (!any) return false; ring(c.x, c.y, P('range'), '#9be36b', .7); return true; }
+  if (a.k === 'bomb'){ const f = nearest(P('range'), o => !o.fly); if (!f) return false;
+    G.shots.push({k:'cbomb', c, t:null, f:null, x:c.x, y:c.y, tx:f.x, ty:f.y, dmg:crewDmg(c, P('dmg')), v:6, rad:P('splash'), stun:P('stun'), burn:P('burn')}); return true; }
+  if (a.k === 'mark'){ const L = strongest(1 + P('n'), P('range'), f => f.markT <= 0); if (!L.length) return false;
+    for (const f of L){ f.markT = P('dur'); f.markA = P('amt') * pw; f.fence = P('fence'); ring(f.x, f.y, .4, c.def.col, .4); } return true; }
+  if (a.k === 'bolt'){ const L = strongest(1 + P('n'), P('range'), f => !hiddenNow(f)); if (!L.length) return false;
+    for (const f of L){ boltFx(f.x, f.y - 3, f.x, f.y, c.def.col); hurt(f, crewDmg(c, P('dmg')), {crew:c}); if (!f.dead) stunFoe(f, P('stun')); } Sfx.play('zap'); return true; }
+  if (a.k === 'rally'){ if (!G.foes.length || !G.towers.length) return false; G.rallyT = P('dur'); G.rallyA = P('amt') * pw; ring(c.x, c.y, 4, '#f0d9b5', .8); toast(c.def.n + ' rings the dinner bell'); return true; }
+  if (a.k === 'coin'){ const g = Math.round(P('v') * (1 + .1 * (G.round - 1)) * pw); G.gold += g; G.stats.earned += g; textFx(c.x, c.y - .4, '+' + g, '#ffcb52'); return true; }
+  return false;
+}
+function updCrew(c, dt){
+  c.bob += dt;
+  if (c.mode === 'roam'){ c.think -= dt; if (c.think <= 0){ c.think = 1.1 + (c.bob % .7); roamTarget(c); } }
+  const dx = c.tx - c.x, dy = c.ty - c.y, q = hyp(dx, dy), st = c.def.sp * (1 + .3 * skOf(c.id, 'feet')) * G.glob.crewSp * dt;
+  if (q > .02){ if (Math.abs(dx) > .05) c.face = dx > 0 ? 1 : -1; if (q <= st){ c.x = c.tx; c.y = c.ty; } else { c.x += dx / q * st; c.y += dy / q * st; } c.walk = true; } else c.walk = false;
+  const a = c.def.act; if (a.cd && G.phase === 'wave' && !(G.hushT > 0)){ c.cd -= dt * (1 + c.fast) * (1 + .1 * skOf(c.id, 'quick'));
+    if (c.cd <= 0){ if (doAct(c)){ c.cd = Math.max(.3, actP(c, 'cd')); c.acted = .3; } else c.cd = .25; } }
+  if (c.acted > 0) c.acted -= dt;
+}
+
+/* ------------------------------------------------------------------ rounds */
+function foePool(){ const p = []; for (let i = 0; i <= Math.min(G.chap, POOL_BY_CHAP.length - 1); i++) p.push(...POOL_BY_CHAP[i]);
+  if (G.water.feat && p.indexOf(G.water.feat) < 0) p.push(G.water.feat); if (has('storm') && p.indexOf('gull') < 0) p.push('gull', 'wisp'); return p; }
+function genWave(round){
+  const R = mulberry((G.seed ^ Math.imul(round, 2654435761)) >>> 0), rIn = (round - 1) % 10 + 1, pool = foePool(), nl = G.lanes.length;
+  const of = (list, fb) => { const a = list.filter(k => pool.indexOf(k) >= 0); return a.length ? pickR(R, a) : fb; };
+  const basic = () => of(['crab', 'jelly', 'lurk', 'drown'], 'crab'), fast = () => of(['skit', 'wisp', 'gull', 'lurk'], 'skit'), tough = () => of(['shell', 'brute', 'frost', 'mend'], 'shell');
+  const feat = G.water.feat || pool[pool.length - 1];
+  let budget = (8 + 2.2 * round) * G.mods.count * (SUG() ? 1.2 : 1) * (has('giants') ? .5 : 1) * (has('swarm') ? 2 : 1);
+  const q = [], prev = {}; let gi = 0;
+  const add = (type, share, gap, delay, elite) => { const n = elite ? 1 : Math.max(1, Math.round(budget * share / FOES[type].cost)), g0 = gi++;
+    for (let i = 0; i < n; i++) q.push({t:delay + i * gap, type, li:has('shift') ? G.route : nl > 1 ? (g0 + i) % nl : 0, elite:!!elite}); prev[type] = (prev[type] || 0) + n; };
+  switch (rIn){
+    case 1: add(G.chap === 0 ? 'crab' : basic(), 1, .9, 0); break;
+    case 2: add(basic(), .6, .8, 0); add(fast(), .45, .45, 4); break;
+    case 3: add(tough(), .45, 1.4, 0); add(basic(), .6, .7, 3); break;
+    case 4: add(feat, .65, .8, 0); add(fast(), .4, .5, 5); break;
+    case 5: add(tough(), 0, 0, 1, true); add(fast(), .55, .4, 0); add(basic(), .3, .8, 6); break;
+    case 6: budget *= 1.2; add(fast(), .7, .28, 0); add(fast(), .5, .35, 6); break;
+    case 7: budget *= 1.2; add(basic(), .4, .6, 0); add(tough(), .4, 1.1, 3); add(feat, .4, .7, 7); break;
+    case 8: add(tough(), .7, 1.2, 0); add(of(['mend'], basic()), .4, .9, 3); break;
+    case 9: budget *= 1.5; add(basic(), .35, .5, 0); add(fast(), .3, .3, 3); add(tough(), .3, 1, 5); add(feat, .25, .6, 9); break;
+    default: add(basic(), .45, 1, 0); add(feat, .3, .8, 8);
+  }
+  q.sort((a, b) => a.t - b.t);
+  return {q, prev, boss:rIn === 10 ? G.water.boss : null};
+}
+function startRound(){
+  if (G.phase !== 'build' || G.card) return;
+  G.phase = 'wave'; G.t = 0; G.wave = genWave(G.round); G.q = G.wave.q.slice(); G.bossAt = G.wave.boss ? 3 : -1; G.bossOn = null; G.leaked = false; G.autoT = 0;
+  G.turn = G.crew.reduce((n, c) => n + (c.def.turn || 0), 0); G.boltT = 4; G.hushT = 0; G.rallyT = 0;
+  if (G.mods.jam && G.towers.length){ const t = G.towers[G.mods.jam % G.towers.length]; if (!t.B.noStun) t.jam = 15; }
+  Sfx.play('wave'); if (!G.sim) uiAll();
+}
+function endRound(){
+  const r = G.round, boss = !!G.wave.boss;
+  let pay = 25 + 5 * r + G.glob.tithe; if (has('ice')) pay += 60 + 12 * r; if (G.mods.wager) pay += G.mods.wager;
+  for (const t of G.towers) if (t.S.pay) pay += t.S.pay;
+  for (const c of G.crew) if (c.def.act.k === 'interest') pay += Math.min(Math.round(G.gold * c.def.act.pct * c.pw), actP(c, 'cap'));
+  G.gold += pay; G.stats.earned += pay; textFx(G.beacon.x, G.beacon.y - .6, '+' + pay, '#ffcb52');
+  for (const c of G.crew) if (c.def.act.k === 'mend' && G.lives < MAX_LIVES && mulberry(G.seed + r * 613)() < Math.min(.9, actP(c, 'chance') * c.pw)){ G.lives++; toast(c.def.n + ' mended a life'); }
+  for (const c of G.crew){ addDeeds(c, boss ? 20 : 3); if (boss) star(c.id, 'boss'); if (r >= 30) star(c.id, 'r30'); }
+  G.mods = newMods(); G.ev = null; G.shots = []; G.foes = [];
+  for (const t of G.towers){ t.stun = 0; t.jam = 0; t.heat = 0; t.beams = null; t.spin = 0; t.vetK = 0; t.iced = 0; t.over = 0; t.charged = 0; }
+  store.data.best[G.harbor] = Math.max(store.data.best[G.harbor] || 0, r);
+  if (boss){ G.stats.bosses++; store.data.bosses++; G.phase = 'build'; bossBeaten(); }
+  else { G.round++; prepRound(); }
+}
+// prepRound(): the break before a round: the channel for a shifting shore, the sea's card, any skills to teach, then the save.
+function prepRound(){
+  G.phase = 'build'; G.route = has('shift') ? (G.round + G.seed) % G.lanes.length : 0; G.bgDirty = true;
+  G.preview = genWave(G.round); G.buffT = 0;
+  while (G.picks.length){ const id = G.picks.shift(); G.queue.push(() => skillCard(id)); }
+  const rIn = (G.round - 1) % 10 + 1;
+  if (rIn !== 1 && rIn !== 10 && !G.ev) rollEvent();
+  if (G.ev && !G.ev.shown) G.queue.push(eventCard);
+  if (rIn === 10 && !G.bossWarned){ G.bossWarned = G.round; G.queue.push(bossCard); }
+  G.preview = genWave(G.round);
+  saveRun(); if (G.sim){ while (G.queue.length) G.queue.shift()(); } else { uiAll(); pump(); if (store.data.auto) G.autoT = 4; }
+}
+function bossBeaten(){
+  Sfx.play('win'); G.bossWarned = 0;
+  G.queue.push(relicCard); if (CKEYS.some(k => !rec(k))) G.queue.push(recruitCard);
+  G.queue.push(() => { G.chap++; G.round++; enterChapter(true); });
+  if (G.sim){ while (G.queue.length) G.queue.shift()(); } else pump();
+}
+function enterChapter(sailed){
+  setMap(); calcGlob(); if (sailed) autoPlace();
+  G.crew.forEach((c, i) => { c.x = clamp(G.beacon.x + Math.cos(i * 1.26) * .8, .3, COLS - .3); c.y = clamp(G.beacon.y - .3 + Math.sin(i * 1.26) * .5, .3, ROWS - .3); c.tx = c.x; c.ty = c.y; c.mode = 'roam'; c.think = 0; });
+  G.sel = null; G.queue.push(chapterCard); prepRound();
+}
+function newRun(){
+  const d = store.data; G.seed = (Math.random() * 2147483646 | 0) + 1; G.harbor = d.harbor; G.team = d.team.slice(0, 5);
+  G.relics = []; G.towers = []; G.foes = []; G.shots = []; G.fx = []; G.mines = []; G.queue = []; G.picks = []; G.ev = null; G.mods = newMods(); G.free = {salt:0, up:0};
+  G.stats = {kills:0, leaks:0, earned:0, bosses:0}; G.round = 1; G.chap = 0; G.nextId = 1; G.newBuilds = 0; G.bossWarned = 0; G.luck = 0; G.speed = 1; G.paused = false;
+  calcGlob(); const hon = harborHonours();
+  G.gold = 200 + 10 * hon; G.lives = 20 + bondRank(G.team).rank; G.honours = hon;
+  setMap(); G.crew = G.team.map((id, i) => mkCrew(id, i)); d.voyages++; G.phase = 'build';
+  G.queue.push(chapterCard); prepRound();
+}
+function endRun(){
+  G.phase = 'over'; store.data.run = null; store.save();
+  Sfx.play('lose'); if (!G.sim) endCard();
+}
+function saveRun(){
+  const d = store.data; d.harbor = G.harbor;
+  d.run = {seed:G.seed, harbor:G.harbor, gold:G.gold, lives:G.lives, round:G.round, chap:G.chap, relics:G.relics, team:G.team, mods:G.mods, ev:G.ev, free:G.free, stats:G.stats, nextId:G.nextId, warned:G.bossWarned,
+    towers:G.towers.map(t => ({type:t.type, c:t.c, r:t.r, lv:t.lv, salt:t.salt, fit:t.fit, mode:t.mode, spent:t.spent, kills:t.kills, dealt:Math.round(t.dealt)})),
+    crew:G.crew.map(c => ({id:c.id, mode:c.mode, tx:c.tx, ty:c.ty, run:Math.round(c.run)}))};
+  store.save();
+}
+function loadRun(){
+  const s = store.data.run; if (!isObj(s) || !Array.isArray(s.towers)) return false;
+  try{
+    G.seed = s.seed | 0 || 1; G.harbor = s.harbor === 'sugar' ? 'sugar' : 'salt'; G.team = (s.team || []).filter(k => rec(k)).slice(0, 5); if (!G.team.length) G.team = ['mara'];
+    G.relics = (s.relics || []).filter(k => RELICS[k]); G.gold = +s.gold || 0; G.lives = Math.max(1, +s.lives || 1); G.round = Math.max(1, s.round | 0); G.chap = Math.max(0, s.chap | 0);
+    G.mods = Object.assign(newMods(), isObj(s.mods) ? s.mods : {}); G.ev = isObj(s.ev) ? s.ev : null; G.free = Object.assign({salt:0, up:0}, isObj(s.free) ? s.free : {});
+    G.stats = Object.assign({kills:0, leaks:0, earned:0, bosses:0}, isObj(s.stats) ? s.stats : {}); G.nextId = Math.max(1, s.nextId | 0); G.bossWarned = s.warned | 0;
+    G.towers = []; G.foes = []; G.shots = []; G.fx = []; G.mines = []; G.queue = []; G.picks = []; G.speed = 1; G.paused = false; G.newBuilds = 0;
+    calcGlob(); setMap();
+    for (const o of s.towers){ if (!TOWERS[o.type] || !canBuild(o.c, o.r)) continue; const t = mkTower(o.type, o.c, o.r); t.lv = [0, 1, 2].map(i => clamp(o.lv[i] | 0, 0, 3)); t.salt = SALTS[o.salt] ? o.salt : null; t.fit = FITS[o.fit] ? o.fit : null;
+      t.mode = clamp(o.mode | 0, 0, 3); t.spent = +o.spent || 0; t.kills = o.kills | 0; t.dealt = +o.dealt || 0; calcStats(t); G.towers.push(t); }
+    G.crew = G.team.map((id, i) => { const c = mkCrew(id, i), o = (s.crew || []).find(m => m.id === id); if (o){ c.run = +o.run || 0; if (o.mode === 'post'){ c.mode = 'post'; c.tx = clamp(+o.tx || c.x, .3, COLS - .3); c.ty = clamp(+o.ty || c.y, .3, ROWS - .3); } } return c; });
+    G.phase = 'build'; if (G.ev) G.ev.shown = !!G.ev.done; prepRound(); return true;
+  }catch(e){ store.data.run = null; return false; }
+}
+
+/* ------------------------------------------------------------------ the sea's cards: ups, downs, and your call
+   k: 1 good, -1 bad, 0 a choice. v() rolls the card's number once; f(v) does it. A choice lists opts instead. */
+const EVENTS = {
+  wind:{k:1, n:'Fair wind', d:() => 'Towers fire 20% faster this round.', f:() => { G.mods.rate *= 1.2; }},
+  flotsam:{k:1, n:'Flotsam', v:() => 40 + 5 * G.round, d:v => 'Crates drift in. You gain ' + v + ' gold.', f:v => { G.gold += v; G.stats.earned += v; }},
+  clear:{k:1, n:'Clear skies', d:() => 'Towers reach 15% further this round.', f:() => { G.mods.range *= 1.15; }},
+  bounty:{k:1, n:'Bounty posted', d:() => 'Kills pay double this round.', f:() => { G.mods.gold *= 2; }},
+  leave:{k:1, n:'Shore leave', d:() => 'Each of your crew earns 12 deeds.', f:() => { for (const c of G.crew) addDeeds(c, 12); }},
+  catch:{k:1, n:'A good catch', d:() => 'The beacon gains 2 lives.', f:() => { G.lives = Math.min(MAX_LIVES + 2, G.lives + 2); }},
+  barrel:{k:1, n:'A barrel ashore', d:() => 'Your next ' + saltWord() + ' is free.', f:() => { G.free.salt++; }},
+  plans:{k:1, n:'A shipwright\'s sketch', d:() => 'Your next track upgrade is free.', f:() => { G.free.up++; }},
+  squall:{k:-1, n:'Squall', d:() => 'Towers fire 15% slower this round.', f:() => { G.mods.rate *= .85; }},
+  murk:{k:-1, n:'Thick weather', d:() => 'Towers reach 15% less this round.', f:() => { G.mods.range *= .85; }},
+  spring:{k:-1, n:'Spring tide', d:() => 'Creatures move 20% faster this round.', f:() => { G.mods.foeSp *= 1.2; }},
+  rot:{k:-1, n:'Rot in the hold', v:() => Math.min(80, Math.round(G.gold * .1)), d:v => 'You lose ' + v + ' gold.', f:v => { G.gold -= v; }},
+  barnacle:{k:-1, n:'Barnacles', v:() => 1 + Math.floor(Math.random() * 97), d:() => 'One tower is jammed for the first 15 seconds of this round.', f:v => { G.mods.jam = v; }},
+  pack:{k:-1, n:'A bigger pack', d:() => 'A third more creatures come this round.', f:() => { G.mods.count *= 1.3; }},
+  gulls:{k:-1, n:'Thieving gulls', d:() => 'Kills pay 30% less this round.', f:() => { G.mods.gold *= .7; }},
+  shells:{k:-1, n:'Hard shells', d:() => 'Creatures have more armor this round.', f:() => { G.mods.armor += .15; }},
+  wager:{k:0, n:'A wager', v:() => 100 + 10 * G.round, d:v => 'A captain bets you cannot hold against tougher creatures. Win ' + v + ' gold if you clear the round.',
+    opts:[{n:'Take the bet', d:'Creatures have 30% more health', f:v => { G.mods.foeHp *= 1.3; G.mods.wager = v; }}, {n:'Not today', f:() => {}}]},
+  wrecker:{k:0, n:'Wreckers\' light', v:() => 120 + 10 * G.round, d:v => 'Dim the beacon and salvage what runs aground: ' + v + ' gold for 2 lives.',
+    opts:[{n:'Dim the beacon', d:'Lose 2 lives', ok:() => G.lives > 2, f:v => { G.lives -= 2; G.gold += v; G.stats.earned += v; }}, {n:'Keep it lit', f:() => {}}]},
+  press:{k:0, n:'Double watch', d:() => 'Work the crew hard: each earns 25 deeds, but towers fire 10% slower this round.',
+    opts:[{n:'Double the watch', f:() => { for (const c of G.crew) addDeeds(c, 25); G.mods.rate *= .9; }}, {n:'Let them rest', f:() => {}}]},
+  trader:{k:0, n:'A trader', v:() => 60 + 4 * G.round, d:v => 'For ' + v + ' gold: one free ' + saltWord() + ' and one free track upgrade.',
+    opts:[{n:'Buy', ok:v => G.gold >= v, f:v => { G.gold -= v; G.free.salt++; G.free.up++; }}, {n:'Sail past', f:() => {}}]},
+  castaway:{k:0, n:'A castaway', d:() => 'Someone is waving from the rocks.', opts:[{n:'Take them aboard', f:() => { G.queue.unshift(recruitCard); }}]},
+};
+function rollEvent(){
+  const R = mulberry(G.seed + G.round * 104729);
+  if (Object.keys(store.data.crew).length < 2 && G.round >= 3){ G.ev = {id:'castaway', v:0}; return; }
+  if (R() > .62) return;
+  const x = R(), want = G.glob.luck ? (x < .55 ? 1 : x < .75 ? -1 : 0) : (x < .4 ? 1 : x < .75 ? -1 : 0);
+  const keys = Object.keys(EVENTS).filter(k => EVENTS[k].k === want && k !== 'castaway' && !(k === 'barnacle' && !G.towers.length) && !(k === 'leave' && !G.crew.length));
+  const id = pickR(R, keys), E = EVENTS[id]; G.ev = {id, v:E.v ? E.v() : 0};
+}
+
+/* ------------------------------------------------------------------ simulation step */
+function lightning(){
+  const list = G.towers.filter(t => t.stun <= 0); if (!list.length) return; const t = list[Math.floor(Math.random() * list.length)];
+  boltFx(t.x + 1.5, t.y - 7, t.x, t.y, '#f5edd9'); Sfx.play('thunder'); G.flash = Math.max(G.flash, .12);
+  if (t.B.noStun){ ring(t.x, t.y, .5, '#74e09b', .4); t.charged = 6; return; }
+  t.stun = 3; t.struck = true; ring(t.x, t.y, .6, '#ffe066', .5);
+}
+function step(dt){
+  G.time += dt;
+  if (G.hushT > 0) G.hushT -= dt; if (G.rallyT > 0) G.rallyT -= dt;
+  G.buffT -= dt; if (G.buffT <= 0){ G.buffT = .2; recalcBuffs(); }
+  for (const c of G.crew) updCrew(c, dt);
+  if (G.phase !== 'wave') return;
+  G.t += dt; if (G.t > RISE && G.t - dt <= RISE) toast('The tide is rising: creatures speed up');
+  while (G.q.length && G.q[0].t <= G.t){ const s = G.q.shift(); spawnFoe(s.type, s.li, 0, {elite:s.elite}); }
+  if (G.bossAt >= 0 && G.t >= G.bossAt){ G.bossAt = -1; spawnBoss(G.wave.boss, has('shift') ? G.route : 0); }
+  if (has('storm')){ G.boltT -= dt; if (G.boltT <= 0){ G.boltT = 5 + Math.random() * 3; lightning(); } }
+  for (let i = 0; i < G.foes.length; i++){ const f = G.foes[i]; if (!f.dead) updFoe(f, dt); if (G.phase !== 'wave') return; }
+  for (const t of G.towers) updTower(t, dt);
+  updMines(dt); updShots(dt);
+  if (G.foes.some(f => f.dead)) G.foes = G.foes.filter(f => !f.dead);
+  if (!G.q.length && G.bossAt < 0 && !G.foes.length) endRound();
+}
+
+/* ------------------------------------------------------------------ drawing
+   Everything is drawn in code. Lengths are in tiles; s is the size of a tile in pixels. */
+const cv = $('#cv'), ctx = cv.getContext('2d'); let TS = 36, DPR = 1; const bg = document.createElement('canvas'), fogCv = document.createElement('canvas');
+const pal = () => SUG() ? G.water.spal : G.water.pal;
+const C = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function poly(c, x, y, r, n, rot){ c.beginPath(); for (let i = 0; i < n; i++){ const a = rot + i * TAU / n; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
+function strokeLane(c, L, s){ c.beginPath(); L.P.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0] * s, p[1] * s)); c.stroke(); }
+function renderBg(){
+  const s = TS * DPR, c = bg.getContext('2d'), P = pal(); bg.width = cv.width; bg.height = cv.height;
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++){ c.fillStyle = hash(q + G.chap * 31, r) < .5 ? P.land : P.land2; c.fillRect(q * s, r * s, s + 1, s + 1);
+    c.fillStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < 3; i++) C(c, (q + hash(q * 7 + i, r)) * s, (r + hash(q, r * 5 + i)) * s, s * .03); }
+  c.lineJoin = c.lineCap = 'round';
+  G.lanes.forEach((L, i) => { const off = has('shift') && i !== G.route; c.globalAlpha = off ? .35 : 1;
+    c.strokeStyle = P.foam; c.lineWidth = s * .94; strokeLane(c, L, s); c.strokeStyle = P.sea; c.lineWidth = s * .8; strokeLane(c, L, s); });
+  c.globalAlpha = 1;
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (G.grid[r][q] === 2){ const x = (q + .5) * s, y = (r + .5) * s;
+    c.fillStyle = 'rgba(0,0,0,.18)'; C(c, x + s * .04, y + s * .08, s * .32); c.fillStyle = P.rock; poly(c, x, y, s * .32, 7, hash(q, r) * 3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.18)'; C(c, x - s * .08, y - s * .1, s * .1); }
+  G.bgDirty = false;
+}
+function drawBeacon(c, s, time){
+  const x = G.beacon.x * s, y = G.beacon.y * s, low = G.lives <= 6;
+  const g = c.createRadialGradient(x, y, 0, x, y, s * 1.1); g.addColorStop(0, low ? 'rgba(255,96,116,.5)' : 'rgba(255,203,82,.5)'); g.addColorStop(1, 'rgba(255,203,82,0)');
+  c.fillStyle = g; C(c, x, y, s * (1 + .08 * Math.sin(time * 3)));
+  c.fillStyle = '#f5edd9'; C(c, x, y, s * .36); c.fillStyle = SUG() ? '#ff7fb0' : '#d8493f'; C(c, x, y, s * .27); c.fillStyle = '#f5edd9'; C(c, x, y, s * .17); c.fillStyle = low ? '#ff6074' : '#ffcb52'; C(c, x, y, s * .1);
+}
+const PLATE = [[0, 0], [4, Math.PI / 4], [6, 0], [4, 0], [8, Math.PI / 8]];
+// drawTower(): a plate (its shape and rim tell the hundred apart), the kind's picture, then the build's marks.
+function drawTower(c, type, x, y, s, t, time){
+  const D = TOWERS[type], fam = D.fam, sh = PLATE[D.tier % 5], col = D.col, dark = SUG() ? '#3a2140' : '#1b2f3a';
+  c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round';
+  if (t && t.salt){ c.strokeStyle = SALTS[t.salt].col; c.lineWidth = s * .07; c.beginPath(); c.arc(0, 0, s * .45, 0, TAU); c.stroke(); }
+  c.fillStyle = dark; c.strokeStyle = col; c.lineWidth = s * .05;
+  if (sh[0]) poly(c, 0, 0, s * (sh[0] === 4 ? .44 : .4), sh[0], sh[1]); else { c.beginPath(); c.arc(0, 0, s * .38, 0, TAU); }
+  c.fill(); c.stroke();
+  if (D.tier >= 5){ c.lineWidth = s * .025; c.beginPath(); c.arc(0, 0, s * .3, 0, TAU); c.stroke(); }
+  const ang = t ? t.ang : -Math.PI / 2; c.fillStyle = col; c.strokeStyle = col;
+  if (fam === 'sling'){ c.lineWidth = s * .07; c.beginPath(); c.moveTo(0, s * .2); c.lineTo(0, -s * .02); c.lineTo(-s * .14, -s * .2); c.moveTo(0, -s * .02); c.lineTo(s * .14, -s * .2); c.stroke(); c.fillStyle = '#f5edd9'; C(c, 0, -s * .15, s * .06); }
+  else if (fam === 'bomb'){ c.rotate(ang); c.fillRect(-s * .12, -s * .13, s * .34, s * .26); c.fillStyle = dark; C(c, s * .22, 0, s * .08); c.fillStyle = col; C(c, -s * .1, 0, s * .15); }
+  else if (fam === 'deck'){ c.rotate(ang); c.fillRect(-s * .08, -s * .06, s * .46, s * .12); C(c, -s * .04, 0, s * .13); }
+  else if (fam === 'flail'){ const a = (time || 0) * (t && t.flash > 0 ? 9 : 4) + (t ? t.id : 0); c.lineWidth = s * .05; for (let i = 0; i < 2; i++){ const b = a + i * Math.PI; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(b) * s * .26, Math.sin(b) * s * .26); c.stroke(); C(c, Math.cos(b) * s * .28, Math.sin(b) * s * .28, s * .08); } C(c, 0, 0, s * .07); }
+  else if (fam === 'lens'){ c.globalAlpha = .9; C(c, 0, 0, s * .2); c.globalAlpha = 1; c.fillStyle = '#fff'; C(c, -s * .06, -s * .07, s * .06); c.strokeStyle = dark; c.lineWidth = s * .03; c.beginPath(); c.arc(0, 0, s * .2, 0, TAU); c.stroke(); }
+  else if (fam === 'bell'){ c.beginPath(); c.moveTo(-s * .2, s * .14); c.quadraticCurveTo(-s * .16, -s * .26, 0, -s * .26); c.quadraticCurveTo(s * .16, -s * .26, s * .2, s * .14); c.closePath(); c.fill(); c.fillStyle = '#f5edd9'; C(c, 0, s * .18, s * .06); }
+  else if (fam === 'spark'){ c.globalAlpha = .35; c.fillRect(-s * .14, -s * .2, s * .28, s * .4); c.globalAlpha = 1; c.lineWidth = s * .06; c.beginPath(); c.moveTo(s * .05, -s * .2); c.lineTo(-s * .08, s * .0); c.lineTo(s * .06, s * .0); c.lineTo(-s * .05, s * .2); c.stroke(); }
+  else if (fam === 'mine'){ C(c, 0, 0, s * .15); c.lineWidth = s * .05; for (let i = 0; i < 6; i++){ const a = i * TAU / 6; c.beginPath(); c.moveTo(Math.cos(a) * s * .15, Math.sin(a) * s * .15); c.lineTo(Math.cos(a) * s * .25, Math.sin(a) * s * .25); c.stroke(); } }
+  else if (fam === 'rack'){ c.rotate(ang); c.lineWidth = s * .045; for (let i = -1; i <= 1; i++){ c.beginPath(); c.moveTo(-s * .16, i * s * .11); c.lineTo(s * .22, i * s * .11); c.stroke(); } c.fillRect(-s * .2, -s * .18, s * .08, s * .36); }
+  else { c.fillRect(-s * .17, -s * .06, s * .34, s * .24); c.beginPath(); c.moveTo(-s * .23, -s * .05); c.lineTo(0, -s * .26); c.lineTo(s * .23, -s * .05); c.closePath(); c.fill(); c.fillStyle = dark; c.fillRect(-s * .05, s * .04, s * .1, s * .14); }
+  c.restore();
+  if (!t) return;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < t.lv[i]; j++){ c.fillStyle = t.lv[i] === 3 ? '#ffcb52' : '#f5edd9'; c.fillRect(x + (i - 1) * s * .26 - s * .09 + j * s * .065, y + s * .36, s * .05, s * .07); }
+  if (t.fit){ c.fillStyle = FITS[t.fit].col; C(c, x + s * .33, y - s * .33, s * .08); c.strokeStyle = dark; c.lineWidth = s * .025; c.beginPath(); c.arc(x + s * .33, y - s * .33, s * .08, 0, TAU); c.stroke(); }
+  if (t.stun > 0 || t.jam > 0){ c.fillStyle = t.jam > 0 ? 'rgba(140,110,70,.6)' : 'rgba(255,224,102,.45)'; C(c, x, y, s * .4); }
+  else if (t.iced > 0){ c.fillStyle = 'rgba(190,230,255,.5)'; C(c, x, y, s * .4); }
+  else if (t.over > 0 || t.charged > 0){ c.strokeStyle = t.over > 0 ? '#74e09b' : '#ffe066'; c.lineWidth = s * .04; c.beginPath(); c.arc(x, y, s * .47, time * 4, time * 4 + 4); c.stroke(); }
+}
+function drawFoe(c, f, s, time){
+  const x = f.x * s, y = f.y * s - (f.fly ? s * .25 : 0), r = f.r * s, T = f.T, col = colr(T), k = f.boss || f.part ? T.shape : f.type, wob = Math.sin(time * 6 + f.wob);
+  c.save(); c.lineJoin = c.lineCap = 'round';
+  if (f.under){ c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = s * .04; c.beginPath(); c.arc(x, y, r * (1 + .1 * wob), 0, TAU); c.stroke(); c.restore(); return; }
+  if (hiddenNow(f)) c.globalAlpha = .28; else if (f.inv > 0) c.globalAlpha = .6;
+  if (f.fly){ c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(f.x * s, f.y * s + r * .3, r * .8, r * .35, 0, 0, TAU); c.fill(); }
+  c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = s * .03;
+  const eyes = (dx, dy, e) => { c.fillStyle = '#fff'; C(c, x - dx, y + dy, e); C(c, x + dx, y + dy, e); c.fillStyle = '#16212a'; C(c, x - dx, y + dy, e * .55); C(c, x + dx, y + dy, e * .55); };
+  if (k === 'crab'){ C(c, x - r * .95, y - r * .2 + wob * r * .1, r * .38); C(c, x + r * .95, y - r * .2 - wob * r * .1, r * .38); c.beginPath(); c.ellipse(x, y, r, r * .8, 0, 0, TAU); c.fill(); c.stroke(); eyes(r * .35, -r * .25, r * .2); }
+  else if (k === 'skit' || k === 'shoal'){ c.beginPath(); c.ellipse(x, y, r * 1.15, r * .7, 0, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - r, y); c.lineTo(x - r * 1.7, y - r * .6 * (1 + wob * .3)); c.lineTo(x - r * 1.7, y + r * .6 * (1 - wob * .3)); c.closePath(); c.fill(); c.fillStyle = '#16212a'; C(c, x + r * .5, y - r * .15, r * .2); }
+  else if (k === 'shell'){ C(c, x, y, r); c.stroke(); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = s * .04; for (let i = 1; i <= 2; i++){ c.beginPath(); c.arc(x, y + r * .5, r * (.5 + i * .35), -2.6, -.55); c.stroke(); } eyes(r * .3, r * .35, r * .16); }
+  else if (k === 'jelly' || k === 'jell' || k === 'ghost'){ c.beginPath(); c.arc(x, y - r * .1, r, Math.PI, 0); c.lineTo(x + r, y + r * .45); for (let i = 0; i < 3; i++){ const x1 = x + r - (i + 1) * r * 2 / 3; c.quadraticCurveTo(x1 + r / 3, y + r * (.95 + .15 * wob * (i % 2 ? 1 : -1)), x1, y + r * .45); } c.closePath(); c.fill(); c.stroke(); eyes(r * .32, -r * .2, r * .17); }
+  else if (k === 'lurk' || k === 'eel'){ const a = Math.atan2(laneXY(f.L, f.d + .2)[1] - f.y, laneXY(f.L, f.d + .2)[0] - f.x); for (let i = 3; i >= 0; i--){ const q = laneXY(f.L, f.d - i * f.r * .8); C(c, q[0] * s, q[1] * s, r * (1 - i * .16)); } c.fillStyle = '#ffe9a0'; C(c, x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5, r * .28); }
+  else if (k === 'mend'){ C(c, x, y, r); c.stroke(); c.fillStyle = '#fff'; c.fillRect(x - r * .15, y - r * .55, r * .3, r * 1.1); c.fillRect(x - r * .55, y - r * .15, r * 1.1, r * .3); }
+  else if (k === 'brute' || k === 'bull'){ c.beginPath(); c.roundRect(x - r, y - r * .85, r * 2, r * 1.75, r * .4); c.fill(); c.stroke(); c.fillStyle = '#f5edd9'; c.beginPath(); c.moveTo(x - r * .7, y - r * .7); c.lineTo(x - r * 1.1, y - r * 1.4); c.lineTo(x - r * .3, y - r * .85); c.moveTo(x + r * .7, y - r * .7); c.lineTo(x + r * 1.1, y - r * 1.4); c.lineTo(x + r * .3, y - r * .85); c.fill(); eyes(r * .4, -r * .15, r * .18); }
+  else if (k === 'gull' || k === 'bird'){ const w = r * (1.5 + .5 * wob); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - w * .6, y - r * 1.1, x - w * 1.2, y - r * .1 * wob); c.quadraticCurveTo(x - w * .5, y - r * .3, x, y + r * .4); c.quadraticCurveTo(x + w * .5, y - r * .3, x + w * 1.2, y - r * .1 * wob); c.quadraticCurveTo(x + w * .6, y - r * 1.1, x, y); c.fill(); c.stroke(); C(c, x, y, r * .5); c.fillStyle = '#ffb347'; C(c, x, y + r * .35, r * .16); }
+  else if (k === 'wisp'){ c.translate(x, y); c.rotate(time * 4 + f.wob); c.beginPath(); for (let i = 0; i < 8; i++){ const a = i * TAU / 8, q = i % 2 ? r * .45 : r * 1.25; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); c.setTransform(1, 0, 0, 1, 0, 0); }
+  else if (k === 'frost' || k === 'berg'){ poly(c, x, y, r * 1.08, k === 'berg' ? 7 : 6, f.wob); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; poly(c, x - r * .15, y - r * .2, r * .5, 5, f.wob + 1); c.fill(); eyes(r * .3, r * .2, r * .14); }
+  else if (k === 'drown'){ c.beginPath(); c.arc(x, y - r * .1, r, Math.PI, 0); c.lineTo(x + r, y + r * .5); c.lineTo(x + r * .4, y + r * (.9 + .15 * wob)); c.lineTo(x, y + r * .5); c.lineTo(x - r * .4, y + r * (.9 - .15 * wob)); c.lineTo(x - r, y + r * .5); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#0d1d27'; C(c, x - r * .35, y - r * .15, r * .2); C(c, x + r * .35, y - r * .15, r * .2); }
+  else if (k === 'heads'){ C(c, x - r * .55, y + r * .2, r * .6); C(c, x + r * .55, y + r * .2, r * .6); C(c, x, y - r * .35, r * .7); eyes(r * .22, -r * .4, r * .13); c.fillStyle = '#fff'; C(c, x - r * .55, y + r * .15, r * .13); C(c, x + r * .55, y + r * .15, r * .13); }
+  else if (k === 'crown' || k === 'witch'){ C(c, x, y, r); c.stroke(); c.fillStyle = k === 'witch' ? '#2d2a33' : '#ffcb52'; c.beginPath();
+    if (k === 'witch'){ c.moveTo(x - r * .9, y - r * .55); c.lineTo(x, y - r * 1.9); c.lineTo(x + r * .9, y - r * .55); } else { c.moveTo(x - r * .7, y - r * .6); c.lineTo(x - r * .7, y - r * 1.3); c.lineTo(x - r * .35, y - r * .95); c.lineTo(x, y - r * 1.45); c.lineTo(x + r * .35, y - r * .95); c.lineTo(x + r * .7, y - r * 1.3); c.lineTo(x + r * .7, y - r * .6); }
+    c.closePath(); c.fill(); eyes(r * .35, -r * .1, r * .17); }
+  else { c.beginPath(); for (let i = 0; i <= 12; i++){ const a = i * TAU / 12, q = r * (1 + .08 * Math.sin(time * 5 + i * 1.7 + f.wob)); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke(); eyes(r * .35, -r * .15, r * .18); }
+  if (SUG()){ c.fillStyle = 'rgba(255,255,255,.5)'; C(c, x - r * .4, y - r * .45, r * .16); }
+  if (f.elite){ c.strokeStyle = '#ffcb52'; c.lineWidth = s * .04; c.beginPath(); c.arc(x, y, r * 1.35, 0, TAU); c.stroke(); }
+  if (f.guardT > 0){ c.strokeStyle = '#f5edd9'; c.lineWidth = s * .08; c.beginPath(); c.arc(x, y, r * 1.2, 0, TAU); c.stroke(); }
+  if (f.risen){ c.strokeStyle = '#8fa6ff'; c.setLineDash([s * .08, s * .08]); c.lineWidth = s * .03; c.beginPath(); c.arc(x, y, r * 1.25, 0, TAU); c.stroke(); c.setLineDash([]); }
+  c.globalAlpha = 1;
+  if (f.hp < f.max && !f.boss){ const w = Math.max(r * 2, s * .4); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - w / 2, y - r - s * .16, w, s * .07); c.fillStyle = f.hp / f.max > .5 ? '#74e09b' : f.hp / f.max > .25 ? '#ffcb52' : '#ff6074'; c.fillRect(x - w / 2, y - r - s * .16, w * Math.max(0, f.hp / f.max), s * .07); }
+  let n = 0; const dot = q => { c.fillStyle = q; C(c, x - r + n++ * s * .11, y + r + s * .09, s * .04); };
+  if (f.slowT > 0 || f.chillT > 0 || f.field > 0) dot('#70d4ff'); if (f.burnT > 0) dot('#ff7a3d'); if (f.poisT > 0) dot('#9be36b'); if (f.markT > 0 || f.searT > 0) dot('#ffcb52'); if (f.stun > 0 || f.held > 0) dot('#f5edd9'); if (f.bleedT > 0) dot('#ff6074');
+  c.restore();
+}
+// drawCrew(): one small figure: coat in the character's colour, a hat in theirs, drawn the same on the board and in a portrait.
+function drawCrew(c, id, x, y, s, o){ o = o || {}; const D = CREW[id], i = CKEYS.indexOf(id), bob = o.walk ? Math.abs(Math.sin((o.t || 0) * 9)) * s * .05 : 0, skin = ['#f2c9a0', '#d9a273', '#a86f48', '#7a4a2e', '#e8b98a'][i % 5];
+  c.save(); c.translate(x, y - bob); if (o.face < 0) c.scale(-1, 1); c.lineJoin = c.lineCap = 'round';
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, s * .34 + bob, s * .2, s * .07, 0, 0, TAU); c.fill();
+  c.fillStyle = D.col; c.beginPath(); c.moveTo(-s * .17, s * .32); c.lineTo(-s * .13, -s * .02); c.quadraticCurveTo(0, -s * .1, s * .13, -s * .02); c.lineTo(s * .17, s * .32); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = s * .025; c.stroke();
+  c.fillStyle = skin; C(c, 0, -s * .14, s * .13);
+  c.fillStyle = D.hat; const h = i % 4;
+  if (h === 0){ c.beginPath(); c.moveTo(-s * .2, -s * .2); c.lineTo(0, -s * .38); c.lineTo(s * .2, -s * .2); c.closePath(); c.fill(); }
+  else if (h === 1){ c.beginPath(); c.arc(0, -s * .19, s * .14, Math.PI, 0); c.fill(); c.fillRect(-s * .02, -s * .22, s * .2, s * .04); }
+  else if (h === 2){ c.beginPath(); c.ellipse(0, -s * .21, s * .22, s * .05, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(0, -s * .22, s * .1, Math.PI, 0); c.fill(); }
+  else { c.fillRect(-s * .14, -s * .25, s * .28, s * .07); c.beginPath(); c.moveTo(-s * .14, -s * .2); c.lineTo(-s * .24, -s * .12); c.lineTo(-s * .12, -s * .16); c.fill(); }
+  c.fillStyle = '#16212a'; C(c, s * .05, -s * .13, s * .022);
+  c.restore();
+}
+function drawFx(c, s){
+  for (const e of G.fx){ const k = e.t / e.life, a = 1 - k;
+    if (e.k === 'ring'){ c.strokeStyle = e.col; c.globalAlpha = a * .8; c.lineWidth = s * .05; c.beginPath(); c.arc(e.x * s, e.y * s, e.r * s * (.3 + .7 * k), 0, TAU); c.stroke(); }
+    else if (e.k === 'line'){ c.strokeStyle = e.col; c.globalAlpha = a; c.lineWidth = e.w * s; c.beginPath(); c.moveTo(e.x0 * s, e.y0 * s); c.lineTo(e.x1 * s, e.y1 * s); c.stroke(); }
+    else if (e.k === 'bolt'){ c.strokeStyle = e.col; c.globalAlpha = a; c.lineWidth = s * .05; c.beginPath(); c.moveTo(e.x0 * s, e.y0 * s); const n = 4;
+      for (let i = 1; i < n; i++){ const u = i / n; c.lineTo((e.x0 + (e.x1 - e.x0) * u + (hash(i, e.seed | 0) - .5) * .35) * s, (e.y0 + (e.y1 - e.y0) * u + (hash(e.seed | 0, i) - .5) * .35) * s); } c.lineTo(e.x1 * s, e.y1 * s); c.stroke(); }
+    else if (e.k === 'txt'){ c.globalAlpha = a; c.fillStyle = e.col; c.font = '700 ' + Math.round(s * .34) + 'px "Barlow Semi Condensed",system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(e.s, e.x * s, (e.y - k * .5) * s); }
+    else { c.globalAlpha = a; c.fillStyle = e.col; C(c, e.x * s, e.y * s, s * .05); } }
+  c.globalAlpha = 1;
+}
+function render(time){
+  const s = TS * DPR, c = ctx; if (!G.water) return;
+  if (G.bgDirty || bg.width !== cv.width) renderBg();
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.lineJoin = c.lineCap = 'round';
+  // the tide runs down the channel in use
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = s * .05; c.setLineDash([s * .18, s * .5]); c.lineDashOffset = REDUCED ? 0 : -time * s * .5;
+  G.lanes.forEach((L, i) => { if (!has('shift') || i === G.route) strokeLane(c, L, s); }); c.setLineDash([]);
+  if (has('shift') && G.phase === 'build'){ c.strokeStyle = 'rgba(255,203,82,' + (.35 + .25 * Math.sin(time * 4)) + ')'; c.lineWidth = s * .12; strokeLane(c, G.lanes[G.route], s); }
+  for (const m of G.mines){ c.fillStyle = m.arm > 0 ? 'rgba(0,0,0,.35)' : '#2d2a33'; C(c, m.x * s, m.y * s, s * .1); c.fillStyle = m.arm > 0 ? '#9bb8c1' : '#ff7a59'; C(c, m.x * s, m.y * s, s * .04); }
+  const sel = G.sel;
+  if (sel && sel.k === 'tower'){ const t = sel.t; c.fillStyle = 'rgba(255,255,255,.1)'; c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = s * .03; c.beginPath(); c.arc(t.x * s, t.y * s, t.S.range * t.B.range * s, 0, TAU); c.fill(); c.stroke();
+    if (sel.move) for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (canBuild(q, r)){ c.fillStyle = 'rgba(116,224,155,.22)'; c.fillRect(q * s + 2, r * s + 2, s - 4, s - 4); } }
+  if (sel && sel.k === 'shop'){ const h = G.hover; for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (canBuild(q, r)){ c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(q * s + 2, r * s + 2, s - 4, s - 4); }
+    if (h && canBuild(h.c, h.r)){ const R = TOWERS[sel.type].base.range * G.glob.range; c.fillStyle = 'rgba(255,255,255,.1)'; c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = s * .03; c.beginPath(); c.arc((h.c + .5) * s, (h.r + .5) * s, R * s, 0, TAU); c.fill(); c.stroke();
+      c.globalAlpha = .7; drawTower(c, sel.type, (h.c + .5) * s, (h.r + .5) * s, s, null, time); c.globalAlpha = 1; } }
+  for (const t of G.towers){ if (!t.lit) c.globalAlpha = .6; drawTower(c, t.type, t.x * s, t.y * s, s, t, time); c.globalAlpha = 1;
+    if (t.beams) for (const b of t.beams){ c.strokeStyle = TOWERS[t.type].col; c.globalAlpha = .85; c.lineWidth = s * (.03 + .02 * b[2]); c.beginPath(); c.moveTo(t.x * s, t.y * s); c.lineTo(b[0] * s, b[1] * s); c.stroke(); c.globalAlpha = 1; } }
+  for (const f of G.foes) if (!f.dead && !f.fly && f.d >= 0) drawFoe(c, f, s, time);
+  drawBeacon(c, s, time);
+  for (const m of G.crew){ if (sel && sel.k === 'crew' && sel.c === m){ c.strokeStyle = 'rgba(255,203,82,.8)'; c.fillStyle = 'rgba(255,203,82,.08)'; c.lineWidth = s * .03; c.beginPath(); c.arc(m.x * s, m.y * s, m.R * s, 0, TAU); c.fill(); c.stroke(); }
+    if (m.acted > 0){ c.strokeStyle = m.def.col; c.lineWidth = s * .04; c.beginPath(); c.arc(m.x * s, m.y * s, s * .32, 0, TAU); c.stroke(); }
+    drawCrew(c, m.id, m.x * s, m.y * s, s * .8, {walk:m.walk, t:m.bob, face:m.face});
+    if (G.hushT > 0){ c.fillStyle = '#70d4ff'; c.font = '700 ' + Math.round(s * .3) + 'px system-ui'; c.textAlign = 'center'; c.fillText('z', m.x * s + s * .2, m.y * s - s * .35); } }
+  for (const f of G.foes) if (!f.dead && f.fly && f.d >= 0) drawFoe(c, f, s, time);
+  for (const p of G.shots){ if (p.k === 'dart'){ const a = Math.atan2(p.ty - p.y, p.tx - p.x); c.strokeStyle = '#f5edd9'; c.lineWidth = s * .04; c.beginPath(); c.moveTo(p.x * s, p.y * s); c.lineTo((p.x - Math.cos(a) * .22) * s, (p.y - Math.sin(a) * .22) * s); c.stroke(); }
+    else { c.fillStyle = p.k === 'stone' ? '#f5edd9' : '#2d2a33'; C(c, p.x * s, p.y * s, s * (p.k === 'stone' ? .06 : p.k === 'bomblet' ? .07 : .11)); } }
+  drawFx(c, s);
+  if (has('fog')){ const f = fogCv.getContext('2d'); if (fogCv.width !== cv.width){ fogCv.width = cv.width; fogCv.height = cv.height; }
+    f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, fogCv.width, fogCv.height); f.fillStyle = SUG() ? 'rgba(244,238,252,.55)' : 'rgba(205,218,216,.5)'; f.fillRect(0, 0, fogCv.width, fogCv.height);
+    f.globalCompositeOperation = 'destination-out';
+    const hole = (x, y, r) => { const g = f.createRadialGradient(x * s, y * s, r * s * .4, x * s, y * s, r * s); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.beginPath(); f.arc(x * s, y * s, r * s, 0, TAU); f.fill(); };
+    for (const m of G.crew) hole(m.x, m.y, 2.5 * (m.def.aura.sees ? 1.4 : 1)); for (const t of G.towers) if (t.lit) hole(t.x, t.y, 1.3); hole(G.beacon.x, G.beacon.y, 1.4);
+    c.drawImage(fogCv, 0, 0); }
+  if (has('storm') && !REDUCED){ c.strokeStyle = 'rgba(200,220,255,.25)'; c.lineWidth = DPR; c.beginPath(); for (let i = 0; i < 26; i++){ const x = (hash(i, 1) * 1.3 * cv.width + time * 240 * DPR) % (cv.width * 1.3) - cv.width * .15, y = (hash(i, 2) * cv.height + time * 900 * DPR) % cv.height; c.moveTo(x, y); c.lineTo(x - 6 * DPR, y + 16 * DPR); } c.stroke(); }
+  if (has('ice') && !REDUCED){ c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 24; i++) C(c, (hash(i, 3) * cv.width + Math.sin(time + i) * 12 * DPR + cv.width) % cv.width, (hash(i, 4) * cv.height + time * 40 * DPR) % cv.height, DPR * 1.5); }
+  if (has('deep')){ const g = c.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .25, cv.width / 2, cv.height / 2, cv.height * .75); g.addColorStop(0, 'rgba(5,8,25,0)'); g.addColorStop(1, 'rgba(5,8,25,.55)'); c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); }
+  if (G.flash > 0){ c.fillStyle = 'rgba(255,96,116,' + Math.min(.4, G.flash) + ')'; c.fillRect(0, 0, cv.width, cv.height); }
+}
+function icon(cvs, fn){ const d = Math.min(3, window.devicePixelRatio || 1), w = cvs.clientWidth || parseInt(cvs.style.width) || 40; cvs.width = cvs.height = Math.round(w * d); const c = cvs.getContext('2d'); c.clearRect(0, 0, cvs.width, cvs.height); fn(c, cvs.width); }
+const towerIcon = (cvs, type) => icon(cvs, (c, w) => drawTower(c, type, w / 2, w / 2, w * .98, null, 0));
+const crewIcon = (cvs, id) => icon(cvs, (c, w) => drawCrew(c, id, w / 2, w * .58, w * 1.25, {}));
+
+/* ------------------------------------------------------------------ cards: one overlay for every choice and notice
+   card({tag, cls, title, lede, html, opts:[{title, sub, note, icon, off, on, stay, fn}], foot:[{label, plain, fn}], solid}).
+   A card closes on any option or foot button unless that option says stay. Closing runs the next thing queued. */
+function card(o){
+  if (G.sim){ const p = (o.opts || []).find(q => !q.off) || (o.foot || [])[0]; if (p && p.fn) p.fn(); return; }
+  G.card = true; const ov = $('#ovCard'), box = $('#cardIn'); box.innerHTML = ''; ov.classList.toggle('solid', !!o.solid);
+  const add = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; box.appendChild(e); return e; };
+  if (o.tag) add('p', 'tag ' + (o.cls || ''), esc(o.tag));
+  if (o.title) add('h2', '', esc(o.title));
+  if (o.lede) add('p', 'lede', tx(o.lede));
+  if (o.html) add('div', '', o.html);
+  const done = (p, again) => () => { Sfx.play('click'); if (p.stay){ p.fn(); return; } closeCard(true); if (p.fn) p.fn(); uiAll(); pump(); };
+  if (o.opts && o.opts.length){ const list = add('div', 'cards');
+    for (const p of o.opts){ const b = document.createElement('button'); b.className = 'card' + (p.off ? ' off' : '') + (p.on ? ' on' : ''); b.disabled = !!p.off;
+      if (p.icon){ const k = document.createElement('canvas'); k.style.width = k.style.height = '48px'; b.appendChild(k); p.icon(k); }
+      const d = document.createElement('div'); d.innerHTML = '<b>' + esc(tx(p.title)) + '</b>' + (p.sub ? '<em>' + esc(tx(p.sub)) + '</em>' : '') + (p.note ? '<i>' + esc(tx(p.note)) + '</i>' : ''); b.appendChild(d);
+      b.addEventListener('click', done(p)); list.appendChild(b); } }
+  for (const p of o.foot || []){ const b = add('button', p.plain ? 'plain' : 'big', esc(p.label)); b.addEventListener('click', done(p)); }
+  ov.hidden = false; ov.scrollTop = 0;
+}
+function closeCard(quiet){ $('#ovCard').hidden = true; G.card = false; if (!quiet){ uiAll(); pump(); } }
+function pump(){ while (!G.card && G.queue.length) G.queue.shift()(); }
+
+function chapterCard(){
+  const W = G.water, B = BOSSES[W.boss], sailed = G.chap > 0;
+  const rows = G.rules.map(r => '<li>' + esc(RULE_TEXT[r]) + '</li>');
+  if (!sailed && SUG()) rows.push('<li><b>Sugar Harbor:</b> creatures are faster and come in bigger packs. Kills pay a quarter more.</li>');
+  rows.push('<li><b>Boss at round ' + (G.round + 9) + ':</b> ' + esc(nm(B)) + '. ' + esc(B.d) + '</li>');
+  if (sailed && G.towers.length) rows.push('<li>Your crew set your towers down on this shore. Move any of them for free before a round.</li>');
+  if (!sailed && G.honours) rows.push('<li>Saltgate honours: ' + (10 * G.honours) + ' extra gold for the shores you have held.</li>');
+  card({tag:'Rounds ' + G.round + ' to ' + (G.round + 9), cls:'call', title:nm(W), lede:esc(W.d), html:'<ul class="rules">' + rows.join('') + '</ul>', foot:[{label:sailed ? 'Go ashore' : 'Begin'}]});
+}
+function bossCard(){ const B = BOSSES[G.water.boss]; Sfx.play('boss');
+  card({tag:'Boss round', cls:'down', title:nm(B), lede:esc(B.d), foot:[{label:'Ready'}]}); }
+function eventCard(){
+  const ev = G.ev, E = EVENTS[ev.id], done = () => { ev.done = true; ev.shown = true; G.preview = genWave(G.round); saveRun(); };
+  Sfx.play(E.k > 0 ? 'good' : E.k < 0 ? 'bad' : 'click');
+  if (E.opts) card({tag:'Your call', cls:'call', title:E.n, lede:esc(E.d(ev.v)), opts:E.opts.map(p => ({title:p.n, sub:p.d || '', off:!!(p.ok && !p.ok(ev.v)), fn:() => { p.f(ev.v); done(); }}))});
+  else card({tag:E.k > 0 ? 'Good news' : 'Bad news', cls:E.k > 0 ? 'up' : 'down', title:E.n, lede:esc(E.d(ev.v)), foot:[{label:'Carry on', fn:() => { E.f(ev.v); done(); }}]});
+}
+function relicCard(){
+  const pool = shuffleR(mulberry(G.seed + G.chap * 977 + 11), RKEYS.filter(k => G.relics.indexOf(k) < 0)).slice(0, 3); if (!pool.length) return;
+  card({tag:'Boss beaten', cls:'up', title:'Spoils of the fight', lede:'Take one. It lasts the whole voyage.' + (store.data.bosses <= 10 - START_TIERS ? ' Ten more towers have also joined your shop.' : ''),
+    opts:pool.map(k => ({title:nm(RELICS[k]), sub:SUG() && RELICS[k].sd ? RELICS[k].sd : RELICS[k].d, fn:() => { G.relics.push(k); if (k === 'oil') G.lives += 8; calcGlob(); G.crew.forEach(crewStats); }}))});
+}
+function recruit(k){ store.data.crew[k] = newRec(); if (G.team.length < 5){ G.team.push(k); G.crew.push(mkCrew(k, G.crew.length)); }
+  if (store.data.team.length < 5 && store.data.team.indexOf(k) < 0) store.data.team.push(k); calcGlob(); G.crew.forEach(crewStats); store.save(); }
+function recruitCard(){
+  const pool = shuffleR(mulberry(G.seed + G.round * 31 + 5), CKEYS.filter(k => !rec(k))).slice(0, 3); if (!pool.length) return;
+  card({tag:'A new hand', cls:'up', title:'Who comes aboard?', lede:G.team.length < 5 ? 'Pick one. They join your crew now and stay for every voyage.' : 'Pick one. Your crew of five is full, so they wait at the harbor for your next voyage.',
+    opts:pool.map(k => ({icon:c => crewIcon(c, k), title:CREW[k].n + ', ' + CREW[k].role, sub:CREW[k].t, fn:() => recruit(k)}))});
+}
+function skillCard(id){
+  const P = rec(id), D = CREW[id];
+  const all = Object.keys(SKILLS).map(k => ({k, n:SKILLS[k].n, d:SKILLS[k].d})).concat(D.sig.map(s => ({k:s.id, n:s.n, d:s.d, sig:true}))).filter(s => (P.sk[s.k] || 0) < MAXRANK); if (!all.length) return;
+  const pool = shuffleR(mulberry(G.seed + P.lv * 131 + CKEYS.indexOf(id) * 17), all).slice(0, 3); Sfx.play('level');
+  card({tag:D.n + ', level ' + P.lv, cls:'up', title:'Teach a skill', lede:'Pick one. ' + esc(D.n) + ' keeps it on every voyage.',
+    opts:pool.map(s => ({icon:c => crewIcon(c, id), title:s.n + ['', ' II', ' III'][P.sk[s.k] || 0], sub:s.d, note:s.sig ? 'Only ' + D.n + ' can learn this' : '', fn:() => { P.sk[s.k] = (P.sk[s.k] || 0) + 1; calcGlob(); G.crew.forEach(crewStats); store.save(); }}))});
+}
+const statRows = rows => '<dl class="stats">' + rows.map(r => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>';
+function endCard(){
+  const r = G.round, crew = G.crew.map(c => c.def.n.split(' ')[0] + ' ' + rec(c.id).lv).join(', ');
+  card({solid:true, tag:nm(G.water), cls:'down', title:'The beacon went dark', lede:'Round ' + r + ' got through. Your crew keep what they learned.',
+    html:statRows([['Round reached', r], ['Best in ' + (SUG() ? 'Sugar' : 'Salt') + ' Harbor', store.data.best[G.harbor] || 0], ['Creatures stopped', fmt(G.stats.kills)], ['Bosses beaten', G.stats.bosses], ['Gold earned', fmt(G.stats.earned)], ['New builds found', G.newBuilds || 0]]) + '<p class="note" style="margin-top:8px">Crew levels: ' + esc(crew) + '</p>',
+    foot:[{label:'Sail again', fn:() => { newRun(); showGame(); }}, {label:'Back to the title', plain:true, fn:showTitle}]});
+}
+function helpCard(){
+  card({solid:true, title:'How to play', html:'<ul class="hlist">'
+    + '<li><b>Build.</b> Tap a tower in the dock, then tap open land. Tap the same dock button again to see all ten towers of that kind.</li>'
+    + '<li><b>Upgrade.</b> Tap a tower. It has three tracks of three levels and can master one. Add a ' + saltWord() + ' and a fitting. That is ' + fmt(BUILDS) + ' builds across the hundred towers.</li>'
+    + '<li><b>Crew.</b> Up to five walk the shore. Towers beside them fight better, and each has an action of their own. Tap a face, then a spot, to post them there.</li>'
+    + '<li><b>Deeds.</b> Crew earn deeds when creatures fall near them. Deeds bring levels, every second level a skill, and five feats each earn a star. They keep it all between voyages.</li>'
+    + '<li><b>The sea deals cards.</b> Before most rounds: a good one, a bad one, or a choice.</li>'
+    + '<li><b>Every tenth round is a boss.</b> Beat it for a relic, a new crew member and ten more towers. Then you sail on: a new shore with a new rule.</li>'
+    + '<li><b>Between rounds</b> you can move any tower for free.</li></ul>', foot:[{label:'Got it'}]});
+}
+function crewLine(id){ const P = rec(id), D = CREW[id]; const sk = Object.keys(P.sk).map(k => ((SKILLS[k] || D.sig.find(s => s.id === k) || {}).n || k) + ['', ' II', ' III'][P.sk[k] - 1]).join(', ');
+  return 'Level ' + P.lv + ' · ' + ('★'.repeat(starsOf(id)) || 'no stars yet') + (sk ? ' · ' + sk : ''); }
+function crewScreen(){
+  const d = store.data, have = CKEYS.filter(k => rec(k)), b = bondRank(d.team);
+  card({solid:true, tag:d.team.length + ' of 5 sailing', cls:'call', title:'Crew', lede:'Tap a name to put them on or off your crew of five. ' + (CKEYS.length - have.length ? '<b>' + (CKEYS.length - have.length) + ' more</b> to meet: each boss you beat brings one aboard.' : 'All twenty-five have joined you.'),
+    html:'<ul class="rules"><li><b>Crew bond ' + b.rank + ':</b> towers hit ' + (3 * b.rank) + '% harder and the beacon has ' + b.rank + ' more lives. ' + (b.next ? 'Next at ' + b.next + ' levels between them (now ' + b.sum + ').' : '') + '</li></ul>',
+    opts:have.map(k => ({icon:c => crewIcon(c, k), on:d.team.indexOf(k) >= 0, stay:true, title:CREW[k].n + ', ' + CREW[k].role, sub:CREW[k].t, note:crewLine(k),
+      fn:() => { const i = d.team.indexOf(k); if (i >= 0){ if (d.team.length > 1) d.team.splice(i, 1); } else if (d.team.length < 5) d.team.push(k); else { toast('Five is a full crew. Take one off first.'); } store.save(); crewScreen(); }})),
+    foot:[{label:'Done', fn:showTitle}]});
+}
+function crewDetail(c){
+  const P = rec(c.id), D = c.def;
+  card({tag:D.role + ', level ' + P.lv, cls:'call', title:D.n, lede:esc(D.t),
+    html:'<p class="note">Next level: ' + Math.floor(P.deeds) + ' of ' + need(P.lv) + ' deeds. Every second level teaches a skill.</p><div class="bar"><u style="width:' + Math.min(100, P.deeds / need(P.lv) * 100) + '%"></u></div>'
+      + '<h3>Stars (each adds 8%)</h3><ul class="rules">' + STARS.map(s => '<li>' + (P.stars[s.id] ? '<b>★</b> ' : '☆ ') + esc(s.n) + '</li>').join('') + '</ul>'
+      + '<h3>Skills</h3><p class="note">' + (Object.keys(P.sk).length ? esc(crewLine(c.id).split(' · ').slice(2).join(' · ')) : 'None yet.') + '</p>', foot:[{label:'Close'}]});
+}
+function logScreen(){
+  const d = store.data, found = Object.keys(d.builds).length, open = TKEYS.filter(unlocked).length;
+  card({solid:true, title:'Logbook', lede:'What you have found so far.',
+    html:statRows([['Builds found', fmt(found) + ' of ' + fmt(BUILDS)], ['Towers in your shop', open + ' of ' + TKEYS.length], ['Bosses beaten', d.bosses + ' (' + BKEYS.length + ' kinds)'], ['Crew met', Object.keys(d.crew).length + ' of ' + CKEYS.length], ['Best, Salt Harbor', 'Round ' + (d.best.salt || 0)], ['Best, Sugar Harbor', 'Round ' + (d.best.sugar || 0)]])
+      + (open < TKEYS.length ? '<p class="note" style="margin-top:8px">Each boss you beat adds ten towers to your shop, one of every kind.</p>' : ''), foot:[{label:'Done', fn:showTitle}]});
+}
+function familyCard(fam){
+  const F = FAM[fam], left = k => TOWERS[k].tier - START_TIERS - store.data.bosses + 1;
+  card({tag:'Ten of a kind', cls:'call', title:F.n, lede:'Pick the one this dock button builds.',
+    opts:F.v.map(v => v[0]).map(k => ({icon:c => towerIcon(c, k), title:TOWERS[k].n, sub:TOWERS[k].d, off:!unlocked(k), on:curPick(fam) === k,
+      note:unlocked(k) ? towerCost(k) + ' gold · ' + TOWERS[k].tr.map(t => t.n).join(', ') : 'Beat ' + left(k) + ' more boss' + (left(k) > 1 ? 'es' : ''), fn:() => { store.data.pick[fam] = k; G.sel = {k:'shop', type:k}; }})),
+    foot:[{label:'Close', plain:true}]});
+}
+function saltCard(t){
+  card({tag:buildName(t), cls:'call', title:'Fit a ' + saltWord(), lede:'One ' + saltWord() + ' a tower. Fitting another replaces it.' + (G.free.salt ? ' <b>Your next one is free.</b>' : ''),
+    opts:SKEYS.map(k => ({title:nm(SALTS[k]), sub:SALTS[k].d, on:t.salt === k, off:t.salt === k || G.gold < saltCost(), note:t.salt === k ? 'Fitted' : saltCost() + ' gold', fn:() => { buySalt(t, k); }})), foot:[{label:'Close', plain:true}]});
+}
+function fitCard(t){
+  card({tag:buildName(t), cls:'call', title:'Add a fitting', lede:'One fitting a tower. Adding another replaces it.',
+    opts:FKEYS.map(k => ({title:FITS[k].n, sub:t.S.support ? {barrel:'20% more reach.', winch:'Its towers fire 5% faster still.', heavy:'Its towers hit 8% harder.', hook:'Pays 15 more gold a round.', spy:'Its towers see hidden creatures.'}[k] : FITS[k].d, on:t.fit === k, off:t.fit === k || G.gold < fitCost(), note:t.fit === k ? 'Fitted' : fitCost() + ' gold', fn:() => { buyFit(t, k); }})), foot:[{label:'Close', plain:true}]});
+}
+
+/* ------------------------------------------------------------------ the dock */
+const curPick = fam => { const k = store.data.pick[fam]; return k && TOWERS[k] && TOWERS[k].fam === fam && unlocked(k) ? k : FAM[fam].v[0][0]; };
+function uiShop(){
+  const box = $('#shop'); box.innerHTML = '';
+  for (const fam of FKIND){ const k = curPick(fam), b = document.createElement('button'); b.className = 'sbtn'; b.dataset.k = k; b.setAttribute('aria-label', TOWERS[k].n);
+    const cvs = document.createElement('canvas'); cvs.style.width = cvs.style.height = '34px'; b.appendChild(cvs); const sp = document.createElement('span'); sp.textContent = towerCost(k); b.appendChild(sp);
+    b.addEventListener('click', () => { Sfx.init(); if (G.sel && G.sel.k === 'shop' && G.sel.type === k) familyCard(fam); else { G.sel = {k:'shop', type:k}; Sfx.play('click'); uiAll(); } });
+    box.appendChild(b); towerIcon(cvs, k); }
+}
+function uiCrewBar(){
+  const box = $('#crewBar'); box.innerHTML = '';
+  for (let i = 0; i < 5; i++){ const m = G.crew[i], b = document.createElement('button'); b.className = 'cslot' + (m ? '' : ' empty');
+    if (m){ const P = rec(m.id); b.setAttribute('aria-label', m.def.n); b.innerHTML = '<i><u style="width:' + Math.min(100, P.deeds / need(P.lv) * 100) + '%"></u></i><canvas style="width:38px;height:38px"></canvas><em>' + P.lv + '</em>';
+      b.addEventListener('click', () => { Sfx.init(); G.sel = G.sel && G.sel.k === 'crew' && G.sel.c === m ? null : {k:'crew', c:m}; Sfx.play('click'); uiAll(); }); box.appendChild(b); crewIcon(b.querySelector('canvas'), m.id); }
+    else { b.disabled = true; b.setAttribute('aria-label', 'Empty crew place'); box.appendChild(b); } }
+  G.crewDirty = false;
+}
+function uiPanel(){
+  const sel = G.sel, tp = $('#tPanel'), cp = $('#cPanel'), shop = $('#shop');
+  tp.hidden = !(sel && sel.k === 'tower'); cp.hidden = !(sel && sel.k === 'crew'); shop.hidden = !tp.hidden || !cp.hidden;
+  if (sel && sel.k === 'tower'){ const t = sel.t, D = TOWERS[t.type], box = $('#tTracks'); box.innerHTML = '';
+    for (let i = 0; i < 3; i++){ const tr = D.tr[i], lv = t.lv[i], b = document.createElement('button'), ok = canUp(t, i), nx = lv < 3 ? tr.lv[lv] : null, cost = nx && ok ? upCost(t, i) : 0;
+      b.className = 'pbtn up' + (sel.arm === i ? ' on' : '') + (!ok ? ' max' : G.gold < cost ? ' poor' : '');
+      b.innerHTML = '<small>' + esc(tr.n) + ' ' + lv + '/3</small><span>' + esc(lv >= 3 ? 'Mastered' : !ok ? 'One mastery only' : nx.n) + '</span>' + (nx && ok ? '<span class="g">' + (cost ? cost : 'Free') + '</span>' : '');
+      b.addEventListener('click', () => { if (!ok){ sel.arm = -1; Sfx.play('no'); } else if (sel.arm === i){ if (!buyUp(t, i)){ Sfx.play('no'); toast('Not enough gold'); } } else { sel.arm = i; Sfx.play('click'); } sel.sell = false; uiAll(); });
+      box.appendChild(b); }
+    $('#pSaltL').textContent = saltWord(true); $('#pSaltV').textContent = t.salt ? nm(SALTS[t.salt]) : 'None'; $('#pFitV').textContent = t.fit ? FITS[t.fit].n : 'None';
+    $('#pAimV').textContent = t.S.support ? 'No aim' : t.fam === 'mine' ? 'Channel' : MODES[t.mode]; $('#pMove').classList.toggle('on', !!sel.move); $('#pMove').classList.toggle('max', G.phase !== 'build');
+    $('#pSellV').textContent = sel.sell ? 'Sure?' : '+' + Math.round(t.spent * SELL); $('#pSell').classList.toggle('on', !!sel.sell); }
+  if (sel && sel.k === 'crew'){ const c = sel.c, P = rec(c.id); $('#cInfoL').textContent = c.def.role + ' · level ' + P.lv + ' · ' + Math.floor(P.deeds) + '/' + need(P.lv) + ' deeds'; $('#cInfoV').textContent = c.def.n;
+    $('#cInfoB').style.width = Math.min(100, P.deeds / need(P.lv) * 100) + '%'; $('#cRoamV').textContent = c.mode === 'roam' ? 'On' : 'Off'; $('#cRoam').classList.toggle('on', c.mode === 'roam');
+    $('#cSkillsV').textContent = Object.values(P.sk).reduce((a, b) => a + b, 0) + ' learned'; }
+}
+function previewText(){ const p = G.preview; if (!p) return ''; const parts = Object.keys(p.prev).map(k => p.prev[k] + ' ' + nm(FOES[k])); if (p.boss) parts.unshift(nm(BOSSES[p.boss])); return parts.join(', '); }
+function uiTip(){
+  const sel = G.sel, e = $('#tip'); let h = '';
+  if (sel && sel.k === 'shop'){ const D = TOWERS[sel.type]; h = '<span><b>' + esc(D.n) + '</b> <span class="g">' + towerCost(sel.type) + '</span> · ' + esc(D.d) + '</span>'; }
+  else if (sel && sel.k === 'tower'){ const t = sel.t, D = TOWERS[t.type];
+    if (sel.move) h = 'Tap open land to move it there.';
+    else if (sel.sell) h = 'Tap Sell again to sell it for ' + Math.round(t.spent * SELL) + ' gold.';
+    else if (sel.arm >= 0 && t.lv[sel.arm] < 3){ const nx = D.tr[sel.arm].lv[t.lv[sel.arm]]; h = '<span><b>' + esc(nx.n) + ':</b> ' + esc(nx.d) + '. Tap again to buy.</span>'; }
+    else h = '<span><b>' + esc(buildName(t)) + '</b> · ' + esc(D.d) + (t.kills ? ' ' + fmt(t.kills) + ' kills.' : '') + '</span>'; }
+  else if (sel && sel.k === 'crew') h = '<span><b>' + esc(sel.c.def.n) + ':</b> ' + esc(sel.c.def.t) + '</span>';
+  else if (G.phase === 'build'){ const free = (G.free.up ? ' One free upgrade.' : '') + (G.free.salt ? ' One free ' + saltWord() + '.' : '');
+    h = !G.towers.length ? 'Tap a tower below, then tap open land beside the channel.' : '<span><b>Next:</b> ' + esc(previewText()) + '.' + (G.ev && G.ev.done && EVENTS[G.ev.id].k ? ' <b>' + esc(EVENTS[G.ev.id].n) + '.</b>' : '') + free + '</span>'; }
+  else { let n = G.q.length; for (const f of G.foes) if (!f.dead) n++; h = '<span>Round ' + G.round + ': ' + n + ' still to stop.' + (G.rules.length ? ' ' + esc(RULE_TEXT[G.rules[0]].split(':')[0]) + '.' : '') + '</span>'; }
+  e.innerHTML = tx(h);
+}
+function uiTick(){
+  $('#hLives').textContent = G.lives; $('#hGold').textContent = fmt(G.gold);
+  const rIn = (G.round - 1) % 10 + 1; $('#hWater').textContent = rIn + '/10 · ' + nm(G.water); $('#hRound').textContent = 'Round ' + G.round;
+  const go = $('#bGo'); go.disabled = G.phase !== 'build'; go.firstChild.nodeValue = G.phase === 'build' ? (rIn === 10 ? 'Boss' : 'Start') : 'Holding'; $('#bGoS').textContent = 'Round ' + G.round;
+  for (const b of $('#shop').children) b.classList.toggle('poor', G.gold < towerCost(b.dataset.k));
+  for (const b of $('#shop').children) b.classList.toggle('on', !!(G.sel && G.sel.k === 'shop' && G.sel.type === b.dataset.k));
+  const bar = $('#crewBar').children; G.crew.forEach((m, i) => { const b = bar[i]; if (!b) return; b.classList.toggle('on', !!(G.sel && G.sel.k === 'crew' && G.sel.c === m)); const P = rec(m.id), u = b.querySelector('u'); if (u) u.style.width = Math.min(100, P.deeds / need(P.lv) * 100) + '%'; const e = b.querySelector('em'); if (e) e.textContent = P.lv; });
+  if (G.crewDirty || bar.length !== 5 || G.crew.some((m, i) => bar[i].classList.contains('empty'))) uiCrewBar();
+  let hp = 0, any = false; for (const f of G.foes) if (!f.dead && (f.boss || f.part)){ hp += f.hp; any = true; }
+  const bb = $('#bossBar'); bb.hidden = !any; if (any){ G.bossMax = Math.max(G.bossMax || 0, hp); $('#bossName').textContent = nm(BOSSES[G.bossOn]); $('#bossHp').style.width = (hp / G.bossMax * 100) + '%'; }
+  if (G.phase === 'wave' && !G.sel) uiTip();
+  $('#bSpeed').textContent = G.speed + '×';
+}
+function uiAll(){ if (G.sim || !G.water) return; if (G.sel && G.sel.k === 'tower' && G.towers.indexOf(G.sel.t) < 0) G.sel = null; uiShop(); uiPanel(); uiTip(); uiTick(); }
+
+/* ------------------------------------------------------------------ taps */
+function tapBoard(x, y){
+  const c = Math.floor(x), r = Math.floor(y), sel = G.sel;
+  if (sel && sel.k === 'tower' && sel.move){ if (moveTower(sel.t, c, r)) sel.move = false; else { Sfx.play('no'); toast('Pick open land'); } uiAll(); return; }
+  if (sel && sel.k === 'crew'){ const m = sel.c; m.mode = 'post'; m.tx = clamp(x, .3, COLS - .3); m.ty = clamp(y, .3, ROWS - .3); ring(m.tx, m.ty, .4, '#ffcb52', .5); G.sel = null; Sfx.play('click'); uiAll(); return; }
+  const t = inBoard(c, r) ? towerAt(c, r) : null;
+  if (t){ G.sel = sel && sel.k === 'tower' && sel.t === t ? null : {k:'tower', t, arm:-1}; Sfx.play('click'); uiAll(); return; }
+  if (sel && sel.k === 'shop'){
+    if (!canBuild(c, r)){ Sfx.play('no'); toast(inBoard(c, r) && G.grid[r][c] === 1 ? 'Build beside the channel, not on it' : 'Pick open land'); }
+    else if (!buyTower(sel.type, c, r)){ Sfx.play('no'); toast('Not enough gold'); }
+    uiAll(); return; }
+  const m = G.crew.find(q => hyp(q.x - x, q.y - y) < .45);
+  if (m){ G.sel = {k:'crew', c:m}; Sfx.play('click'); uiAll(); return; }
+  G.sel = null; uiAll();
+}
+const boardXY = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * COLS, (e.clientY - b.top) / b.height * ROWS]; };
+cv.addEventListener('pointerdown', e => { Sfx.init(); if (G.phase !== 'build' && G.phase !== 'wave') return; const p = boardXY(e); G.hover = {c:Math.floor(p[0]), r:Math.floor(p[1])}; tapBoard(p[0], p[1]); });
+cv.addEventListener('pointermove', e => { const p = boardXY(e); G.hover = {c:Math.floor(p[0]), r:Math.floor(p[1])}; });
+cv.addEventListener('pointerleave', () => { if (!('ontouchstart' in window)) G.hover = null; });
+const selT = () => G.sel && G.sel.k === 'tower' ? G.sel : null;
+$('#pSalt').addEventListener('click', () => { const s = selT(); if (s) saltCard(s.t); });
+$('#pFit').addEventListener('click', () => { const s = selT(); if (s) fitCard(s.t); });
+$('#pAim').addEventListener('click', () => { const s = selT(); if (s && !s.t.S.support && s.t.fam !== 'mine'){ s.t.mode = (s.t.mode + 1) % MODES.length; s.t.tgt = null; Sfx.play('click'); uiAll(); } });
+$('#pMove').addEventListener('click', () => { const s = selT(); if (!s) return; if (G.phase !== 'build'){ Sfx.play('no'); toast('Move towers between rounds'); return; } s.move = !s.move; s.sell = false; s.arm = -1; Sfx.play('click'); uiAll(); });
+$('#pSell').addEventListener('click', () => { const s = selT(); if (!s) return; if (s.sell){ sellTower(s.t); G.sel = null; } else { s.sell = true; s.move = false; s.arm = -1; Sfx.play('click'); } uiAll(); });
+const selC = () => G.sel && G.sel.k === 'crew' ? G.sel.c : null;
+$('#cInfo').addEventListener('click', () => { const c = selC(); if (c) crewDetail(c); });
+$('#cSkills').addEventListener('click', () => { const c = selC(); if (c) crewDetail(c); });
+$('#cPost').addEventListener('click', () => toast('Tap any spot on the shore'));
+$('#cRoam').addEventListener('click', () => { const c = selC(); if (!c) return; c.mode = c.mode === 'roam' ? 'post' : 'roam'; if (c.mode === 'post'){ c.tx = c.x; c.ty = c.y; } c.think = 0; Sfx.play('click'); uiAll(); });
+$('#bGo').addEventListener('click', () => { Sfx.init(); if (G.phase === 'build' && !G.card){ G.sel = G.sel && G.sel.k === 'shop' ? G.sel : null; startRound(); } });
+$('#bSpeed').addEventListener('click', () => { G.speed = G.speed % 3 + 1; Sfx.play('click'); uiTick(); });
+function setPause(on){ G.paused = on; $('#ovPause').hidden = !on; if (on){ $('#bAuto').textContent = 'Start rounds by themselves: ' + (store.data.auto ? 'on' : 'off'); $('#bSound').textContent = 'Sound: ' + (store.data.mute ? 'off' : 'on'); } }
+$('#bPause').addEventListener('click', () => { if (G.phase === 'build' || G.phase === 'wave') setPause(true); });
+$('#bResume').addEventListener('click', () => setPause(false));
+$('#bAuto').addEventListener('click', () => { store.data.auto = !store.data.auto; store.save(); setPause(true); });
+$('#bSound').addEventListener('click', () => { store.data.mute = !store.data.mute; store.save(); setPause(true); });
+$('#bHelp1').addEventListener('click', () => { setPause(false); helpCard(); });
+$('#bQuit').addEventListener('click', () => { setPause(false); if (G.phase === 'build') saveRun(); else store.save(); showTitle(); });
+
+/* ------------------------------------------------------------------ the title, and the page */
+function setHarbor(h){ store.data.harbor = h; document.documentElement.classList.toggle('sugar', h === 'sugar'); for (const b of $('#segHarbor').children) b.classList.toggle('on', b.dataset.h === h); if (G.phase === 'title') G.harbor = h; }
+function showTitle(){
+  G.phase = 'title'; G.card = false; G.queue = []; $('#ovCard').hidden = true; $('#ovPause').hidden = true; $('#ovTitle').hidden = false; $('#toast').hidden = true;
+  const d = store.data, run = d.run; setHarbor(d.harbor); sailArmed = false; $('#bSail').textContent = 'Set sail';
+  $('#bCont').hidden = !run; if (run) $('#bCont').textContent = 'Continue: round ' + run.round + ', ' + (run.harbor === 'sugar' ? 'Sugar' : 'Salt') + ' Harbor';
+  $('#mCrew').textContent = Object.keys(d.crew).length + ' of ' + CKEYS.length + ' met · ' + d.team.length + ' sailing';
+  $('#mLog').textContent = fmt(Object.keys(d.builds).length) + ' of ' + fmt(BUILDS) + ' builds found';
+  const b = Math.max(d.best.salt || 0, d.best.sugar || 0); $('#mBest').textContent = b ? 'Best: round ' + (d.best.salt || 0) + ' in Salt Harbor, round ' + (d.best.sugar || 0) + ' in Sugar Harbor. ' + TKEYS.filter(unlocked).length + ' of 100 towers in your shop.' : '100 towers, 25 crew, 20 bosses. You start with 40 towers and one crew member; each boss you beat brings more.';
+}
+function showGame(){ $('#ovTitle').hidden = true; document.documentElement.classList.toggle('sugar', SUG()); resize(); uiCrewBar(); uiAll(); pump(); }
+let sailArmed = false;
+for (const b of $('#segHarbor').children) b.addEventListener('click', () => { Sfx.init(); Sfx.play('click'); setHarbor(b.dataset.h); store.save(); });
+$('#bSail').addEventListener('click', () => { Sfx.init(); if (store.data.run && !sailArmed){ sailArmed = true; $('#bSail').textContent = 'Tap again: this ends your saved voyage'; return; } store.data.run = null; newRun(); showGame(); });
+$('#bCont').addEventListener('click', () => { Sfx.init(); if (loadRun()) showGame(); else showTitle(); });
+$('#bCrew').addEventListener('click', () => { Sfx.init(); crewScreen(); });
+$('#bLog').addEventListener('click', () => { Sfx.init(); logScreen(); });
+$('#bHelp0').addEventListener('click', () => { Sfx.init(); helpCard(); });
+
+function resize(){ const st = $('#stage'), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; TS = Math.max(16, Math.floor(Math.min(w / COLS, h / ROWS))); DPR = Math.min(2.5, window.devicePixelRatio || 1);
+  cv.style.width = TS * COLS + 'px'; cv.style.height = TS * ROWS + 'px'; cv.width = Math.round(TS * COLS * DPR); cv.height = Math.round(TS * ROWS * DPR); G.bgDirty = true; }
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('#stage')); window.addEventListener('resize', resize);
+let last = 0, acc = 0, uiT = 0;
+function frame(ts){
+  requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts;
+  if (G.phase !== 'build' && G.phase !== 'wave' && G.phase !== 'over') return;
+  if (!G.paused && !G.card && G.phase !== 'over'){ acc += dt * (G.phase === 'wave' ? G.speed : 1); let n = 0; while (acc >= 1 / 60 && n++ < 12){ step(1 / 60); acc -= 1 / 60; } if (n >= 12) acc = 0;
+    if (G.autoT > 0 && G.phase === 'build'){ G.autoT -= dt; if (G.autoT <= 0) startRound(); } }
+  if (!G.paused){ for (const e of G.fx){ e.t += dt; if (e.k === 'dot'){ e.x += e.vx * dt; e.y += e.vy * dt; } } if (G.fx.length) G.fx = G.fx.filter(e => e.t < e.life); if (G.flash > 0) G.flash -= dt; }
+  render(ts / 1000); uiT -= dt; if (uiT <= 0){ uiT = .2; uiTick(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && (G.phase === 'wave') && !G.card) setPause(true); });
+window.__farWaters = {G, store, step, startRound, buyTower, buyUp, buySalt, buyFit, newRun, loadRun, showGame, TOWERS, CREW, BOSSES, FAM, BUILDS, countBuilds, genWave, recruit, canUp, towerCost, upCost, unlocked};
+showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
