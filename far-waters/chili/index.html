@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chili Harbor</title>
+<meta name="theme-color" content="#ff2e63">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Far Waters">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Chili Harbor: MELTDOWN. Nothing here is calm on purpose. A pot of chili sits in the middle; cold things march in
+   from every side to make it mild. Chilies ride three spinning rings, you grow them at random and merge two alike
+   into one hotter. Layout: loud status strip, the round board, the heat bar, two fat buttons.
+   Look: comic-poster brutalism. Black outlines, hard shadows, colours that fight. */
+:root{ --hot:#ff2e63; --sun:#ffe600; --lime:#7dff3c; --grape:#c44dff; --sky:#22d3ff; --ink:#111; --paper:#fff8e7;
+  --display:'Bungee','Impact','Arial Black',sans-serif; --ui:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif; color-scheme:light }
+*{box-sizing:border-box} html,body{height:100%}
+body{margin:0;background:var(--hot);color:var(--ink);font-family:var(--ui);font-size:15px;font-weight:700;line-height:1.2;overflow:hidden;
+  background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.08) 0 14px,transparent 14px 28px);
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible,a:focus-visible{outline:3px dashed var(--ink);outline-offset:3px} [hidden]{display:none!important}
+#app{position:relative;height:100%;min-height:460px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding-block:10px}
+#hud{display:flex;gap:7px;align-items:center;min-height:46px}
+.stat{background:var(--paper);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:10px;padding:3px 9px;font-family:var(--display);font-size:17px;display:flex;flex-direction:column;line-height:1;min-width:58px}
+.stat small{font-family:var(--ui);font-size:10px;letter-spacing:.1em}
+.stat:nth-child(1){background:var(--sun);transform:rotate(-2deg)} .stat:nth-child(2){background:var(--lime);transform:rotate(1.5deg)} .stat:nth-child(3){background:var(--sky);transform:rotate(-1deg)}
+.grow{flex:1}
+.hb{width:46px;height:46px;border-radius:12px;background:var(--paper);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--display);font-size:14px}
+.hb:active,.fat:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+#cv{border-radius:50%;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);touch-action:none;display:block;background:#000}
+#heat{position:relative;height:30px;border:3px solid var(--ink);border-radius:10px;background:var(--ink);overflow:hidden;box-shadow:3px 3px 0 var(--ink);transform:rotate(-.6deg)}
+#heat u{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--sun),#ff8a00,var(--hot));transition:width .15s}
+#heat b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:14px;color:var(--paper);letter-spacing:.06em;text-shadow:2px 2px 0 var(--ink)}
+#heat.melt u{width:100%!important;background:repeating-linear-gradient(90deg,var(--sun) 0 20px,var(--hot) 20px 40px,var(--lime) 40px 60px,var(--grape) 60px 80px);animation:slide .5s linear infinite}
+@keyframes slide{to{background-position:80px 0}}
+#tip{margin:0;height:34px;font-size:14px;line-height:17px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:0 8px}
+#btns{display:grid;grid-template-columns:2.2fr 1fr;gap:8px}
+.fat{min-height:58px;border-radius:14px;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);font-family:var(--display);font-size:20px;line-height:1;background:var(--lime);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fat small{font-family:var(--ui);font-size:13px} .fat.poor{background:#bbb} #bFlip{background:var(--grape);color:var(--paper);font-size:15px}
+.ov{position:absolute;inset:0;z-index:5;overflow:auto;display:flex;padding:14px 4px;background:var(--sun);background-image:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,46,99,.35) 0 10deg,transparent 10deg 20deg)}
+.ovIn{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.eyebrow{margin:0;font-family:var(--display);font-size:12px;background:var(--ink);color:var(--sun);padding:4px 8px;border-radius:6px;align-self:flex-start;transform:rotate(-2deg)}
+h1{font-family:'Bungee Shade',var(--display);font-weight:400;font-size:52px;line-height:.88;margin:0;color:var(--hot);transform:rotate(-3deg);text-wrap:balance}
+h1 span{display:block;font-family:var(--display);color:var(--ink);font-size:44px;transform:rotate(2deg)}
+h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0;line-height:.95;transform:rotate(-1.5deg)}
+.lede{margin:0;font-size:16px;max-width:38ch;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
+.big{background:var(--hot);color:var(--paper);font-family:var(--display);font-size:24px;border-radius:14px;padding:14px;min-height:56px;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.plain{background:var(--paper);border-radius:12px;padding:12px;font-family:var(--display);font-size:15px;min-height:46px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.link{color:var(--ink);font-family:var(--display);padding:8px;min-height:44px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-align:center;display:block}
+.hl{margin:0;padding:8px 10px 8px 26px;display:flex;flex-direction:column;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);font-weight:600;font-size:15px}
+#wheelCv{width:min(72vw,300px);height:min(72vw,300px);align-self:center}
+@media (prefers-reduced-motion:reduce){ #heat.melt u{animation:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stat"><small>POT</small><span id="hL">20</span></div>
+    <div class="stat"><small>SEEDS</small><span id="hC">0</span></div>
+    <div class="stat"><small>WAVE</small><span id="hW">0</span></div>
+    <span class="grow"></span>
+    <button id="bSpeed" class="hb" aria-label="Game speed">1×</button>
+    <button id="bPause" class="hb" aria-label="Pause">II</button>
+  </header>
+  <main id="stage"><canvas id="cv"></canvas></main>
+  <div id="heat"><u id="heatU"></u><b id="heatB">HEAT</b></div>
+  <p id="tip"></p>
+  <section id="btns">
+    <button id="bGrow" class="fat">GROW A CHILI<small id="growS">8 seeds</small></button>
+    <button id="bFlip" class="fat">FLIP THE RINGS</button>
+  </section>
+
+  <div id="ovTitle" class="ov">
+    <div class="ovIn">
+      <p class="eyebrow">FAR WATERS · THE CRAZY ONE</p>
+      <h1>CHILI<span>HARBOR</span></h1>
+      <p class="lede">A pot of chili. Cold things marching in from every side to make it MILD. Do not let them.</p>
+      <button id="bPlay" class="big">MELT THEM</button>
+      <ul class="hl">
+        <li>GROW A CHILI drops a random one on a spinning ring.</li>
+        <li>Tap one chili, then another just like it. They MERGE into one hotter chili. Bell, Jalape&ntilde;o, Serrano, Cayenne, Habanero, Ghost, Reaper.</li>
+        <li>Tap a chili, then an empty spot, to move it.</li>
+        <li>Kills fill the HEAT bar. Full bar means MELTDOWN: everything fires three times as fast.</li>
+        <li>Every fifth wave you spin the Wheel of Spice. It is not always kind.</li>
+      </ul>
+      <p class="lede" id="best" hidden></p>
+      <a class="link" href="../">BACK TO THE HARBORS</a>
+    </div>
+  </div>
+  <div id="ovEnd" class="ov" hidden>
+    <div class="ovIn"><h2>THE POT WENT MILD.</h2><p class="lede" id="endLede"></p><button id="bAgain" class="big">AGAIN. HOTTER.</button><a class="link" href="../">BACK TO THE HARBORS</a></div>
+  </div>
+  <div id="ovWheel" class="ov" hidden>
+    <div class="ovIn"><h2>WHEEL OF SPICE</h2><canvas id="wheelCv" width="600" height="600"></canvas><p class="lede" id="wheelOut">Spin it. Good things and bad things live on this wheel.</p><button id="bSpin" class="big">SPIN</button></div>
+  </div>
+  <div id="ovPause" class="ov" hidden>
+    <div class="ovIn"><h2>HOLD IT.</h2><button id="bResume" class="big">KEEP COOKING</button><button id="bSound" class="plain"></button><a class="link" href="../">LEAVE FOR THE HARBORS</a></div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), TAU = Math.PI * 2, hyp = Math.hypot, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
+const CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY = 'saltgate.spice.chili.v1'; let best = 0, mute = false;
+try{ const d = JSON.parse(localStorage.getItem(KEY) || '{}'); best = +d.best || 0; mute = !!d.mute; }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({best, mute})); }catch(e){} };
+
+/* ---- data. All lengths are shares of the board's radius. */
+const RINGS = [{r:.3, n:6, w:.22}, {r:.52, n:9, w:.16}, {r:.74, n:12, w:.11}];
+const KINDS = [
+  {n:'RED HOT', col:'#ff2e4d', d:'Spits seeds at one cold thing.', dmg:10, int:.45, range:.34, wt:35},
+  {n:'GREEN GOO', col:'#59e01c', d:'Lobs goo that splashes.', dmg:9, int:1, range:.34, splash:.13, wt:25},
+  {n:'ZAP PEPPER', col:'#ffd400', d:'Lightning that jumps to three.', dmg:7, int:.8, range:.32, chain:3, wt:22},
+  {n:'NUMB-NUMB', col:'#b53dff', d:'Pulses that slow everything near.', dmg:3, int:.7, range:.3, slow:.4, wt:18},
+];
+const LV = ['BELL', 'JALAPEÑO', 'SERRANO', 'CAYENNE', 'HABANERO', 'GHOST', 'REAPER'];
+const dmgX = lv => Math.pow(2.5, lv - 1);
+const FOES = {
+  ice:{n:'ICE CUBE', hp:20, sp:.055, size:.045, col:'#aef4ff', from:1, cost:1},
+  milk:{n:'MILK DROP', hp:9, sp:.1, size:.03, col:'#ffffff', from:2, cost:.6},
+  bread:{n:'BREAD', hp:75, sp:.045, size:.058, col:'#e8b96a', from:4, cost:2.6},
+  yog:{n:'YOGURT', hp:32, sp:.052, size:.05, col:'#ffd1ea', from:6, cost:2, split:2},
+  butter:{n:'BUTTER', hp:36, sp:.072, size:.045, col:'#fff17a', from:8, cost:1.8, noslow:true, drift:.5},
+  cream:{n:'ICE CREAM', hp:60, sp:.05, size:.055, col:'#ffb3d9', from:11, cost:3, chill:.18},
+  boss:{n:'BOSS', hp:520, sp:.028, size:.13, col:'#ffffff', from:999, cost:0, boss:true},
+};
+const BOSSES = ['THE BIG GULP', 'KING COW', 'FRO-YO TITAN', 'SOUR CREAM SUPREME', 'THE GLACIER'];
+const SAY = { wave:['HERE COMES DAIRY', 'COLD FRONT INCOMING', 'THEY WANT YOU MILD', 'MORE SNACKS'], merge:['HOTTER!', 'OH YEAH', 'SPICY!', 'MY EYES!', 'CALL A DOCTOR'], leak:['TOO MILD!', 'BLAND ALERT', 'WHO LET THE MILK IN', 'SOGGY!'], melt:['MELTDOWN!!!'], combo:['x', ' SPICY!'] };
+// The Wheel of Spice: eight slices. good true, false or null (a coin toss of a thing).
+const WHEEL = [
+  {n:'SEED RAIN', good:true, d:w => 'Seeds fall from the sky: +' + (30 + 12 * w) + '.', f:w => { G.seeds += 30 + 12 * w; }},
+  {n:'TWO FREE CHILIES', good:true, d:() => 'Two chilies, on the house.', f:() => { grow(true); grow(true); }},
+  {n:'HOTTER!', good:true, d:() => 'One of your chilies jumps a level.', f:() => { const l = allT().filter(t => t.lv < 7); if (l.length){ const t = pick(l); t.lv++; t.pop = 1; } }},
+  {n:'LAVA LAMP', good:true, d:() => 'Everything fires 30% faster for five waves.', f:() => { G.buff = 1.3; G.buffW = 5; }},
+  {n:'BRAIN FREEZE', good:false, d:() => 'Everything fires 20% slower for three waves.', f:() => { G.buff = .8; G.buffW = 3; }},
+  {n:'MILK FLOOD', good:false, d:() => 'The next wave is twice as big. It pays double.', f:() => { G.flood = true; }},
+  {n:'SHUFFLE', good:null, d:() => 'Every chili swaps places with another.', f:() => { const l = allT(), kinds = l.map(t => [t.kind, t.lv]).sort(() => rnd() - .5); l.forEach((t, i) => { t.kind = kinds[i][0]; t.lv = kinds[i][1]; t.pop = 1; }); }},
+  {n:'SPIN CYCLE', good:null, d:() => 'The rings spin three times as fast for three waves.', f:() => { G.spin = 3; G.spinW = 3; }},
+];
+
+/* ---- sound: the usual blips, and a bass-and-kick loop that speeds up in a meltdown */
+const Sfx = { ctx:null, last:{}, beatAt:0, step:0,
+  init(){ if (this.ctx) return; try{ const A = window.AudioContext || window.webkitAudioContext; this.ctx = new A(); this.out = this.ctx.createGain(); this.out.gain.value = .4; this.out.connect(this.ctx.destination); }catch(e){ this.ctx = null; } },
+  tone(f0, f1, dur, type, vol, at){ const a = this.ctx, t = at || a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + .02); },
+  play(k){ if (!this.ctx || mute) return; const now = performance.now(), gap = {seed:60, zap:90, pop:50, goo:90}[k] || 0; if (now - (this.last[k] || 0) < gap) return; this.last[k] = now;
+    try{ if (this.ctx.state === 'suspended') this.ctx.resume(); const t = this.ctx.currentTime;
+      if (k === 'seed') this.tone(900, 500, .04, 'square', .025); else if (k === 'zap') this.tone(1400, 200, .08, 'sawtooth', .035); else if (k === 'goo') this.tone(220, 110, .12, 'sine', .08);
+      else if (k === 'pop') this.tone(500, 900, .05, 'triangle', .05); else if (k === 'no') this.tone(150, 120, .12, 'square', .06); else if (k === 'grow'){ this.tone(300, 600, .1, 'square', .06); this.tone(600, 1200, .1, 'square', .05, t + .08); }
+      else if (k === 'merge') [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, f * 1.02, .09, 'square', .06, t + i * .045)); else if (k === 'leak') this.tone(300, 60, .4, 'sawtooth', .12);
+      else if (k === 'melt') for (let i = 0; i < 10; i++) this.tone(200 + i * 110, 260 + i * 110, .08, 'sawtooth', .06, t + i * .05);
+      else if (k === 'tick') this.tone(1000, 1000, .02, 'square', .04); else if (k === 'lose') [392, 349, 311, 262, 196].forEach((f, i) => this.tone(f, f, .3, 'sawtooth', .07, t + i * .2)); }catch(e){} },
+  beat(){ if (!this.ctx || mute || this.ctx.state !== 'running') return; const a = this.ctx, bpm = G.melt > 0 ? 172 : 126, st = 60 / bpm / 2; if (this.beatAt < a.currentTime) this.beatAt = a.currentTime + .05;
+    while (this.beatAt < a.currentTime + .2){ const i = this.step++ % 16, t = this.beatAt; if (i % 4 === 0) this.tone(130, 40, .16, 'sine', .22, t); if (i % 4 === 2) this.tone(6000, 3000, .03, 'square', .012, t);
+      const n = [0, 0, 12, 0, 7, 0, 3, 5, 0, 0, 12, 0, 10, 7, 5, 3][i]; if (i % 2 === 0 || G.melt > 0) this.tone(55 * Math.pow(2, n / 12), 55 * Math.pow(2, n / 12), st * .9, 'sawtooth', .05, t); this.beatAt += st; } } };
+
+/* ---- state */
+const G = {phase:'title', seeds:0, lives:15, wave:0, t:0, rings:[], foes:[], shots:[], fx:[], q:[], waveOn:false, rest:0, wt:0, bought:0, sel:null, heat:0, heatMax:40, melt:0, melts:0, combo:0, comboT:0,
+  buff:1, buffW:0, spin:1, spinW:0, flood:false, speed:1, paused:false, kills:0, shake:0, say:null, bossName:''};
+const allT = () => { const l = []; for (const R of G.rings) for (const t of R.slots) if (t) l.push(t); return l; };
+const growCost = () => Math.round(8 * Math.pow(1.09, G.bought));
+function newGame(){
+  G.seeds = 60; G.lives = 20; G.wave = 0; G.t = 0; G.foes = []; G.shots = []; G.fx = []; G.q = []; G.waveOn = false; G.rest = 9; G.bought = 0; G.sel = null; G.heat = 0; G.heatMax = 40; G.melt = 0; G.melts = 0; G.combo = 0;
+  G.buff = 1; G.buffW = 0; G.spin = 1; G.spinW = 0; G.flood = false; G.speed = 1; G.paused = false; G.kills = 0; G.say = null;
+  G.rings = RINGS.map((R, i) => ({r:R.r, n:R.n, w:R.w, dir:i % 2 ? -1 : 1, a:rnd() * TAU, slots:new Array(R.n).fill(null)}));
+  G.phase = 'play'; for (const id of ['#ovTitle', '#ovEnd', '#ovWheel']) $(id).hidden = true; resize(); grow(true); grow(true); grow(true); say('GROW CHILIES. MERGE TWO ALIKE.', 2.6); ui();
+}
+function say(s, life){ G.say = {s, t:0, life:life || 1.3, rot:(rnd() - .5) * .3, hue:rnd() * 360}; }
+function fx(o){ if (G.fx.length < 260){ o.t = 0; G.fx.push(o); } }
+const puff = (x, y, col, n) => { for (let i = 0; i < n; i++){ const a = rnd() * TAU, v = .15 + rnd() * .5; fx({k:'dot', x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, col, life:.4 + rnd() * .3}); } };
+const tpos = t => { const R = G.rings[t.ring], a = R.a + t.j * TAU / R.n; return [Math.cos(a) * R.r, Math.sin(a) * R.r]; };
+
+/* ---- growing and merging */
+function grow(free){
+  const empty = []; G.rings.forEach((R, i) => R.slots.forEach((t, j) => { if (!t) empty.push([i, j]); }));
+  if (!empty.length){ if (!free){ Sfx.play('no'); say('NO ROOM! MERGE SOMETHING', 1.4); } return false; }
+  if (!free){ const c = growCost(); if (G.seeds < c){ Sfx.play('no'); return false; } G.seeds -= c; G.bought++; }
+  let x = rnd() * 100, kind = 0; for (let i = 0; i < KINDS.length; i++){ x -= KINDS[i].wt; if (x <= 0){ kind = i; break; } }
+  const [i, j] = pick(empty); G.rings[i].slots[j] = {ring:i, j, kind, lv:G.wave >= 25 && rnd() < .2 ? 2 : 1, cd:0, pop:1, look:0, x:0, y:0}; Sfx.play('grow'); ui(); return true;
+}
+function act(a, b){               // a is a chili; b is a chili or an empty spot {ring, j}
+  if (a === b){ G.sel = null; return; }
+  if (b.kind != null){
+    if (a.kind === b.kind && a.lv === b.lv && a.lv < 7){ G.rings[a.ring].slots[a.j] = null; b.lv++; b.pop = 1; G.sel = null; const p = tpos(b); puff(p[0], p[1], KINDS[b.kind].col, 16); fx({k:'ring', x:p[0], y:p[1], r:.16, col:'#fff', life:.4});
+      Sfx.play('merge'); say(LV[b.lv - 1] + '! ' + pick(SAY.merge), 1.1); G.shake = Math.max(G.shake, .25); return; }
+    const k = a.kind, l = a.lv; a.kind = b.kind; a.lv = b.lv; b.kind = k; b.lv = l; a.pop = b.pop = .6; G.sel = null; Sfx.play('pop'); return; }
+  G.rings[a.ring].slots[a.j] = null; a.ring = b.ring; a.j = b.j; G.rings[b.ring].slots[b.j] = a; a.pop = .6; G.sel = null; Sfx.play('pop');
+}
+function under(x, y){             // what a tap lands on: a chili, an empty spot, a ring, or nothing
+  let bt = null, bd = .085; for (const t of allT()){ const d = hyp(t.x - x, t.y - y); if (d < bd){ bd = d; bt = t; } } if (bt) return bt;
+  let bs = null; bd = .075; G.rings.forEach((R, i) => { for (let j = 0; j < R.n; j++) if (!R.slots[j]){ const a = R.a + j * TAU / R.n, d = hyp(Math.cos(a) * R.r - x, Math.sin(a) * R.r - y); if (d < bd){ bd = d; bs = {ring:i, j}; } } }); if (bs) return bs;
+  const q = hyp(x, y); for (let i = 0; i < G.rings.length; i++) if (Math.abs(q - G.rings[i].r) < .07) return {flip:i}; return null;
+}
+function tap(x, y){
+  const u = under(x, y);
+  if (u && u.flip != null){ G.rings[u.flip].dir *= -1; Sfx.play('pop'); G.sel = null; return ui(); }
+  if (!u){ G.sel = null; return ui(); }
+  if (G.sel){ act(G.sel, u); return ui(); }
+  if (u.kind != null){ G.sel = u; Sfx.play('pop'); } ui();
+}
+
+/* ---- waves */
+function startWave(){
+  G.wave++; const w = G.wave, boss = w % 10 === 0, types = Object.keys(FOES).filter(k => FOES[k].from <= w), dur = 9 + w * .3; let budget = (4 + 1.5 * w) * (G.flood ? 2 : 1) * (boss ? .5 : 1); G.q = [];
+  while (budget > 0){ const k = types[Math.floor(Math.pow(rnd(), 1.3) * types.length)]; budget -= FOES[k].cost; G.q.push({t:rnd() * dur, k}); }
+  if (boss){ G.q.push({t:2, k:'boss'}); G.bossName = BOSSES[(w / 10 - 1) % BOSSES.length]; }
+  G.q.sort((a, b) => a.t - b.t); G.wt = 0; G.waveOn = true; G.payX = G.flood ? 2 : 1; G.flood = false; say(boss ? G.bossName + '!!' : 'WAVE ' + w + ': ' + pick(SAY.wave), boss ? 2.2 : 1.3); ui();
+}
+function spawn(k, o){ const T = FOES[k], w = G.wave, hp = T.hp * Math.pow(1.13, w - 1) * (T.boss ? 1 + w / 20 : 1);
+  G.foes.push({k, T, r:o ? o.r : 1.06, a:o ? o.a : rnd() * TAU, hp, max:hp, slowT:0, slowA:0, wob:rnd() * TAU, x:0, y:0, pay:Math.round((T.boss ? 60 + 5 * w : 3 + Math.floor(w / 3)) * (G.payX || 1))}); }
+function hurt(f, d){ if (f.dead) return; f.hp -= d; f.hit = .1; if (f.hp > 0) return; f.dead = true; G.kills++; G.seeds += f.pay; fx({k:'txt', x:f.x, y:f.y, s:'+' + f.pay, col:'#fff', life:.7}); puff(f.x, f.y, f.T.col, f.T.boss ? 40 : 8); Sfx.play('pop');
+  G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.5; if (G.melt <= 0){ G.heat += 1 + Math.min(2, G.combo / 6) + (f.T.boss ? 12 : 0); if (G.heat >= G.heatMax) meltdown(); }
+  if (G.combo > 0 && G.combo % 10 === 0) say('x' + G.combo + ' SPICY!', .9);
+  if (f.T.split) for (let i = 0; i < f.T.split; i++){ spawn('milk', {r:f.r + .02, a:f.a + (i - .5) * .25}); }
+  if (f.T.boss){ G.shake = .8; say('BOSS MELTED!', 1.8); } }
+function meltdown(){ G.melt = 6; G.melts++; G.heat = 0; G.heatMax = 40 + 15 * G.melts; Sfx.play('melt'); say('MELTDOWN!!!', 2); G.shake = .7; $('#heat').classList.add('melt'); }
+
+/* ---- one step */
+function step(dt){
+  G.t += dt; if (G.comboT > 0) G.comboT -= dt; if (G.melt > 0){ G.melt -= dt; if (G.melt <= 0) $('#heat').classList.remove('melt'); }
+  for (const R of G.rings) R.a += R.w * R.dir * G.spin * dt;
+  for (const t of allT()){ const p = tpos(t); t.x = p[0]; t.y = p[1]; if (t.pop > 0) t.pop -= dt * 2.5; t.cold = false; }
+  if (G.waveOn){ G.wt += dt; while (G.q.length && G.q[0].t <= G.wt) spawn(G.q.shift().k);
+    if (!G.q.length && !G.foes.length){ G.waveOn = false; G.rest = 3.5; if (G.wave > best){ best = G.wave; save(); }
+      if (G.buffW > 0 && --G.buffW === 0) G.buff = 1; if (G.spinW > 0 && --G.spinW === 0) G.spin = 1; if (G.wave % 5 === 0) return wheel(); } }
+  else { G.rest -= dt; if (G.rest <= 0) startWave(); }
+  for (const f of G.foes){ if (f.dead) continue; const T = f.T, sl = f.slowT > 0 && !T.noslow ? (T.boss ? f.slowA * .4 : f.slowA) : 0; if (f.slowT > 0) f.slowT -= dt; if (f.hit > 0) f.hit -= dt;
+    f.r -= T.sp * (1 - sl) * dt; if (T.drift) f.a += T.drift * dt * Math.sin(G.t * 1.3 + f.wob); f.x = Math.cos(f.a) * f.r; f.y = Math.sin(f.a) * f.r;
+    if (T.chill) for (const t of allT()) if (hyp(t.x - f.x, t.y - f.y) < T.chill) t.cold = true;
+    if (f.r <= .1){ f.dead = true; G.lives -= T.boss ? 5 : 1; G.shake = Math.max(G.shake, .5); Sfx.play('leak'); say(pick(SAY.leak), 1); if (G.lives <= 0){ G.lives = 0; return over(); } } }
+  const hot = G.melt > 0;
+  for (const t of allT()){ const K = KINDS[t.kind]; t.cd -= dt * G.buff * (hot ? 3 : 1) * (t.cold ? .5 : 1); if (t.cd > 0) continue; const R = K.range * (hot ? 1.25 : 1) * (1 + .03 * (t.lv - 1)); let tg = null;
+    for (const f of G.foes) if (!f.dead && f.r < 1.02 && hyp(f.x - t.x, f.y - t.y) <= R + f.T.size && (!tg || f.r < tg.r)) tg = f;
+    if (!tg){ t.cd = 0; continue; } t.cd = K.int; t.look = Math.atan2(tg.y - t.y, tg.x - t.x); t.pop = Math.max(t.pop, .25); const dmg = K.dmg * dmgX(t.lv);
+    if (t.kind === 0){ G.shots.push({k:'seed', x:t.x, y:t.y, f:tg, dmg, col:K.col}); Sfx.play('seed'); }
+    else if (t.kind === 1){ G.shots.push({k:'goo', x:t.x, y:t.y, sx:t.x, sy:t.y, tx:tg.x, ty:tg.y, q:0, dmg, rad:K.splash * (1 + .06 * (t.lv - 1))}); }
+    else if (t.kind === 2){ let f = tg, d = dmg, px = t.x, py = t.y; const seen = []; for (let i = 0; i < K.chain + Math.floor(t.lv / 3) && f; i++){ seen.push(f); fx({k:'zap', x0:px, y0:py, x1:f.x, y1:f.y, life:.14, seed:rnd() * 99}); px = f.x; py = f.y; hurt(f, d); d *= .75;
+        let g = null, bd = .22; for (const o of G.foes) if (!o.dead && seen.indexOf(o) < 0){ const q = hyp(o.x - px, o.y - py); if (q < bd){ bd = q; g = o; } } f = g; } Sfx.play('zap'); }
+    else { for (const f of G.foes) if (!f.dead && hyp(f.x - t.x, f.y - t.y) <= R + f.T.size){ f.slowT = 1; f.slowA = Math.max(f.slowA, Math.min(.75, K.slow + .04 * (t.lv - 1))); hurt(f, dmg); } fx({k:'ring', x:t.x, y:t.y, r:R, col:K.col, life:.35}); } }
+  for (const s of G.shots){
+    if (s.k === 'seed'){ if (s.f.dead){ s.done = true; continue; } const dx = s.f.x - s.x, dy = s.f.y - s.y, q = hyp(dx, dy), v = 1.7 * dt; if (q <= v){ s.done = true; hurt(s.f, s.dmg); } else { s.x += dx / q * v; s.y += dy / q * v; } }
+    else { s.q += dt / .3; s.x = s.sx + (s.tx - s.sx) * s.q; s.y = s.sy + (s.ty - s.sy) * s.q; if (s.q >= 1){ s.done = true; for (const f of G.foes) if (!f.dead && hyp(f.x - s.tx, f.y - s.ty) <= s.rad + f.T.size) hurt(f, s.dmg); fx({k:'splat', x:s.tx, y:s.ty, r:s.rad, life:.35}); Sfx.play('goo'); } } }
+  G.shots = G.shots.filter(s => !s.done); G.foes = G.foes.filter(f => !f.dead);
+}
+function over(){ G.phase = 'over'; if (G.wave - 1 > best){ best = G.wave - 1; save(); } Sfx.play('lose'); $('#heat').classList.remove('melt');
+  $('#endLede').textContent = 'You kept it hot for ' + Math.max(0, G.wave - 1) + ' waves, melted ' + G.kills + ' cold things and had ' + G.melts + ' meltdowns. Best: ' + best + ' waves.'; $('#ovEnd').hidden = false; }
+
+/* ---- the Wheel of Spice */
+let wAng = 0, wSpin = null;
+function drawWheel(){ const c = $('#wheelCv').getContext('2d'), n = WHEEL.length; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 600, 600); c.translate(300, 300); c.rotate(wAng);
+  WHEEL.forEach((s, i) => { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 270, i * TAU / n, (i + 1) * TAU / n); c.closePath(); c.fillStyle = s.good === true ? (i % 2 ? '#7dff3c' : '#ffe600') : s.good === false ? (i % 2 ? '#22d3ff' : '#9fb4ff') : '#c44dff'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#111'; c.stroke();
+    c.save(); c.rotate((i + .5) * TAU / n); c.fillStyle = '#111'; c.font = '26px Bungee, Impact, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(s.n, 252, 0); c.restore(); });
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#ff2e63'; c.strokeStyle = '#111'; c.lineWidth = 8; c.beginPath(); c.moveTo(300, 60); c.lineTo(270, 4); c.lineTo(330, 4); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.arc(300, 300, 34, 0, TAU); c.fillStyle = '#111'; c.fill(); }
+function wheel(){ G.paused = true; $('#ovWheel').hidden = false; $('#wheelOut').textContent = 'Spin it. Good things and bad things live on this wheel.'; $('#bSpin').textContent = 'SPIN'; $('#bSpin').dataset.done = ''; drawWheel(); }
+function spinWheel(){
+  const b = $('#bSpin'); if (b.dataset.done){ $('#ovWheel').hidden = true; G.paused = false; ui(); return; } if (wSpin) return;
+  const n = WHEEL.length, i = Math.floor(rnd() * n), from = wAng, to = Math.ceil(wAng / TAU) * TAU + TAU * 4 - Math.PI / 2 - (i + .5) * TAU / n, t0 = performance.now(), dur = CALM ? 400 : 3200; let lastTick = 0;
+  wSpin = () => { const q = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - q, 3); wAng = from + (to - from) * e; drawWheel(); const tk = Math.floor(wAng / (TAU / n)); if (tk !== lastTick){ lastTick = tk; Sfx.play('tick'); }
+    if (q < 1) return requestAnimationFrame(wSpin); wSpin = null; const s = WHEEL[i]; s.f(G.wave); $('#wheelOut').textContent = s.n + '. ' + s.d(G.wave); b.textContent = s.good === false ? 'UGH. FINE.' : 'YES!'; b.dataset.done = '1'; Sfx.play(s.good === false ? 'leak' : 'merge'); };
+  requestAnimationFrame(wSpin);
+}
+
+/* ---- drawing */
+const cv = $('#cv'), ctx = cv.getContext('2d'); let P = 300, DPR = 1;
+function resize(){ const st = $('#stage'), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; P = Math.max(180, Math.floor(Math.min(w, h)) - 12); DPR = Math.min(2.5, window.devicePixelRatio || 1); cv.style.width = cv.style.height = P + 'px'; cv.width = cv.height = Math.round(P * DPR); }
+const C = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+function eyes(c, x, y, s, look){ const dx = Math.cos(look) * s * .25, dy = Math.sin(look) * s * .25; c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = s * .18; for (const o of [-1, 1]){ c.beginPath(); c.arc(x + o * s * .62, y, s * .55, 0, TAU); c.fill(); c.stroke(); } c.fillStyle = '#111'; for (const o of [-1, 1]) C(c, x + o * s * .62 + dx, y + dy, s * .26); }
+function drawChili(c, t, u, time){
+  const K = KINDS[t.kind], s = u * (.062 + .009 * t.lv) * (1 + Math.max(0, t.pop) * .5), x = t.x * u, y = t.y * u, w = Math.sin(time * 6 + t.j * 2 + t.ring) * .12;
+  c.save(); c.translate(x, y); c.rotate(w + (G.melt > 0 ? Math.sin(time * 30 + t.j) * .2 : 0)); c.lineJoin = c.lineCap = 'round';
+  if (t.lv >= 5){ c.fillStyle = t.lv >= 7 ? '#fff' : '#ff8a00'; for (let i = 0; i < 7; i++){ const a = i * TAU / 7 + time * 3, q = s * (1.45 + .25 * Math.sin(time * 14 + i)); c.beginPath(); c.moveTo(Math.cos(a - .25) * s, Math.sin(a - .25) * s); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); c.lineTo(Math.cos(a + .25) * s, Math.sin(a + .25) * s); c.fill(); } }
+  c.fillStyle = t.cold ? '#9fdcff' : K.col; c.strokeStyle = '#111'; c.lineWidth = s * .16;
+  c.beginPath(); c.moveTo(-s * .55, -s * .5); c.bezierCurveTo(s * .9, -s * 1.1, s * 1.2, s * .5, s * .15, s * 1.15); c.bezierCurveTo(-s * .5, s * .7, -s * 1.05, s * .1, -s * .55, -s * .5); c.fill(); c.stroke();
+  c.strokeStyle = '#1c7a12'; c.lineWidth = s * .26; c.beginPath(); c.moveTo(-s * .45, -s * .55); c.quadraticCurveTo(-s * .8, -s * .95, -s * .5, -s * 1.2); c.stroke();
+  if (t.kind === 2){ c.strokeStyle = '#111'; c.lineWidth = s * .12; c.beginPath(); c.moveTo(s * .35, s * .15); c.lineTo(s * .1, s * .5); c.lineTo(s * .4, s * .5); c.lineTo(s * .15, s * .9); c.stroke(); }
+  if (t.kind === 3){ c.strokeStyle = '#fff'; c.lineWidth = s * .1; c.beginPath(); c.arc(s * .25, s * .5, s * .22, 0, 4.5); c.stroke(); }
+  if (t.kind === 1){ c.fillStyle = '#d6ffb8'; C(c, s * .3, s * .55, s * .13); C(c, s * .02, s * .75, s * .09); }
+  eyes(c, s * .12, -s * .18, s * .36, t.look - w); c.restore();
+  c.fillStyle = '#111'; C(c, x + s * .95, y + s * .95, u * .03); c.fillStyle = '#fff'; c.font = Math.round(u * .042) + 'px Bungee, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t.lv, x + s * .95, y + s * .97);
+  if (G.sel === t){ c.strokeStyle = '#fff'; c.lineWidth = u * .012; c.setLineDash([u * .03, u * .02]); c.lineDashOffset = -time * u * .2; c.beginPath(); c.arc(x, y, s * 1.7, 0, TAU); c.stroke(); c.setLineDash([]); }
+}
+function drawFoe(c, f, u, time){
+  const T = f.T, s = T.size * u * (1 + .08 * Math.sin(time * 9 + f.wob)), x = f.x * u, y = f.y * u; c.save(); c.translate(x, y); c.rotate(Math.sin(time * 5 + f.wob) * .2); c.lineJoin = 'round'; c.lineWidth = Math.max(2, s * .16); c.strokeStyle = '#111'; c.fillStyle = f.hit > 0 ? '#ff2e63' : T.col;
+  if (f.k === 'milk'){ c.beginPath(); c.moveTo(0, -s * 1.4); c.bezierCurveTo(s * 1.3, 0, s, s, 0, s); c.bezierCurveTo(-s, s, -s * 1.3, 0, 0, -s * 1.4); c.fill(); c.stroke(); }
+  else if (f.k === 'bread'){ c.beginPath(); c.moveTo(-s, s); c.lineTo(-s, -s * .3); c.bezierCurveTo(-s * 1.3, -s * 1.3, s * 1.3, -s * 1.3, s, -s * .3); c.lineTo(s, s); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#a8742c'; c.lineWidth = s * .12; c.strokeRect(-s * .7, -s * .5, s * 1.4, s * 1.2); }
+  else if (f.k === 'yog'){ c.beginPath(); c.moveTo(-s, -s * .8); c.lineTo(s, -s * .8); c.lineTo(s * .7, s); c.lineTo(-s * .7, s); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#ff5fa2'; c.fillRect(-s * .9, -s * .1, s * 1.8, s * .35); }
+  else if (f.k === 'butter'){ c.beginPath(); c.roundRect(-s * 1.2, -s * .65, s * 2.4, s * 1.3, s * .2); c.fill(); c.stroke(); }
+  else if (f.k === 'cream'){ c.fillStyle = '#e0a45a'; c.beginPath(); c.moveTo(-s * .8, 0); c.lineTo(0, s * 1.6); c.lineTo(s * .8, 0); c.closePath(); c.fill(); c.stroke(); c.fillStyle = f.hit > 0 ? '#ff2e63' : T.col; c.beginPath(); c.arc(0, -s * .2, s, 0, TAU); c.fill(); c.stroke(); }
+  else if (T.boss){ c.beginPath(); c.moveTo(-s * .8, -s); c.lineTo(s * .8, -s); c.lineTo(s * .6, s * 1.1); c.lineTo(-s * .6, s * 1.1); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#22d3ff'; c.fillRect(-s * .72, -s * .25, s * 1.44, s * .6); c.strokeStyle = '#ff2e63'; c.lineWidth = s * .16; c.beginPath(); c.moveTo(s * .2, -s); c.lineTo(s * .55, -s * 1.7); c.stroke();
+    c.fillStyle = '#ffe600'; c.strokeStyle = '#111'; c.lineWidth = s * .08; c.beginPath(); c.moveTo(-s * .6, -s); c.lineTo(-s * .6, -s * 1.5); c.lineTo(-s * .3, -s * 1.2); c.lineTo(0, -s * 1.6); c.lineTo(s * .1, -s); c.closePath(); c.fill(); c.stroke(); }
+  else { c.beginPath(); c.roundRect(-s, -s, s * 2, s * 2, s * .35); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(-s * .7, -s * .7, s * .5, s * .22); }
+  eyes(c, 0, -s * .1, s * (T.boss ? .28 : .36), Math.atan2(-f.y, -f.x) - Math.sin(time * 5 + f.wob) * .2);
+  c.strokeStyle = '#111'; c.lineWidth = Math.max(1.5, s * .12); c.beginPath(); c.arc(0, s * .55, s * .3, Math.PI + .3, -.3); c.stroke(); c.restore();
+  if (f.hp < f.max){ const w = s * 2.4; c.fillStyle = '#111'; c.fillRect(x - w / 2 - 2, y - s * 1.9 - 2, w + 4, 9); c.fillStyle = '#7dff3c'; c.fillRect(x - w / 2, y - s * 1.9, w * Math.max(0, f.hp / f.max), 5); }
+}
+function render(time){
+  const c = ctx, W = cv.width, u = W / 2 * .97, hot = G.melt > 0, beat = CALM ? 0 : Math.pow(1 - (time * 2.1) % 1, 3);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, W);
+  const sh = CALM ? 0 : G.shake; c.translate(W / 2 + (rnd() - .5) * sh * u * .06, W / 2 + (rnd() - .5) * sh * u * .06); if (!CALM) c.rotate(Math.sin(time * .9) * .012 + (hot ? Math.sin(time * 9) * .03 : 0)); c.scale(1 + beat * .012, 1 + beat * .012);
+  // the sunburst: two colours that drift round the wheel, faster with every wave, frantic in a meltdown
+  const hue = (time * (hot ? 160 : 14) + G.wave * 37) % 360, n = 24, rot = CALM ? 0 : time * (hot ? .9 : .07);
+  for (let i = 0; i < n; i++){ c.fillStyle = 'hsl(' + ((hue + (i % 2 ? 40 : 0) + (hot ? i * 15 : 0)) % 360) + ',95%,' + (i % 2 ? 52 : 60) + '%)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, u * 1.2, rot + i * TAU / n, rot + (i + 1) * TAU / n + .01); c.closePath(); c.fill(); }
+  c.fillStyle = 'rgba(0,0,0,.1)'; for (let i = 0; i < 40; i++) C(c, Math.cos(i * 2.4) * u * (.15 + (i * .618 % 1) * .95), Math.sin(i * 2.4) * u * (.15 + (i * .618 % 1) * .95), u * .012);
+  G.rings.forEach((R, i) => { c.strokeStyle = 'rgba(17,17,17,.55)'; c.lineWidth = u * .13; c.beginPath(); c.arc(0, 0, R.r * u, 0, TAU); c.stroke();
+    c.strokeStyle = ['#ffe600', '#7dff3c', '#22d3ff'][i]; c.lineWidth = u * .012; c.setLineDash([u * .05, u * .04]); c.lineDashOffset = -R.a * R.r * u; c.beginPath(); c.arc(0, 0, R.r * u, 0, TAU); c.stroke(); c.setLineDash([]);
+    for (let j = 0; j < R.n; j++) if (!R.slots[j]){ const a = R.a + j * TAU / R.n; c.fillStyle = G.sel ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.22)'; C(c, Math.cos(a) * R.r * u, Math.sin(a) * R.r * u, u * (G.sel ? .03 : .018)); } });
+  // the pot
+  c.fillStyle = '#111'; C(c, 0, 0, u * .125); c.fillStyle = hot ? '#fff' : '#ff2e63'; C(c, 0, 0, u * (.095 + beat * .012)); c.fillStyle = '#ffe600'; for (let i = 0; i < 5; i++){ const a = time * 1.7 + i * 1.3; C(c, Math.cos(a) * u * .05, Math.sin(a * 1.4) * u * .05, u * (.012 + .008 * Math.sin(time * 6 + i))); }
+  c.fillStyle = '#111'; c.font = Math.round(u * .085) + 'px Bungee, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(G.lives, 0, u * .008);
+  for (const f of G.foes) drawFoe(c, f, u, time);
+  for (const t of allT()) drawChili(c, t, u, time);
+  for (const s of G.shots){ c.strokeStyle = '#111'; c.lineWidth = 2 * DPR; if (s.k === 'seed'){ c.fillStyle = '#fff8e7'; C(c, s.x * u, s.y * u, u * .014); c.stroke(); } else { c.fillStyle = '#59e01c'; C(c, s.x * u, (s.y - Math.sin(s.q * Math.PI) * .08) * u, u * .024); c.stroke(); } }
+  for (const e of G.fx){ const q = e.t / e.life, a = 1 - q; c.globalAlpha = a;
+    if (e.k === 'ring'){ c.strokeStyle = e.col; c.lineWidth = u * .014; c.beginPath(); c.arc(e.x * u, e.y * u, e.r * u * (.3 + .7 * q), 0, TAU); c.stroke(); }
+    else if (e.k === 'splat'){ c.fillStyle = '#59e01c'; for (let i = 0; i < 7; i++) C(c, (e.x + Math.cos(i * .9) * e.r * q) * u, (e.y + Math.sin(i * .9) * e.r * q) * u, u * .02 * a + 1); }
+    else if (e.k === 'zap'){ c.strokeStyle = '#fff'; c.lineWidth = u * .016; c.beginPath(); c.moveTo(e.x0 * u, e.y0 * u); for (let i = 1; i < 4; i++){ const k = i / 4; c.lineTo((e.x0 + (e.x1 - e.x0) * k + Math.sin(e.seed + i * 7) * .03) * u, (e.y0 + (e.y1 - e.y0) * k + Math.cos(e.seed + i * 5) * .03) * u); } c.lineTo(e.x1 * u, e.y1 * u); c.stroke(); c.strokeStyle = '#ffd400'; c.lineWidth = u * .007; c.stroke(); }
+    else if (e.k === 'txt'){ c.fillStyle = '#111'; c.font = Math.round(u * .06) + 'px Bungee, Impact, sans-serif'; c.textAlign = 'center'; c.fillText(e.s, e.x * u + 2, (e.y - q * .08) * u + 2); c.fillStyle = e.col; c.fillText(e.s, e.x * u, (e.y - q * .08) * u); }
+    else { c.fillStyle = e.col; C(c, e.x * u, e.y * u, u * .012); } }
+  c.globalAlpha = 1;
+  const boss = G.foes.find(f => f.T.boss); if (boss){ c.fillStyle = '#111'; c.fillRect(-u * .5, -u * .93, u, u * .07); c.fillStyle = '#22d3ff'; c.fillRect(-u * .49, -u * .92, u * .98 * Math.max(0, boss.hp / boss.max), u * .05); }
+  if (G.say){ const e = G.say, q = e.t / e.life, sc = q < .15 ? q / .15 : q > .8 ? 1 - (q - .8) / .2 : 1 + Math.sin(time * 20) * .04, fs = Math.min(u * .2, u * 2.2 / Math.max(6, e.s.length)) * (1.1 + beat * .1);
+    c.save(); c.translate(0, -u * .02); c.rotate(e.rot + (CALM ? 0 : Math.sin(time * 11) * .04)); c.scale(sc, sc); c.font = Math.round(fs) + 'px Bungee, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.lineWidth = fs * .28; c.strokeStyle = '#111'; c.strokeText(e.s, fs * .06, fs * .06); c.strokeText(e.s, 0, 0); c.fillStyle = 'hsl(' + ((e.hue + time * 300) % 360) + ',100%,60%)'; c.fillText(e.s, 0, 0); c.restore(); }
+}
+
+/* ---- buttons, taps, the page */
+function ui(){
+  $('#hL').textContent = G.lives; $('#hC').textContent = Math.floor(G.seeds); $('#hW').textContent = G.wave; $('#bSpeed').textContent = G.speed + '×';
+  const c = growCost(); $('#growS').textContent = c + ' seeds'; $('#bGrow').classList.toggle('poor', G.seeds < c);
+  $('#heatU').style.width = (G.melt > 0 ? 100 : Math.min(100, G.heat / G.heatMax * 100)) + '%'; $('#heatB').textContent = G.melt > 0 ? 'MELTDOWN!!! ' + Math.ceil(G.melt) : 'HEAT ' + Math.floor(G.heat) + ' / ' + G.heatMax;
+  const t = G.sel; $('#tip').innerHTML = t ? '<b>' + LV[t.lv - 1] + ' ' + KINDS[t.kind].n + '</b> (level ' + t.lv + '). ' + KINDS[t.kind].d + ' Tap one just like it to merge, or an empty spot to move.'
+    : G.waveOn ? 'Wave ' + G.wave + ': ' + (G.q.length + G.foes.length) + ' cold things left.' + (G.buffW ? (G.buff > 1 ? ' LAVA LAMP on.' : ' BRAIN FREEZE on.') : '') : 'Next wave in ' + Math.ceil(Math.max(0, G.rest)) + '. Tap a chili, then one just like it.';
+}
+const at = e => { const b = cv.getBoundingClientRect(); return [((e.clientX - b.left) / b.width * 2 - 1) / .97, ((e.clientY - b.top) / b.height * 2 - 1) / .97]; };
+let down = null;
+cv.addEventListener('pointerdown', e => { Sfx.init(); if (G.phase !== 'play' || G.paused) return; const p = at(e); down = {p, u:under(p[0], p[1])}; });
+cv.addEventListener('pointerup', e => { if (!down || G.phase !== 'play' || G.paused) return; const p = at(e), d = down; down = null;
+  if (d.u && d.u.kind != null && hyp(p[0] - d.p[0], p[1] - d.p[1]) > .09){ const u = under(p[0], p[1]); if (u && u.flip == null && u !== d.u){ act(d.u, u); return ui(); } }
+  tap(d.p[0], d.p[1]); });
+$('#bGrow').addEventListener('click', () => { Sfx.init(); if (G.phase === 'play' && !G.paused) grow(false); });
+$('#bFlip').addEventListener('click', () => { if (G.phase !== 'play') return; for (const R of G.rings) R.dir *= -1; Sfx.play('pop'); say('WHEEEE', .7); });
+$('#bSpin').addEventListener('click', spinWheel);
+$('#bPlay').addEventListener('click', () => { Sfx.init(); newGame(); }); $('#bAgain').addEventListener('click', newGame);
+$('#bSpeed').addEventListener('click', () => { G.speed = G.speed % 3 + 1; ui(); });
+const pause = on => { G.paused = on; $('#ovPause').hidden = !on; $('#bSound').textContent = 'SOUND: ' + (mute ? 'OFF' : 'ON'); };
+$('#bPause').addEventListener('click', () => { if (G.phase === 'play' && $('#ovWheel').hidden) pause(true); }); $('#bResume').addEventListener('click', () => pause(false));
+$('#bSound').addEventListener('click', () => { mute = !mute; save(); pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.phase === 'play' && $('#ovWheel').hidden) pause(true); });
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('#stage')); window.addEventListener('resize', resize);
+let last = 0, acc = 0, uiT = 0;
+function frame(ts){ requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts; if (G.phase === 'title') return;
+  if (G.phase === 'play' && !G.paused){ acc += dt * G.speed; let n = 0; while (acc >= 1 / 60 && n++ < 10 && G.phase === 'play' && !G.paused){ step(1 / 60); acc -= 1 / 60; } if (n >= 10) acc = 0; Sfx.beat();
+    for (const e of G.fx){ e.t += dt; if (e.k === 'dot'){ e.x += e.vx * dt; e.y += e.vy * dt; } } G.fx = G.fx.filter(e => e.t < e.life); if (G.shake > 0) G.shake -= dt * 1.5; if (G.say){ G.say.t += dt; if (G.say.t >= G.say.life) G.say = null; } }
+  render(ts / 1000); uiT -= dt; if (uiT <= 0){ uiT = .12; ui(); } }
+if (best){ $('#best').hidden = false; $('#best').textContent = 'YOUR BEST: ' + best + ' WAVES.'; }
+if (document.fonts && document.fonts.load) document.fonts.load('20px Bungee').catch(() => {});
+window.__chili = {G, KINDS, FOES, WHEEL, step, grow, act, tap, under, allT, newGame, startWave, growCost};
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js').catch(() => {});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pepper Harbor</title>
+<meta name="theme-color" content="#1b1815">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Far Waters">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Pepper Harbor: a rows game. Five piers run down the board; what you plant holds its square and shoots up its pier.
+   Layout: status strip, the piers, one tip line, a tray of ten buttons. A woodcut look: charcoal, cream, one red. */
+:root{ --bg:#1b1815; --panel:#2b2621; --panel-2:#3a332c; --line:#51473c; --ink:#f3e9d2; --mute:#b8ab93; --red:#d6453d; --gold:#e9b44c; --good:#8fcf7a;
+  --display:'Alfa Slab One','Rockwell','Georgia',serif; --ui:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif; color-scheme:dark }
+*{box-sizing:border-box} html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;font-weight:500;line-height:1.25;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px} [hidden]{display:none!important}
+#app{position:relative;height:100%;min-height:460px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:8px}
+#hud{display:flex;gap:6px;align-items:center;min-height:44px}
+.stat{background:var(--panel);border-radius:8px;padding:6px 10px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center;min-height:36px}
+.stat small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.stat.l{color:#ff7a70} .stat.c{color:var(--gold)} .grow{flex:1}
+.hb{width:44px;height:44px;border-radius:10px;background:var(--panel);font-weight:700;font-size:16px}
+#stage{flex:1;min-height:0;position:relative} #cv{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;touch-action:none}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(27,24,21,.92);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;text-align:center;max-width:92%;pointer-events:none}
+#tip{margin:0;height:36px;font-size:14px;line-height:18px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} #tip b{color:var(--ink)}
+#tray{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tb{position:relative;height:58px;border-radius:10px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.tb canvas{width:34px;height:34px} .tb span{font-size:13px;font-weight:700;color:var(--gold);line-height:1}
+.tb.on{box-shadow:inset 0 0 0 2px var(--gold);background:var(--panel-2)} .tb.poor span{color:#ff8f8f} .tb.lock{opacity:.4}
+.tb i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);pointer-events:none}
+.tb.txt b{font-family:var(--display);font-weight:400;font-size:15px} .tb.txt small{font-size:12px;color:var(--mute)}
+.ov{position:absolute;inset:0;z-index:5;background:var(--bg);overflow:auto;display:flex;padding:16px 4px}
+.ovIn{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:46px;line-height:.95;margin:0;text-wrap:balance} h1 span{color:var(--red)}
+h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0;line-height:1}
+.lede{margin:0;color:var(--mute);font-size:16px;max-width:38ch}
+.big{background:var(--red);color:#fff;font-family:var(--display);font-size:18px;border-radius:10px;padding:13px;min-height:48px}
+.plain{background:var(--panel-2);border-radius:10px;padding:12px;font-weight:700;font-size:16px;min-height:44px}
+.link{color:var(--gold);font-weight:700;padding:8px;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-align:center;display:block}
+.hl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--mute)} .hl b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stat l" title="Lives">&#9829; <b id="hL">5</b></div>
+    <div class="stat c" title="Peppercorns">&#9679; <b id="hC">0</b></div>
+    <div class="stat"><small>Wave</small><b id="hW">0</b></div>
+    <span class="grow"></span>
+    <button id="bSpeed" class="hb" aria-label="Game speed">1×</button>
+    <button id="bPause" class="hb" aria-label="Pause">II</button>
+  </header>
+  <main id="stage"><canvas id="cv"></canvas><div id="toast" hidden></div></main>
+  <p id="tip"></p>
+  <section id="tray"></section>
+
+  <div id="ovTitle" class="ov">
+    <div class="ovIn">
+      <p class="eyebrow">Far Waters · the rows game</p>
+      <h1>Pepper <span>Harbor</span></h1>
+      <p class="lede">Creatures march down five piers. Plant on the squares to hold them back. What you plant can be chewed through.</p>
+      <button id="bPlay" class="big">Play</button>
+      <ul class="hl">
+        <li><b>Mills first.</b> A Pepper Mill grinds the peppercorns you spend.</li>
+        <li><b>Shooters fire up their own pier</b> only. Cover all five.</li>
+        <li><b>Plant the same thing on itself</b> to make it stronger, twice.</li>
+        <li><b>Each pier has one cart.</b> It clears the pier once, when something reaches the wall.</li>
+        <li><b>Every tenth wave is a boss.</b> It flattens what it touches.</li>
+      </ul>
+      <p class="lede" id="best"></p>
+      <a class="link" href="../">Back to the harbors</a>
+    </div>
+  </div>
+  <div id="ovEnd" class="ov" hidden>
+    <div class="ovIn">
+      <h2>The wall is breached</h2>
+      <p class="lede" id="endLede"></p>
+      <button id="bAgain" class="big">Play again</button>
+      <a class="link" href="../">Back to the harbors</a>
+    </div>
+  </div>
+  <div id="ovPause" class="ov" hidden style="background:rgba(27,24,21,.94)">
+    <div class="ovIn"><h2>Paused</h2><button id="bResume" class="big">Resume</button><button id="bSound" class="plain"></button><a class="link" href="../">Leave for the harbors</a></div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), TAU = Math.PI * 2, COLS = 5, ROWS = 8, WALL = .7, hyp = Math.hypot;
+const KEY = 'saltgate.spice.pepper.v1'; let best = 0, mute = false;
+try{ const d = JSON.parse(localStorage.getItem(KEY) || '{}'); best = +d.best || 0; mute = !!d.mute; }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({best, mute})); }catch(e){} };
+
+/* ---- data. A unit: cost, hp, cd (seconds before the tray gives another), from (the wave that brings it). */
+const U = {
+  mill:{n:'Pepper Mill', cost:50, hp:80, cd:5, from:0, make:25, every:10, d:'Grinds 25 peppercorns every 10 seconds. Plant these first.'},
+  shaker:{n:'Shaker', cost:100, hp:80, cd:5, from:0, dmg:20, rate:1.4, d:'Shoots up its pier.'},
+  crate:{n:'Spice Crate', cost:50, hp:520, cd:16, from:0, d:'Blocks its pier. Takes a long time to chew through.'},
+  sneezer:{n:'Sneezer', cost:125, hp:80, cd:9, from:0, dps:16, slow:.45, reach:3, d:'A pepper cloud over the next three squares. It hurts and slows.'},
+  bomb:{n:'Powder Keg', cost:150, hp:9999, cd:24, from:3, dmg:520, fuse:1, d:'Blows up everything around it, once.'},
+  numb:{n:'Numbing Pepper', cost:150, hp:80, cd:9, from:5, dmg:12, rate:2.2, stun:1, d:'Its shots stop a creature for a second.'},
+  lobber:{n:'Pink Lobber', cost:175, hp:80, cd:9, from:7, dmg:34, rate:2.4, splash:1.15, d:'Lobs onto the creature furthest back. Bursts onto the piers beside it.'},
+  twin:{n:'Twin Shaker', cost:200, hp:100, cd:8, from:9, dmg:20, rate:1.4, shots:2, d:'Two peppercorns with every shot.'},
+};
+const ORDER = ['mill', 'shaker', 'crate', 'sneezer', 'bomb', 'numb', 'lobber', 'twin'];
+// A creature: hp, sp (squares a second), chew (damage a second to what blocks it), cost (of a wave's budget), from.
+const F = {
+  crab:{n:'Crab', hp:110, sp:.3, chew:26, cost:1, from:1, col:'#e06c4f', r:.3},
+  skit:{n:'Skitter', hp:55, sp:.58, chew:16, cost:.8, from:2, col:'#f2b84b', r:.2},
+  shell:{n:'Shellback', hp:340, sp:.21, chew:26, cost:2.4, from:4, col:'#8fa0ad', r:.33},
+  flea:{n:'Sand Flea', hp:95, sp:.42, chew:20, cost:1.5, from:6, col:'#9fd08a', r:.22, hop:true},
+  gull:{n:'Gull', hp:85, sp:.5, chew:0, cost:1.6, from:8, col:'#f1f1f1', r:.25, fly:true},
+  brute:{n:'Brute', hp:950, sp:.16, chew:130, cost:5.5, from:11, col:'#a8523c', r:.4},
+  boss:{n:'The Grinder', hp:2600, sp:.1, chew:1e6, cost:0, from:999, col:'#5c2f6b', r:.52, boss:true},
+};
+const lvX = lv => [1, 1.7, 2.7][lv - 1], millX = lv => [1, 1.5, 2][lv - 1];
+
+/* ---- sound */
+const Sfx = { ctx:null, last:{},
+  init(){ if (this.ctx) return; try{ const A = window.AudioContext || window.webkitAudioContext; this.ctx = new A(); this.out = this.ctx.createGain(); this.out.gain.value = .45; this.out.connect(this.ctx.destination); }catch(e){ this.ctx = null; } },
+  tone(f0, f1, dur, type, vol, delay){ const a = this.ctx, t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + .02); },
+  play(k){ if (!this.ctx || mute) return; const now = performance.now(), gap = {shot:70, hit:60, chew:260}[k] || 0; if (now - (this.last[k] || 0) < gap) return; this.last[k] = now;
+    try{ if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (k === 'shot') this.tone(700, 380, .05, 'square', .03); else if (k === 'hit') this.tone(240, 160, .05, 'triangle', .05); else if (k === 'chew') this.tone(150, 120, .08, 'square', .03);
+      else if (k === 'plant'){ this.tone(330, 330, .06, 'triangle', .09); this.tone(495, 495, .09, 'triangle', .09, .06); } else if (k === 'no') this.tone(160, 140, .12, 'square', .05);
+      else if (k === 'boom'){ this.tone(140, 40, .4, 'sawtooth', .16); } else if (k === 'corn') this.tone(880, 1320, .08, 'sine', .06); else if (k === 'wave'){ this.tone(196, 196, .4, 'sawtooth', .06); this.tone(262, 262, .4, 'sawtooth', .05, .12); }
+      else if (k === 'breach') this.tone(180, 60, .5, 'sawtooth', .14); else if (k === 'lose') [392, 330, 262, 196].forEach((f, i) => this.tone(f, f, .28, 'sawtooth', .07, i * .18));
+      else if (k === 'kill') this.tone(620, 880, .05, 'triangle', .04); }catch(e){} } };
+
+/* ---- state */
+const G = {phase:'title', corn:0, lives:5, wave:0, t:0, units:[], grid:[], foes:[], shots:[], fx:[], carts:[], sel:null, cd:{}, q:[], waveOn:false, rest:0, wt:0, sky:0, speed:1, paused:false, kills:0, flash:0};
+function newGame(){
+  G.corn = 200; G.lives = 5; G.wave = 0; G.t = 0; G.units = []; G.foes = []; G.shots = []; G.fx = []; G.q = []; G.waveOn = false; G.rest = 20; G.sky = 6; G.kills = 0; G.sel = 'mill'; G.cd = {};
+  G.grid = []; for (let c = 0; c < COLS; c++){ G.grid.push([]); for (let r = 0; r < ROWS; r++) G.grid[c].push(null); } G.carts = [1, 1, 1, 1, 1]; G.phase = 'play'; G.paused = false; G.speed = 1;
+  $('#ovTitle').hidden = true; $('#ovEnd').hidden = true; resize(); tray(); ui(); toast('Plant Pepper Mills, then Shakers. The first wave is coming.', 4000);
+}
+const open = k => U[k].from <= G.wave;
+function toast(s, ms){ const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { e.hidden = true; }, ms || 2000); }
+function fx(o){ if (G.fx.length < 200){ o.t = 0; G.fx.push(o); } }
+const puff = (x, y, col, n) => { for (let i = 0; i < n; i++){ const a = Math.random() * TAU, v = .5 + Math.random() * 1.5; fx({k:'dot', x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, col, life:.35}); } };
+
+/* ---- waves */
+function startWave(){
+  G.wave++; const w = G.wave, boss = w % 10 === 0, types = Object.keys(F).filter(k => F[k].from <= w), dur = 11 + w * .3; let budget = 2.2 * w + (w > 6 ? (w - 6) * 1.8 : 0); G.q = [];
+  while (budget > 0){ const k = types[Math.floor(Math.pow(Math.random(), 1.4) * types.length)]; budget -= F[k].cost; G.q.push({t:Math.random() * dur, k, lane:Math.floor(Math.random() * COLS)}); }
+  if (boss) G.q.push({t:dur * .5, k:'boss', lane:2});
+  G.q.sort((a, b) => a.t - b.t); G.wt = 0; G.waveOn = true; Sfx.play('wave');
+  const fresh = ORDER.filter(k => U[k].from === w); toast(boss ? 'Wave ' + w + ': The Grinder is coming' : fresh.length ? 'Wave ' + w + '. New in your tray: ' + U[fresh[0]].n : 'Wave ' + w); tray(); ui();
+}
+function spawn(k, lane){ const T = F[k], w = G.wave, hp = T.hp * Math.pow(1.085, w - 1) * (1 + .03 * w) * (T.boss ? w / 10 : 1);
+  G.foes.push({k, T, lane, x:lane + .5, y:-.5, hp, max:hp, stun:0, slowT:0, hopped:false, hop:0, wob:Math.random() * TAU, smash:0}); }
+
+/* ---- planting */
+function place(c, r){
+  const k = G.sel; if (!k) return;
+  const u = G.grid[c][r];
+  if (k === 'dig'){ if (!u) return; removeUnit(u); G.corn += Math.round(U[u.k].cost * .25); Sfx.play('plant'); ui(); return; }
+  const D = U[k]; if (!open(k)) return;
+  if (G.cd[k] > 0){ Sfx.play('no'); toast(D.n + ' is not ready yet'); return; }
+  if (G.corn < D.cost){ Sfx.play('no'); toast('Not enough peppercorns'); return; }
+  if (u){ if (u.k !== k || u.lv >= 3 || k === 'bomb'){ Sfx.play('no'); toast(u.k === k ? 'It is as strong as it gets' : 'That square is taken'); return; }
+    u.lv++; u.max = D.hp * lvX(u.lv); u.hp = u.max; fx({k:'ring', x:c + .5, y:r + .5, r:.6, col:'#e9b44c', life:.4}); }
+  else { if (G.foes.some(f => f.lane === c && Math.abs(f.y - (r + .5)) < .45 && !f.T.fly)){ Sfx.play('no'); toast('Something is standing there'); return; }
+    const n = {k, D, c, r, lv:1, hp:D.hp, max:D.hp, t:k === 'mill' ? D.every * .6 : 0, fuse:D.fuse || 0, bob:0}; G.grid[c][r] = n; G.units.push(n); }
+  G.corn -= D.cost; G.cd[k] = D.cd; Sfx.play('plant'); ui();
+}
+function removeUnit(u){ G.grid[u.c][u.r] = null; G.units.splice(G.units.indexOf(u), 1); }
+function hurt(f, d){ if (f.dead) return; f.hp -= d; if (f.hp <= 0){ f.dead = true; G.kills++; G.corn += f.T.boss ? 100 : 4; puff(f.x, f.y, f.T.col, f.T.boss ? 24 : 6); Sfx.play('kill'); } }
+function cart(lane){ G.carts[lane] = 0; fx({k:'cart', lane, life:.8}); Sfx.play('boom'); for (const f of G.foes) if (f.lane === lane && !f.dead){ if (f.T.boss){ hurt(f, f.max * .4); f.y = Math.max(-.4, f.y - 4); } else hurt(f, 1e9); } }
+
+/* ---- one step of the game */
+function step(dt){
+  G.t += dt; for (const k in G.cd) if (G.cd[k] > 0) G.cd[k] -= dt;
+  G.sky -= dt; if (G.sky <= 0){ G.sky = 10; G.corn += 25; fx({k:'txt', x:COLS / 2, y:.4, s:'+25', col:'#e9b44c', life:1}); }
+  if (G.waveOn){ G.wt += dt; while (G.q.length && G.q[0].t <= G.wt){ const s = G.q.shift(); spawn(s.k, s.lane); }
+    if (!G.q.length && !G.foes.length){ G.waveOn = false; G.rest = 6; if (G.wave > best){ best = G.wave; save(); }
+      if (G.wave % 10 === 0){ G.carts = [1, 1, 1, 1, 1]; G.lives = Math.min(5, G.lives + 1); toast('Boss beaten. Your carts are back.', 3000); } } }
+  else { G.rest -= dt; if (G.rest <= 0) startWave(); }
+  for (const u of G.units.slice()){ const D = u.D, x = u.c + .5, y = u.r + .5, X = lvX(u.lv); u.bob += dt;
+    if (u.k === 'mill'){ u.t -= dt; if (u.t <= 0){ u.t = D.every; const n = Math.round(D.make * millX(u.lv)); G.corn += n; fx({k:'txt', x, y:y - .3, s:'+' + n, col:'#e9b44c', life:.9}); Sfx.play('corn'); } }
+    else if (u.k === 'shaker' || u.k === 'twin' || u.k === 'numb'){ u.t -= dt; if (u.t <= 0 && G.foes.some(f => f.lane === u.c && f.y < y && f.y > -.4 && !f.dead)){ u.t = D.rate;
+        for (let i = 0; i < (D.shots || 1); i++) G.shots.push({k:'corn', lane:u.c, x, y:y - .3 + i * .28, dmg:D.dmg * X, stun:D.stun || 0, col:u.k === 'numb' ? '#9fd08a' : '#2b2621'}); Sfx.play('shot'); } }
+    else if (u.k === 'lobber'){ u.t -= dt; if (u.t <= 0){ let tg = null; for (const f of G.foes) if (f.lane === u.c && !f.dead && f.y > -.2 && f.y < y && (!tg || f.y < tg.y)) tg = f;
+        if (tg){ u.t = D.rate; G.shots.push({k:'lob', x, y, sx:x, sy:y, f:tg, tx:tg.x, ty:tg.y, t:0, dmg:D.dmg * X, splash:D.splash}); Sfx.play('shot'); } } }
+    else if (u.k === 'sneezer'){ let any = false; for (const f of G.foes) if (f.lane === u.c && !f.dead && y - f.y > -.2 && y - f.y < D.reach + .3){ hurt(f, D.dps * X * dt); f.slowT = .3; f.slowA = D.slow; any = true; } u.on = any; }
+    else if (u.k === 'bomb'){ u.fuse -= dt; if (u.fuse <= 0){ for (const f of G.foes) if (!f.dead && hyp(f.x - x, f.y - y) < 1.7) hurt(f, D.dmg * (f.T.boss ? 2 : 1)); fx({k:'ring', x, y, r:1.7, col:'#ff8a3d', life:.45}); puff(x, y, '#ff8a3d', 18); Sfx.play('boom'); G.flash = .2; removeUnit(u); } }
+  }
+  for (const f of G.foes){ if (f.dead) continue; const T = f.T;
+    if (f.hop > 0){ f.hop -= dt; continue; }
+    if (f.stun > 0){ f.stun -= dt; continue; } if (f.smash > 0){ f.smash -= dt; continue; }
+    const r = Math.floor(f.y + .15), u = !T.fly && r >= 0 && r < ROWS && f.y <= r + .6 ? G.grid[f.lane][r] : null;
+    if (u && u.k !== 'bomb'){
+      if (T.hop && !f.hopped){ f.hopped = true; f.y = r + 1.05; f.hop = .35; continue; }
+      if (T.boss){ removeUnit(u); puff(u.c + .5, u.r + .5, '#f3e9d2', 10); f.smash = .9; Sfx.play('boom'); continue; }
+      u.hp -= T.chew * dt; f.chewing = true; Sfx.play('chew'); if (u.hp <= 0){ removeUnit(u); puff(u.c + .5, u.r + .5, '#f3e9d2', 8); } continue; }
+    f.chewing = false; const sl = f.slowT > 0 ? (T.boss ? f.slowA * .5 : f.slowA) : 0; if (f.slowT > 0) f.slowT -= dt;
+    f.y += T.sp * (1 - sl) * dt;
+    if (f.y >= ROWS){ if (G.carts[f.lane]) cart(f.lane); else { f.dead = true; G.lives -= T.boss ? 3 : 1; G.flash = .4; Sfx.play('breach'); if (G.lives <= 0){ G.lives = 0; return over(); } } } }
+  for (const s of G.shots){
+    if (s.k === 'corn'){ s.y -= 7 * dt; if (s.y < -.6){ s.done = true; continue; } for (const f of G.foes) if (!f.dead && f.lane === s.lane && Math.abs(f.y - s.y) < .3 && f.hop <= 0){ hurt(f, s.dmg); if (s.stun && !f.T.boss) f.stun = Math.max(f.stun, s.stun); s.done = true; Sfx.play('hit'); break; } }
+    else { s.t += dt / .7; if (s.f && !s.f.dead){ s.tx = s.f.x; s.ty = s.f.y; } s.x = s.sx + (s.tx - s.sx) * s.t; s.y = s.sy + (s.ty - s.sy) * s.t;
+      if (s.t >= 1){ s.done = true; for (const f of G.foes) if (!f.dead && hyp(f.x - s.tx, f.y - s.ty) < s.splash) hurt(f, s.dmg); fx({k:'ring', x:s.tx, y:s.ty, r:s.splash, col:'#ff9fc0', life:.3}); Sfx.play('hit'); } } }
+  G.shots = G.shots.filter(s => !s.done); G.foes = G.foes.filter(f => !f.dead);
+}
+function over(){ G.phase = 'over'; if (G.wave - 1 > best){ best = G.wave - 1; save(); } Sfx.play('lose');
+  $('#endLede').textContent = 'You held ' + Math.max(0, G.wave - 1) + ' waves and stopped ' + G.kills + ' creatures. Best: ' + best + ' waves.'; $('#ovEnd').hidden = false; }
+
+/* ---- drawing */
+const cv = $('#cv'), ctx = cv.getContext('2d'); let W = 300, H = 500, cw = 60, ch = 60, DPR = 1;
+function resize(){ const st = $('#stage'); W = st.clientWidth; H = st.clientHeight; if (!W || !H) return; DPR = Math.min(2.5, window.devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cw = W / COLS; ch = H / (ROWS + WALL); }
+const C = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+function drawUnit(c, k, x, y, s, u){
+  c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.lineWidth = s * .05; c.strokeStyle = '#1b1815'; const b = u ? Math.sin(u.bob * 3) * s * .015 : 0;
+  if (k === 'mill'){ c.fillStyle = '#7a5a3a'; c.fillRect(-s * .17, -s * .12, s * .34, s * .4); c.strokeRect(-s * .17, -s * .12, s * .34, s * .4); c.fillStyle = '#c9b08a'; c.beginPath(); c.arc(0, -s * .14, s * .19, Math.PI, 0); c.fill(); c.stroke(); c.fillStyle = '#e9b44c'; C(c, 0, -s * .34 + b, s * .06); c.beginPath(); c.moveTo(0, -s * .33 + b); c.lineTo(s * .2, -s * .38 + b); c.stroke(); }
+  else if (k === 'shaker' || k === 'twin' || k === 'numb'){ const n = k === 'twin' ? 2 : 1; for (let i = 0; i < n; i++){ const ox = n === 2 ? (i - .5) * s * .3 : 0; c.fillStyle = k === 'numb' ? '#7fb56a' : '#f3e9d2'; c.beginPath(); c.roundRect(ox - s * .13, -s * .14 + b, s * .26, s * .42, s * .06); c.fill(); c.stroke();
+      c.fillStyle = '#8a8478'; c.beginPath(); c.arc(ox, -s * .14 + b, s * .13, Math.PI, 0); c.fill(); c.stroke(); c.fillStyle = '#1b1815'; C(c, ox - s * .05, -s * .2 + b, s * .018); C(c, ox + s * .05, -s * .2 + b, s * .018); C(c, ox, -s * .24 + b, s * .018); } }
+  else if (k === 'crate'){ c.fillStyle = '#9a7448'; c.fillRect(-s * .3, -s * .26, s * .6, s * .54); c.strokeRect(-s * .3, -s * .26, s * .6, s * .54); c.beginPath(); c.moveTo(-s * .3, -s * .26); c.lineTo(s * .3, s * .28); c.moveTo(s * .3, -s * .26); c.lineTo(-s * .3, s * .28); c.stroke(); }
+  else if (k === 'sneezer'){ c.fillStyle = '#b8ab93'; c.beginPath(); c.moveTo(-s * .24, s * .26); c.lineTo(0, -s * .2 + b); c.lineTo(s * .24, s * .26); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(243,233,210,.8)'; C(c, 0, -s * .28 + b, s * .09); C(c, -s * .1, -s * .34 + b, s * .06); C(c, s * .1, -s * .34 + b, s * .06); }
+  else if (k === 'bomb'){ c.fillStyle = '#3a332c'; c.beginPath(); c.ellipse(0, s * .04, s * .24, s * .28, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = '#e9b44c'; c.beginPath(); c.moveTo(0, -s * .24); c.quadraticCurveTo(s * .14, -s * .36, s * .2, -s * .3); c.stroke(); c.fillStyle = '#ff8a3d'; C(c, s * .2, -s * .3, s * (.04 + .03 * Math.abs(Math.sin((u ? u.bob : 0) * 14)))); }
+  else if (k === 'lobber'){ c.fillStyle = '#ff9fc0'; c.beginPath(); c.arc(0, s * .05, s * .26, 0, Math.PI); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#d6453d'; C(c, -s * .09, -s * .02 + b, s * .08); C(c, s * .08, -s * .04 + b, s * .08); C(c, 0, -s * .12 + b, s * .08); }
+  c.restore();
+  if (u){ for (let i = 1; i < u.lv; i++){ c.fillStyle = '#e9b44c'; C(c, x - s * .32 + i * s * .13, y + s * .38, s * .05); }
+    if (u.hp < u.max && u.k !== 'bomb'){ c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - s * .3, y - s * .46, s * .6, s * .06); c.fillStyle = u.hp / u.max > .4 ? '#8fcf7a' : '#ff7a70'; c.fillRect(x - s * .3, y - s * .46, s * .6 * Math.max(0, u.hp / u.max), s * .06); } }
+}
+function drawFoe(c, f, time){
+  const T = f.T, x = f.x * cw, y = f.y * ch - (T.fly ? ch * .2 : 0) - (f.hop > 0 ? Math.sin(f.hop / .35 * Math.PI) * ch * .5 : 0), r = T.r * Math.min(cw, ch), w = Math.sin(time * 7 + f.wob);
+  c.lineWidth = r * .12; c.strokeStyle = '#1b1815'; c.fillStyle = T.col; c.lineJoin = 'round';
+  if (T.fly){ c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(f.x * cw, f.y * ch + r * .4, r, r * .35, 0, 0, TAU); c.fill(); c.fillStyle = T.col; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - r * 1.2, y - r * (1 + w * .4), x - r * 1.9, y); c.quadraticCurveTo(x - r, y - r * .2, x, y + r * .5); c.quadraticCurveTo(x + r, y - r * .2, x + r * 1.9, y); c.quadraticCurveTo(x + r * 1.2, y - r * (1 + w * .4), x, y); c.fill(); c.stroke(); }
+  else if (f.k === 'shell'){ C(c, x, y, r); c.stroke(); c.beginPath(); c.arc(x, y + r * .4, r * .7, -2.6, -.55); c.stroke(); }
+  else if (f.k === 'brute' || T.boss){ c.beginPath(); c.roundRect(x - r, y - r * .9, r * 2, r * 1.8, r * .35); c.fill(); c.stroke(); c.fillStyle = '#f3e9d2'; c.beginPath(); c.moveTo(x - r * .7, y - r * .8); c.lineTo(x - r * 1.05, y - r * 1.5); c.lineTo(x - r * .3, y - r * .9); c.moveTo(x + r * .7, y - r * .8); c.lineTo(x + r * 1.05, y - r * 1.5); c.lineTo(x + r * .3, y - r * .9); c.fill();
+    if (T.boss){ c.fillStyle = '#e9b44c'; for (let i = -1; i <= 1; i++) C(c, x + i * r * .5, y + r * .45, r * .14); } }
+  else { if (f.k === 'crab'){ C(c, x - r * .95, y + r * .2 + w * r * .1, r * .36); C(c, x + r * .95, y + r * .2 - w * r * .1, r * .36); } c.beginPath(); c.ellipse(x, y, r, r * (f.k === 'skit' ? .7 : .85), 0, 0, TAU); c.fill(); c.stroke(); }
+  c.fillStyle = '#fff'; C(c, x - r * .35, y + r * .2, r * .2); C(c, x + r * .35, y + r * .2, r * .2); c.fillStyle = '#1b1815'; C(c, x - r * .35, y + r * .26, r * .1); C(c, x + r * .35, y + r * .26, r * .1);
+  if (f.hp < f.max){ c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - r, y - r * 1.5, r * 2, 4); c.fillStyle = '#ff7a70'; c.fillRect(x - r, y - r * 1.5, r * 2 * Math.max(0, f.hp / f.max), 4); }
+  if (f.stun > 0 || f.slowT > 0){ c.fillStyle = f.stun > 0 ? '#9fd08a' : '#f3e9d2'; C(c, x + r, y - r, r * .2); }
+}
+function render(time){
+  const c = ctx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  for (let l = 0; l < COLS; l++){ c.fillStyle = l % 2 ? '#6b5137' : '#74593d'; c.fillRect(l * cw, 0, cw, ROWS * ch);
+    c.strokeStyle = 'rgba(27,24,21,.28)'; c.lineWidth = 1; for (let r = 1; r < ROWS; r++){ c.beginPath(); c.moveTo(l * cw + 4, r * ch); c.lineTo((l + 1) * cw - 4, r * ch); c.stroke(); }
+    c.strokeStyle = 'rgba(27,24,21,.12)'; for (let i = 1; i < 3; i++){ c.beginPath(); c.moveTo(l * cw + i * cw / 3, 0); c.lineTo(l * cw + i * cw / 3, ROWS * ch); c.stroke(); } }
+  c.strokeStyle = '#2b2621'; c.lineWidth = 3; for (let l = 1; l < COLS; l++){ c.beginPath(); c.moveTo(l * cw, 0); c.lineTo(l * cw, ROWS * ch); c.stroke(); }
+  c.fillStyle = '#2b2621'; c.fillRect(0, ROWS * ch, W, H - ROWS * ch); c.fillStyle = '#d6453d'; c.fillRect(0, ROWS * ch, W, 4);
+  for (let l = 0; l < COLS; l++) if (G.carts[l]){ const x = (l + .5) * cw, y = (ROWS + WALL * .52) * ch, s = Math.min(cw, ch * WALL) * .9; c.fillStyle = '#e9b44c'; c.beginPath(); c.roundRect(x - s * .32, y - s * .22, s * .64, s * .36, 4); c.fill(); c.fillStyle = '#1b1815'; C(c, x - s * .2, y + s * .18, s * .09); C(c, x + s * .2, y + s * .18, s * .09); }
+  const k = G.sel, h = G.hover;
+  if (k && k !== 'dig' && h && h.r >= 0 && h.r < ROWS && h.c >= 0 && h.c < COLS){ c.fillStyle = 'rgba(243,233,210,.14)'; c.fillRect(h.c * cw, h.r * ch, cw, ch); }
+  const s = Math.min(cw, ch) * 1.05;
+  for (const u of G.units){ drawUnit(c, u.k, (u.c + .5) * cw, (u.r + .5) * ch, s, u); if (u.k === 'sneezer' && u.on){ c.fillStyle = 'rgba(243,233,210,' + (.14 + .06 * Math.sin(time * 9)) + ')'; c.fillRect(u.c * cw + 4, (u.r - U.sneezer.reach) * ch, cw - 8, U.sneezer.reach * ch); } }
+  for (const f of G.foes) if (!f.T.fly) drawFoe(c, f, time); for (const f of G.foes) if (f.T.fly) drawFoe(c, f, time);
+  for (const p of G.shots){ c.fillStyle = p.k === 'lob' ? '#ff9fc0' : p.col; const y = p.k === 'lob' ? p.y * ch - Math.sin(p.t * Math.PI) * ch * 1.2 : p.y * ch; C(c, p.x * cw, y, Math.min(cw, ch) * (p.k === 'lob' ? .11 : .07)); c.strokeStyle = '#f3e9d2'; c.lineWidth = 1; c.stroke(); }
+  for (const e of G.fx){ const q = e.t / e.life, a = 1 - q; c.globalAlpha = a;
+    if (e.k === 'ring'){ c.strokeStyle = e.col; c.lineWidth = 3; c.beginPath(); c.ellipse(e.x * cw, e.y * ch, e.r * cw * (.3 + .7 * q), e.r * ch * (.3 + .7 * q), 0, 0, TAU); c.stroke(); }
+    else if (e.k === 'txt'){ c.fillStyle = e.col; c.font = '700 ' + Math.round(Math.min(cw, ch) * .34) + 'px "Barlow Semi Condensed",system-ui'; c.textAlign = 'center'; c.fillText(e.s, e.x * cw, (e.y - q * .5) * ch); }
+    else if (e.k === 'cart'){ c.fillStyle = '#e9b44c'; c.fillRect(e.lane * cw + 6, (1 - q) * ROWS * ch - 20, cw - 12, 40); }
+    else { c.fillStyle = e.col; C(c, e.x * cw, e.y * ch, 3); } }
+  c.globalAlpha = 1; if (G.flash > 0){ c.fillStyle = 'rgba(214,69,61,' + Math.min(.4, G.flash) + ')'; c.fillRect(0, 0, W, H); }
+}
+
+/* ---- the tray and the status strip */
+function tray(){
+  const box = $('#tray'); box.innerHTML = '';
+  for (const k of ORDER){ const b = document.createElement('button'), D = U[k]; b.className = 'tb'; b.dataset.k = k; b.setAttribute('aria-label', D.n);
+    b.innerHTML = '<canvas width="68" height="68"></canvas><span>' + (open(k) ? D.cost : 'Wave ' + D.from) + '</span><i></i>'; box.appendChild(b); drawUnit(b.firstChild.getContext('2d'), k, 34, 36, 68, null);
+    b.addEventListener('click', () => { Sfx.init(); if (!open(k)){ toast(D.n + ' arrives at wave ' + D.from); return; } G.sel = G.sel === k ? null : k; ui(); }); }
+  const dig = document.createElement('button'); dig.className = 'tb txt'; dig.dataset.k = 'dig'; dig.innerHTML = '<b>Dig up</b><small>back 25%</small>'; dig.addEventListener('click', () => { G.sel = G.sel === 'dig' ? null : 'dig'; ui(); }); box.appendChild(dig);
+  const go = document.createElement('button'); go.className = 'tb txt'; go.id = 'bNext'; go.innerHTML = '<b>Send</b><small id="nextS">wave</small>'; go.addEventListener('click', () => { Sfx.init(); if (!G.waveOn && G.phase === 'play'){ G.corn += Math.round(G.rest * 3); G.rest = 0; } }); box.appendChild(go);
+}
+function ui(){
+  $('#hL').textContent = G.lives; $('#hC').textContent = Math.floor(G.corn); $('#hW').textContent = G.wave; $('#bSpeed').textContent = G.speed + '×';
+  for (const b of $('#tray').children){ const k = b.dataset.k; b.classList.toggle('on', G.sel === k); if (!U[k]) continue; b.classList.toggle('lock', !open(k)); b.classList.toggle('poor', open(k) && G.corn < U[k].cost);
+    b.lastChild.style.height = open(k) && G.cd[k] > 0 ? (G.cd[k] / U[k].cd * 100) + '%' : '0'; }
+  const n = $('#nextS'); if (n){ n.textContent = G.waveOn ? 'wave ' + G.wave : 'in ' + Math.ceil(G.rest) + ' s'; $('#bNext').classList.toggle('lock', G.waveOn); }
+  const k = G.sel; $('#tip').innerHTML = k === 'dig' ? '<b>Dig up:</b> tap something you planted to remove it and get a quarter back.' : k ? '<b>' + U[k].n + ':</b> ' + U[k].d : G.waveOn ? 'Wave ' + G.wave + '. ' + (G.q.length + G.foes.length) + ' still to stop.' : 'Next wave in ' + Math.ceil(G.rest) + ' seconds. Send it early for a few peppercorns.';
+}
+const pos = e => { const b = cv.getBoundingClientRect(); return {c:Math.floor((e.clientX - b.left) / b.width * COLS), r:Math.floor((e.clientY - b.top) / b.height * (ROWS + WALL))}; };
+cv.addEventListener('pointerdown', e => { Sfx.init(); if (G.phase !== 'play' || G.paused) return; const p = pos(e); G.hover = p; if (p.c >= 0 && p.c < COLS && p.r >= 0 && p.r < ROWS) place(p.c, p.r); });
+cv.addEventListener('pointermove', e => { G.hover = pos(e); });
+$('#bPlay').addEventListener('click', () => { Sfx.init(); newGame(); }); $('#bAgain').addEventListener('click', newGame);
+$('#bSpeed').addEventListener('click', () => { G.speed = G.speed % 3 + 1; ui(); });
+const pause = on => { G.paused = on; $('#ovPause').hidden = !on; $('#bSound').textContent = 'Sound: ' + (mute ? 'off' : 'on'); };
+$('#bPause').addEventListener('click', () => { if (G.phase === 'play') pause(true); }); $('#bResume').addEventListener('click', () => pause(false));
+$('#bSound').addEventListener('click', () => { mute = !mute; save(); pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.phase === 'play') pause(true); });
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('#stage')); window.addEventListener('resize', resize);
+let last = 0, acc = 0, uiT = 0;
+function frame(ts){ requestAnimationFrame(frame); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts; if (G.phase === 'title') return;
+  if (G.phase === 'play' && !G.paused){ acc += dt * G.speed; let n = 0; while (acc >= 1 / 60 && n++ < 10 && G.phase === 'play'){ step(1 / 60); acc -= 1 / 60; } if (n >= 10) acc = 0;
+    for (const e of G.fx){ e.t += dt; if (e.k === 'dot'){ e.x += e.vx * dt; e.y += e.vy * dt; } } G.fx = G.fx.filter(e => e.t < e.life); if (G.flash > 0) G.flash -= dt; }
+  render(ts / 1000); uiT -= dt; if (uiT <= 0){ uiT = .15; ui(); } }
+$('#best').textContent = best ? 'Your best: ' + best + ' waves.' : '';
+window.__pepper = {G, U, F, step, place, newGame, startWave};
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js').catch(() => {});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

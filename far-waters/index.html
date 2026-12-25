@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Saltgate Far Waters</title>
-<meta name="claude:search" content="Far Waters is a tower defense game, an add-on to Saltgate Harbor. You build towers along a channel, fit them with upgrades, salts and fittings, and grow a crew of five characters who walk the board and learn skills. Every ten rounds a boss comes, then the shore and its rules change. Play as Salt Harbor or Sugar Harbor. Dark sea-blue board with coral and gold accents, made for phones.">
+<meta name="claude:search" content="Far Waters is a tower defense game, an add-on to Saltgate Harbor. You build towers along a channel, fit them with upgrades, salts and fittings, and grow a crew of five characters who walk the board and learn skills. Every ten rounds a boss comes, then the shore and its rules change. Play as Salt Harbor or Sugar Harbor, or open three other tower defense games from its title screen: Pepper Harbor (rows), Saffron Harbor (a maze) and Chili Harbor (spinning rings). Dark sea-blue board with coral and gold accents, made for phones and tablets.">
+<meta name="theme-color" content="#0d1d27">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Far Waters">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2316303c%22%2F%3E%3Cpath%20d%3D%22M16%205v17M16%207l8%2012H16zM16%2010L9%2019h7z%22%20fill%3D%22%23f5edd9%22%20stroke%3D%22%23f5edd9%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M6%2023h20l-3%204H9z%22%20fill%3D%22%23ff7a59%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style>
@@ -133,7 +137,10 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
 .bar{height:8px;border-radius:4px;background:#0006;overflow:hidden}.bar u{display:block;height:100%;background:var(--good)}
 .note{margin:0;font-size:13px;color:var(--mute)}
 
+.hcard{text-decoration:none;color:inherit}
+.hcard .sw{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-size:24px;font-style:normal}
 @media (min-height:760px){ #rowB{height:124px} .cslot{height:52px} }
+@media (min-width:700px) and (min-height:900px){ #app{max-width:720px} #rowB{height:148px} .cslot{height:60px;max-width:64px} .cslot canvas{width:46px;height:46px} .sbtn canvas{width:44px;height:44px} #tip{font-size:16px;height:42px;line-height:21px} .pbtn span{font-size:16px} .pbtn small{font-size:12px} }
 @media (max-width:359px){ .stat{padding:6px 7px;font-size:15px} #bGo{min-width:88px;font-size:15px} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto} }
 </style>
@@ -195,6 +202,13 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
       </div>
       <p class="note" id="mBest"></p>
       <button id="bHelp0" class="link">How to play</button>
+      <h3>Three more harbors, three other games</h3>
+      <div class="cards">
+        <a class="card hcard" href="pepper/" data-rel="pepper/"><i class="sw" style="background:#2b2621;color:#d6453d">P</i><div><b>Pepper Harbor</b><em>Rows. They march down five piers and chew through what you plant.</em></div></a>
+        <a class="card hcard" href="saffron/" data-rel="saffron/"><i class="sw" style="background:#211e47;color:#f2b632">S</i><div><b>Saffron Harbor</b><em>A maze. There is no path: your towers are the walls.</em></div></a>
+        <a class="card hcard" href="chili/" data-rel="chili/"><i class="sw" style="background:#ffe600;color:#ff2e63">C</i><div><b>Chili Harbor</b><em>The crazy one. Spinning rings, merging chilies, meltdowns.</em></div></a>
+      </div>
+      <button id="bInstall" class="plain">Put Far Waters on your home screen</button>
       <a class="link" href="https://worldofexploration.github.io/saltgate-harbor/">Back to Saltgate Harbor</a>
     </div>
   </div>
@@ -1767,6 +1781,20 @@ function frame(ts){
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && (G.phase === 'wave') && !G.card) setPause(true); });
 window.__farWaters = {G, store, step, startRound, buyTower, buyUp, buySalt, buyFit, newRun, loadRun, showGame, TOWERS, CREW, BOSSES, FAM, BUILDS, countBuilds, genWave, recruit, canUp, towerCost, upCost, unlocked};
+/* ---- the home-screen app. On the site itself a worker keeps the games on the device. Where the browser offers its own
+   install box we use it; otherwise the button gives the steps. A copy of this page elsewhere links to the site. */
+const SITE = 'https://worldofexploration.github.io/saltgate-harbor/far-waters/', onSite = /github\.io$/.test(location.hostname), dev = location.protocol === 'file:' || location.hostname === 'localhost';
+if (!onSite && !dev) for (const a of document.querySelectorAll('a[data-rel]')) a.href = SITE + a.dataset.rel;
+let installEv = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) $('#bInstall').hidden = true;
+$('#bInstall').addEventListener('click', () => {
+  if (installEv){ installEv.prompt(); installEv = null; return; }
+  card({solid:true, title:'Put it on your home screen', lede:'It gets its own icon, opens full screen, and plays without a connection.',
+    html:(onSite || dev ? '' : '<ul class="rules"><li>First open <b>' + SITE.replace('https://', '') + '</b> in your tablet\'s browser. Then:</li></ul>')
+      + '<h3>iPad or iPhone</h3><ul class="hlist"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ul>'
+      + '<h3>Android tablet or phone</h3><ul class="hlist"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>three dots</b> at the top.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li><li>Tap <b>Install</b>.</li></ul>', foot:[{label:'Done', fn:showTitle}]});
+});
+if ('serviceWorker' in navigator && (onSite || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 showTitle(); requestAnimationFrame(frame);
 })();
 </script>
